@@ -25,7 +25,7 @@ type PricingPlan = {
   description?: string;
   currency: string;
   amountCents: number;
-  billingInterval: 'monthly' | 'yearly';
+  billingInterval: 'weekly' | 'monthly' | 'yearly';
   isAvailable: boolean;
 };
 
@@ -36,6 +36,29 @@ type CachedPricing = {
   fetchedAt: string;
   plans: PricingPlan[];
 };
+
+const pricingFaqs = [
+  {
+    question: 'Why do prices change by region?',
+    answer:
+      'The Veyra Platform publishes the offers and currency available for a billing region. This page does not estimate or create regional prices.',
+  },
+  {
+    question: 'What happens if I choose a plan without an account?',
+    answer:
+      'You will be directed to sign in before checkout begins. No subscription or payment action is completed by the pricing page alone.',
+  },
+  {
+    question: 'Are local models included in VEYRA Cloud plans?',
+    answer:
+      'Local and bring-your-own-provider modes are separate from VEYRA Cloud subscriptions. Provider charges, model access, and hardware requirements vary by configuration.',
+  },
+  {
+    question: 'What does “price needs verification” mean?',
+    answer:
+      'A cached or previously loaded offer is visible for reference, but checkout remains disabled until the current offer is confirmed again by the Platform.',
+  },
+];
 
 const PRICING_CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 const pricingCacheKey = (country: string, currency: string) =>
@@ -48,7 +71,7 @@ function isPricingPlan(value: unknown, currency: string): value is PricingPlan {
     typeof plan.planName === 'string' && typeof plan.planFamily === 'string' &&
     (plan.description === undefined || typeof plan.description === 'string') &&
     (plan.currency === currency || plan.currency === 'USD') && Number.isSafeInteger(plan.amountCents) && plan.amountCents! > 0 &&
-    (plan.billingInterval === 'monthly' || plan.billingInterval === 'yearly') &&
+    (plan.billingInterval === 'weekly' || plan.billingInterval === 'monthly' || plan.billingInterval === 'yearly') &&
     typeof plan.isAvailable === 'boolean';
 }
 
@@ -84,7 +107,7 @@ export default function PricingPage() {
   const [plans, setPlans] = useState<PricingPlan[]>([]);
   const [plansSource, setPlansSource] = useState<'live' | 'cache' | null>(null);
   const [cachedAt, setCachedAt] = useState<string | null>(null);
-  const [billingInterval, setBillingInterval] = useState<'monthly' | 'yearly'>('monthly');
+  const [billingInterval, setBillingInterval] = useState<'weekly' | 'monthly' | 'yearly'>('monthly');
   const [exchangeRate, setExchangeRate] = useState<{ rate: number; timestamp: string; isLive: boolean } | null>(null);
   const [exchangeRateError, setExchangeRateError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -226,7 +249,7 @@ export default function PricingPage() {
     return () => { cancelled = true; };
   }, [client, detected]);
 
-  const startCheckout = async (plan: { planId: string; billingInterval: 'monthly' | 'yearly'; currency: string }) => {
+  const startCheckout = async (plan: { planId: string; billingInterval: 'weekly' | 'monthly' | 'yearly'; currency: string }) => {
     if (plansSource !== 'live') {
       setError('Reconnect to the Platform to verify the current offer before checkout.');
       return;
@@ -294,7 +317,7 @@ export default function PricingPage() {
               Prices, offer details, and availability come from the VEYRA Platform. Only published offers appear below.
             </p>
             <div className="mt-7 inline-flex rounded-xl border border-border bg-background p-1" role="group" aria-label="Billing interval">
-              {(['monthly', 'yearly'] as const).map((interval) => (
+              {(['weekly', 'monthly', 'yearly'] as const).map((interval) => (
                 <button
                   key={interval}
                   type="button"
@@ -306,7 +329,7 @@ export default function PricingPage() {
                       : 'text-muted-foreground hover:text-veyra-navy'
                   }`}
                 >
-                  {interval === 'monthly' ? 'Monthly' : 'Annual'}
+                  {interval === 'weekly' ? 'Weekly' : interval === 'monthly' ? 'Monthly' : 'Annual'}
                 </button>
               ))}
             </div>
@@ -344,7 +367,7 @@ export default function PricingPage() {
               </h2>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">
                 {detected
-                  ? `Showing ${billingInterval === 'yearly' ? 'annual' : 'monthly'} offers for ${detected.country}.`
+                  ? `Showing ${billingInterval === 'yearly' ? 'annual' : billingInterval === 'weekly' ? 'weekly' : 'monthly'} offers for ${detected.country}.`
                   : 'Offers are based on the billing region returned by the Platform.'}
               </p>
             </div>
@@ -407,7 +430,7 @@ export default function PricingPage() {
                         {formatCurrency(displayAmount, displayCurrency)}
                       </span>
                       <span className="text-sm text-muted-foreground">
-                        /{plan.billingInterval === 'yearly' ? 'year' : 'month'}
+                        /{plan.billingInterval === 'yearly' ? 'year' : plan.billingInterval === 'weekly' ? 'week' : 'month'}
                       </span>
                     </div>
                     <p className="mt-2 min-h-10 text-xs leading-5 text-muted-foreground">
@@ -441,7 +464,7 @@ export default function PricingPage() {
             ) : plans.length > 0 ? (
               <div className="rounded-2xl border border-dashed border-border bg-white p-8 text-center">
                 <h3 className="text-lg font-semibold text-veyra-navy">
-                  No {billingInterval === 'yearly' ? 'annual' : 'monthly'} offers are published for this region
+                  No {billingInterval === 'yearly' ? 'annual' : billingInterval === 'weekly' ? 'weekly' : 'monthly'} offers are published for this region
                 </h3>
                 <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
                   Try the other billing interval or choose a different supported region. VEYRA does not estimate unpublished prices.
@@ -461,6 +484,76 @@ export default function PricingPage() {
                 </p>
               </div>
               )}
+            </div>
+          </section>
+
+          <section aria-labelledby="usage-modes-title" className="border-t border-border bg-[#F7F8FC] py-12 md:py-16">
+            <div className="mx-auto max-w-5xl px-5 lg:px-8">
+              <div className="mb-8 max-w-2xl">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-veyra-indigo">
+                  Four flexible ways to run AI
+                </p>
+                <h2 id="usage-modes-title" className="mt-3 text-2xl font-bold tracking-tight text-veyra-navy md:text-3xl">
+                  Choose what fits your workflow and budget
+                </h2>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                  Subscription is completely standalone. Credits, Bring Your Own Key (BYOK), and Local AI give you flexible alternatives — with at most two options active together (such as Local AI + Credits, or Local AI + BYOK).
+                </p>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <article className="rounded-xl border border-border bg-white p-5">
+                  <p className="text-xs font-semibold text-veyra-indigo">Standalone</p>
+                  <h3 className="mt-1 text-base font-bold text-veyra-navy">Subscription</h3>
+                  <p className="mt-2 text-xs leading-5 text-muted-foreground">
+                    VEYRA-hosted AI included. No local model installation or external API key required.
+                  </p>
+                </article>
+                <article className="rounded-xl border border-border bg-white p-5">
+                  <p className="text-xs font-semibold text-veyra-indigo">Pay-as-you-go</p>
+                  <h3 className="mt-1 text-base font-bold text-veyra-navy">Credits</h3>
+                  <p className="mt-2 text-xs leading-5 text-muted-foreground">
+                    Purchase credits and consume them only when you use supported VEYRA-hosted AI services.
+                  </p>
+                </article>
+                <article className="rounded-xl border border-border bg-white p-5">
+                  <p className="text-xs font-semibold text-veyra-indigo">Your account</p>
+                  <h3 className="mt-1 text-base font-bold text-veyra-navy">Bring Your Own Key</h3>
+                  <p className="mt-2 text-xs leading-5 text-muted-foreground">
+                    Connect a supported AI provider API key stored in OS-secured Desktop storage and pay your provider directly.
+                  </p>
+                </article>
+                <article className="rounded-xl border border-border bg-white p-5">
+                  <p className="text-xs font-semibold text-veyra-indigo">On your device</p>
+                  <h3 className="mt-1 text-base font-bold text-veyra-navy">Local AI Models</h3>
+                  <p className="mt-2 text-xs leading-5 text-muted-foreground">
+                    Download supported models onto compatible hardware for lower ongoing costs and offline operation where supported.
+                  </p>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <section aria-labelledby="pricing-faq-title" className="border-t border-border bg-white py-12 md:py-16">
+            <div className="mx-auto max-w-5xl px-5 lg:px-8">
+              <div className="mb-8 max-w-2xl">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-veyra-indigo">
+                  Pricing questions
+                </p>
+                <h2 id="pricing-faq-title" className="mt-3 text-2xl font-bold tracking-tight text-veyra-navy md:text-3xl">
+                  Clear answers without invented entitlements
+                </h2>
+              </div>
+              <div className="grid gap-3 md:grid-cols-2">
+                {pricingFaqs.map((item) => (
+                  <details key={item.question} className="group rounded-xl border border-border bg-white p-5">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-veyra-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden">
+                      {item.question}
+                      <span aria-hidden="true" className="text-lg leading-none text-veyra-indigo transition-transform group-open:rotate-45">+</span>
+                    </summary>
+                    <p className="mt-3 text-sm leading-6 text-muted-foreground">{item.answer}</p>
+                  </details>
+                ))}
+              </div>
             </div>
           </section>
 

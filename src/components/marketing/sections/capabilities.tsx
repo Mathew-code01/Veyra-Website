@@ -1,128 +1,87 @@
 'use client';
 
-import { motion, useReducedMotion } from 'framer-motion';
 import Link from 'next/link';
+import {
+  Mic2,
+  FileText,
+  ShieldCheck,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Mic, Watch, GraduationCap, Shield, CheckCircle } from 'lucide-react';
+import { Section, Wrap } from '@/components/marketing/section';
+import { FEATURES } from '@/lib/marketing-content';
+import { motion } from 'framer-motion';
 
-const features = [
+const CAPABILITY_GROUPS = [
   {
+    id: 'live-assistance',
     title: 'Live interview assistance',
-    description:
-      'Optional Desktop guidance based on context you choose. Capture requires explicit permission, and what others can see depends on your window and screen-sharing setup.',
-    icon: Mic,
+    icon: Mic2,
+    items: [
+      { title: 'Optional, labelled suggestions', body: 'AI-generated suggestions during a supported capture session, clearly marked — never presented as your confirmed experience.' },
+      { title: 'Capture status visible', body: 'You see that capture is running while a session is active. Pause or stop controls belong to your Desktop session.' },
+      { title: 'Manual question path', body: 'When capture is not used, a manual path lets you work with VEYRA suggestions directly.' },
+    ],
   },
   {
-    title: 'Interview practice',
-    description:
-      'Simulated interview sessions with AI-generated questions, answer feedback, and improvement suggestions before the real thing.',
-    icon: Watch,
+    id: 'preparation',
+    title: 'Interview preparation',
+    icon: FileText,
+    items: [
+      { title: 'Candidate-provided context', body: 'Your CV, notes, and target role form the context VEYRA uses. You choose what to include and review it before a session.' },
+      { title: 'STAR story practice', body: 'Prepare situation, task, action, and response stories with your own context.' },
+      { title: 'Provider choice', body: 'VEYRA Desktop shows processing options configured for your setup — service, your own key, or local models — subject to release and device.' },
+    ],
   },
   {
-    title: 'Personalised to you',
-    description:
-      'Assistance is grounded in your supplied CV and experience — not generic advice. You control what context is authorised.',
-    icon: GraduationCap,
-  },
-  {
-    title: 'Privacy-first by design',
-    description:
-      'Local processing is available for supported models. Cloud processing and data handling depend on the provider and settings you choose; review provider terms before sending sensitive content.',
-    icon: Shield,
+    id: 'privacy',
+    title: 'Privacy-conscious design',
+    icon: ShieldCheck,
+    items: [
+      { title: 'Capture under your control', body: 'Microphone and screen capture are off by default. Nothing is captured unless you start a session.' },
+      { title: 'Verified vs suggested', body: 'VEYRA distinguishes candidate-provided context from AI-generated suggestions so an unverified idea is not presented as your experience.' },
+      { title: 'Your provider, your data', body: 'Bring-your-own-key options depend on supported providers. Local model use depends on installed runtimes and compatible hardware.' },
+    ],
   },
 ];
 
-export function LiveAssistanceSection() {
-  const reduceMotion = useReducedMotion();
-
+export function CapabilitiesSection() {
   return (
-    <section className="py-20 border-y border-border bg-secondary/30">
-      <div className="max-w-7xl mx-auto px-4 lg:px-8">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl font-bold text-veyra-navy mb-4">Two ways to prepare</h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
-            VEYRA supports you before and during the interview. Choose the experience that fits your stage.
-          </p>
-        </div>
-
-        <div className="grid md:grid-cols-2 gap-8">
-          {features.map((feature, idx) => (
-            <motion.div
-              key={feature.title}
-              initial={reduceMotion ? false : { opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={reduceMotion ? { duration: 0 } : { delay: idx * 0.1 }}
-              className="group rounded-2xl border border-border bg-card p-6 hover:border-veyra-indigo/50 transition-colors"
-            >
-              <div className="rounded-xl bg-veyra-indigo/10 p-3 mb-4 group-hover:bg-veyra-indigo/20 transition-colors inline-flex">
-                <feature.icon className="h-5 w-5 text-veyra-indigo" />
-              </div>
-              <h3 className="text-xl font-semibold text-veyra-navy mb-2">{feature.title}</h3>
-              <p className="text-muted-foreground text-sm leading-relaxed mb-6">{feature.description}</p>
-              <Link href="/how-it-works" className="text-sm font-medium text-veyra-indigo flex items-center gap-1 hover:underline">
-                Learn more <span className="h-4 w-4" aria-hidden="true">→</span>
-              </Link>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function PracticeSection() {
-  return (
-    <section className="py-20">
-      <div className="max-w-7xl mx-auto px-4 lg:px-8">
-        <div className="grid lg:grid-cols-2 gap-16 items-center">
-          <div>
-            <h2 className="text-3xl font-bold text-veyra-navy mb-6">Practise before the interview</h2>
-            <p className="text-muted-foreground leading-relaxed mb-8">
-              Simulated sessions with AI-generated questions tailored to your target role. Get feedback on your answers and
-              concrete suggestions to improve — so you walk in prepared.
+    <Section ground="canvas" h={1}>
+      <Wrap>
+        <div className="flex flex-col gap-8 min-[900px]:flex-row min-[900px]:items-start">
+          <div className="min-w-0 max-w-[520px]">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6B4FE0]">Core capabilities</p>
+            <h2 className="mt-3 text-[28px] font-bold leading-[36px] tracking-tight text-[#0F1B3D] min-[900px]:text-[36px] min-[900px]:leading-[44px]">
+              What VEYRA can do
+            </h2>
+            <p className="mt-4 text-[15px] leading-[24px] text-[#3B4766]">
+              {FEATURES.intro}
             </p>
-            <ul className="space-y-4 mb-10">
-              <li className="flex items-start gap-3">
-                <CheckCircle className="h-5 w-5 mt-0.5 text-emerald-500 shrink-0" />
-                <span className="text-sm text-muted-foreground">Role-specific practice questions</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <CheckCircle className="h-5 w-5 mt-0.5 text-emerald-500 shrink-0" />
-                <span className="text-sm text-muted-foreground">AI feedback on clarity, structure, and impact</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <CheckCircle className="h-5 w-5 mt-0.5 text-emerald-500 shrink-0" />
-                <span className="text-sm text-muted-foreground">Answer improvement suggestions</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <CheckCircle className="h-5 w-5 mt-0.5 text-emerald-500 shrink-0" />
-                <span className="text-sm text-muted-foreground">Practice history and progress tracking</span>
-              </li>
-            </ul>
-            <Link href="/download" className="Button">
-              Download the Desktop app
-            </Link>
           </div>
-          <div className="relative">
-            <div className="absolute -inset-1 bg-gradient-to-r from-veyra-indigo to-veyra-violet rounded-2xl blur opacity-20" />
-            <div className="relative rounded-2xl border border-border bg-background shadow-xl overflow-hidden h-[400px] flex flex-col">
-              <div className="bg-secondary/50 p-4 border-b border-border flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="h-2 w-2 rounded-full bg-emerald-500" />
-                  <span className="text-xs font-medium text-muted-foreground">Practice flow example</span>
+
+          <div className="flex-1 grid gap-4 min-[900px]:grid-cols-3">
+            {CAPABILITY_GROUPS.map((group) => (
+              <div
+                key={group.id}
+                className="rounded-[12px] border border-[#E4E7F0] bg-white p-6 shadow-[0_8px_24px_rgba(15,27,61,0.06)]"
+              >
+                <div className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[#F3F4F6] text-[#6B4FE0] mb-4">
+                  <group.icon aria-hidden="true" className="h-5 w-5" />
                 </div>
+                <h3 className="text-base font-semibold text-[#0F1B3D]">{group.title}</h3>
+                <ul className="mt-3 space-y-3 text-sm text-[#3B4766] leading-[1.6]">
+                  {group.items.map((item) => (
+                    <li key={item.title} className="flex items-start gap-2.5">
+                      <span className="mt-[2px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#6B4FE0]" aria-hidden="true" />
+                      <span>{item.body}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <div className="flex-1 bg-secondary/40 flex items-center justify-center p-8">
-                <div className="text-center text-muted-foreground">
-                  <Watch className="h-12 w-12 mx-auto mb-3 opacity-50" />
-                  <p className="text-sm">Practice interface preview</p>
-                </div>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
-      </div>
-    </section>
+      </Wrap>
+    </Section>
   );
 }
-

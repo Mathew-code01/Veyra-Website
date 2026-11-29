@@ -1,61 +1,50 @@
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* ===== VEYRA Design System — Light First ===== */
+/* ===== VEYRA Design System — Light First, Sharp (developer tool) ===== */
+/* Radius: sharp for developer tools per taste-skill house rules. */
+
 :root {
-  --font-inter: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: Geist, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
-  /* Values transcribed from VEYRA-DESIGN-SPECS/dev/src/00_core.js. */
-  --veyra-design-brand: 107 79 224;
-  --veyra-design-brand-hover: 86 56 196;
-  --veyra-design-ink: 15 27 61;
-  --veyra-design-ink-secondary: 59 71 102;
-  --veyra-design-muted: 107 118 148;
-  --veyra-design-line: 228 231 240;
-  --veyra-design-canvas: 247 248 252;
-  --veyra-design-lavender-50: 245 242 255;
-  --veyra-design-lavender-100: 234 228 255;
-  --veyra-design-lavender-200: 214 203 255;
-  --veyra-space-1: 4px;
-  --veyra-space-2: 8px;
-  --veyra-space-3: 12px;
-  --veyra-space-4: 16px;
-  --veyra-space-5: 24px;
-  --veyra-space-6: 32px;
-  --veyra-space-7: 48px;
-  --veyra-space-8: 64px;
-  --veyra-radius-sm: 8px;
-  --veyra-radius-md: 12px;
-  --veyra-radius-lg: 16px;
-  --veyra-radius-xl: 24px;
+  /* Layout */
+  --gut: 20px;
+  --wrap: min(100% - 2 * var(--gut), 1280px);
+  --split: 732px; /* k = 6 column start at 1440 */
 
-  /* Backgrounds */
-  --background: var(--veyra-design-canvas);
-  --foreground: var(--veyra-design-ink);
+  /* Brand — indigo, restrained. No lavender or violet as page accent/ground. */
+  --brand: 107 79 224;      /* #6B4FE0 */
+  --brand-hover: 86 56 196;  /* #5638C4 */
+  --brand-soft: 245 242 255; /* #F5F2FF — used only sparingly as chip/tag ground */
 
-  /* Surfaces */
+  /* Ink & neutral */
+  --ink: 15 27 61;       /* #0F1B3D */
+  --ink-secondary: 59 71 102; /* #3B4766 */
+  --muted-fg: 107 118 148; /* #6B7694 */
+  --line: 228 231 240;   /* #E4E7F0 */
+  --canvas: 247 248 252; /* #F7F8FC */
+
+  /* Semantic surfaces (Tailwind CSS variables) */
+  --background: 255 255 255;
+  --foreground: var(--ink);
   --card: 255 255 255;
-  --card-foreground: var(--veyra-design-ink);
+  --card-foreground: var(--ink);
   --popover: 255 255 255;
-  --popover-foreground: var(--veyra-design-ink);
+  --popover-foreground: var(--ink);
   --secondary: 245 242 255;
-  --secondary-foreground: var(--veyra-design-ink);
+  --secondary-foreground: var(--ink);
   --muted: 238 240 246;
-  --muted-foreground: var(--veyra-design-muted);
-
-  /* Borders & Inputs */
-  --border: var(--veyra-design-line);
-  --input: var(--veyra-design-line);
-  --ring: var(--veyra-design-brand);
-
-  /* Brand Accents */
-  --primary: var(--veyra-design-brand);
+  --muted-foreground: var(--muted-fg);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--brand);
+  --primary: var(--brand);
   --primary-foreground: 255 255 255;
-  --accent: var(--veyra-design-lavender-100);
-  --accent-foreground: var(--veyra-design-brand-hover);
-
-  /* Semantic */
+  --accent: 245 242 255;
+  --accent-foreground: var(--brand-hover);
   --destructive: 194 59 59;
   --destructive-foreground: 255 255 255;
   --success: 31 138 91;
@@ -63,22 +52,35 @@
   --warning: 154 98 0;
   --warning-foreground: 255 255 255;
 
-  /* VEYRA Brand Colors */
+  /* VEYRA brand color aliases */
   --veyra-navy: 11 19 48;
-  --veyra-indigo: var(--veyra-design-brand);
+  --veyra-indigo: var(--brand);
   --veyra-blue: 43 108 176;
   --veyra-violet: 86 56 196;
-  --veyra-indigo-soft: var(--veyra-design-lavender-100);
-  --veyra-violet-soft: var(--veyra-design-lavender-50);
+  --veyra-indigo-soft: var(--brand-soft);
+  --veyra-violet-soft: var(--brand-soft);
 
-  /* Radius */
-  --radius: var(--veyra-radius-md);
+  /* Radius — sharp for developer tools */
+  --radius: 0px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
 }
 
 .dark {
   --background: 11 19 48;
   --foreground: 244 245 250;
-
   --card: 17 26 61;
   --card-foreground: 244 245 250;
   --popover: 17 26 61;
@@ -87,16 +89,13 @@
   --secondary-foreground: 244 245 250;
   --muted: 17 26 61;
   --muted-foreground: 151 160 186;
-
   --border: 42 51 88;
   --input: 42 51 88;
   --ring: 154 133 245;
-
   --primary: 154 133 245;
   --primary-foreground: 255 255 255;
   --accent: 29 27 75;
   --accent-foreground: 185 169 250;
-
   --destructive: 240 122 122;
   --destructive-foreground: 255 255 255;
   --success: 70 194 138;
@@ -110,18 +109,24 @@
   --veyra-violet: 185 169 250;
   --veyra-indigo-soft: 29 27 75;
   --veyra-violet-soft: 17 26 61;
+
+  --canvas: 17 26 61;
+  --line: 42 51 88;
+  --brand-soft: 29 27 75;
 }
 
 /* Base */
 @layer base {
   * {
-    @apply border-border;
+    @apply border-border outline-ring/50;
   }
   html {
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
+    @apply font-sans;
   }
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply antialiased bg-background text-foreground;
+    font-family: var(--font-sans);
     font-feature-settings: "rlig" 1, "calt" 1;
     background-color: rgb(var(--background));
     color: rgb(var(--foreground));
@@ -133,8 +138,24 @@
 
 /* Components */
 @layer components {
+  .wrap {
+    width: var(--wrap);
+    margin: 0 auto;
+  }
   .input {
-    @apply flex h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 transition-colors shadow-sm;
+    @apply flex h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 transition-colors shadow-sm;
+  }
+  .btn-base {
+    @apply inline-flex items-center justify-center rounded-md border border-transparent bg-transparent px-5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn-base bg-brand text-primary-foreground hover:bg-brand-hover;
+  }
+  .btn-outline {
+    @apply btn-base border-input bg-background hover:bg-accent hover:text-accent-foreground;
+  }
+  .btn-ghost {
+    @apply btn-base bg-background hover:bg-accent hover:text-accent-foreground;
   }
 }
 
@@ -156,14 +177,18 @@
   .glass {
     @apply backdrop-blur-md bg-white/80 border-border/60;
   }
+  .brand-text {
+    color: rgb(var(--brand));
+  }
+  .brand-bg {
+    background-color: rgb(var(--brand));
+  }
 }
 
-/* Keep motion optional for people who request reduced motion. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-
   *,
   *::before,
   *::after {

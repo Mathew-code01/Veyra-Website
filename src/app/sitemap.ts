@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/features', changeFrequency: 'weekly' as const, priority: 0.9 },
     { path: '/pricing', changeFrequency: 'weekly' as const, priority: 0.9 },
     { path: '/how-it-works', changeFrequency: 'monthly' as const, priority: 0.8 },
+    { path: '/use-cases', changeFrequency: 'monthly' as const, priority: 0.8 },
     { path: '/live-copilot', changeFrequency: 'monthly' as const, priority: 0.8 },
     { path: '/ai-configuration', changeFrequency: 'monthly' as const, priority: 0.8 },
     { path: '/download', changeFrequency: 'weekly' as const, priority: 0.9 },

@@ -1,32 +1,32 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/components/auth/auth-provider';
 import { Button } from '@/components/ui/button';
 import { Avatar } from '@/components/ui';
-import { ChevronDown, LogOut, Menu, Settings, User, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, LogOut, Menu, Settings, User, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { VeyraLogo } from '@/components/marketing/logo';
 
 const PRODUCT_LINKS = [
-  { href: '/features', label: 'Product overview' },
-  { href: '/live-copilot', label: 'Live Copilot' },
-  { href: '/features#practice-studio', label: 'Practice Studio' },
-  { href: '/ai-configuration', label: 'AI configuration' },
+  { href: '/features', label: 'Product overview', desc: 'All desktop capabilities' },
+  { href: '/live-copilot', label: 'Live Copilot', desc: 'Visible, user-controlled overlay' },
+  { href: '/features#practice-studio', label: 'Practice Studio', desc: 'Structured interview rehearsal' },
+  { href: '/ai-configuration', label: 'AI configuration', desc: 'Cloud, BYOK & Local models' },
 ];
 
 const RESOURCE_LINKS = [
-  { href: '/faq', label: 'FAQ' },
-  { href: '/download', label: 'Downloads' },
-  { href: '/about', label: 'About VEYRA' },
+  { href: '/faq', label: 'FAQ', desc: 'Common questions & answers' },
+  { href: '/download', label: 'Downloads', desc: 'Windows, macOS & Linux' },
+  { href: '/about', label: 'About VEYRA', desc: 'Our privacy-first mission' },
 ];
 
 const PRIMARY_LINKS = [
   { href: '/features', label: 'Features' },
   { href: '/how-it-works', label: 'How it works' },
-  { href: '/features#use-cases', label: 'Use cases' },
+  { href: '/privacy', label: 'Privacy' },
   { href: '/pricing', label: 'Pricing' },
 ] as const;
 
@@ -57,8 +57,8 @@ function NavigationLink({
       href={href}
       onClick={onClick}
       aria-current={isCurrent ? 'page' : undefined}
-      className={`rounded-md font-medium transition-colors hover:text-veyra-indigo focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
-        isCurrent ? 'text-veyra-indigo' : 'text-[#3B4766]'
+      className={`rounded-lg font-medium transition-colors hover:text-[#6B4FE0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+        isCurrent ? 'text-[#6B4FE0]' : 'text-[#3B4766]'
       } ${className}`}
     >
       {label}
@@ -72,33 +72,57 @@ function NavigationGroup({
   pathname,
 }: {
   label: string;
-  links: { href: string; label: string }[];
+  links: { href: string; label: string; desc: string }[];
   pathname: string;
 }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
   const active = links.some(({ href }) => isCurrentPath(pathname, href));
 
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, []);
+
   return (
-    <details className="group relative">
-      <summary
-        className={`flex cursor-pointer list-none items-center gap-1 rounded-md py-2 text-[13px] font-medium transition-colors hover:text-veyra-indigo focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden ${
-          active ? 'text-veyra-indigo' : 'text-[#3B4766]'
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className={`flex items-center gap-1 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors hover:text-[#6B4FE0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+          active || open ? 'text-[#6B4FE0]' : 'text-[#3B4766]'
         }`}
       >
         {label}
-        <ChevronDown aria-hidden="true" className="h-3.5 w-3.5 transition-transform group-open:rotate-180" />
-      </summary>
-      <div className="absolute left-0 top-full z-50 mt-2 w-56 rounded-xl border border-border bg-white p-2 shadow-[0_12px_32px_rgba(15,27,61,0.12)]">
-        {links.map(({ href, label: itemLabel }) => (
-          <NavigationLink
-            key={href}
-            href={href}
-            label={itemLabel}
-            pathname={pathname}
-            className="block px-3 py-2.5 text-sm hover:bg-secondary"
-          />
-        ))}
-      </div>
-    </details>
+        <ChevronDown aria-hidden="true" className={`h-3.5 w-3.5 transition-transform duration-150 ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <div className="absolute left-0 top-full z-50 mt-2 w-64 rounded-2xl border border-[#E4E7F0] bg-white p-2 shadow-[0_16px_40px_rgba(15,27,61,0.12)]">
+          {links.map(({ href, label: itemLabel, desc }) => (
+            <Link
+              key={href}
+              href={href}
+              onClick={() => setOpen(false)}
+              className="block rounded-xl px-3 py-2.5 transition-colors hover:bg-[#F5F2FF]"
+            >
+              <span className="block text-sm font-semibold text-[#0F1B3D]">{itemLabel}</span>
+              <span className="block text-xs text-[#6B7694]">{desc}</span>
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -113,22 +137,23 @@ export function Header() {
   const closeMobileMenu = () => setMobileMenuOpen(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-white">
-      <div className="flex h-[68px] w-full items-center justify-between gap-3 px-5 min-[700px]:px-12">
-        <Link href="/" aria-label="VEYRA home" className="flex shrink-0 items-center gap-2">
+    <header className="sticky top-0 z-50 border-b border-[#E4E7F0]/80 bg-white/90 backdrop-blur-md">
+      <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between gap-3 px-5 min-[700px]:px-12">
+        <Link href="/" aria-label="VEYRA home" className="flex shrink-0 items-center gap-2.5">
           <VeyraLogo size="sm" />
-          <span className="text-xl font-bold tracking-tight text-veyra-navy">VEYRA</span>
+          <span className="text-xl font-bold tracking-tight text-[#0B1330]">VEYRA</span>
         </Link>
 
-        <nav aria-label="Primary navigation" className="hidden items-center gap-3 lg:flex xl:gap-4">
+        <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex xl:gap-2">
           <NavigationGroup label="Product" links={PRODUCT_LINKS} pathname={pathname} />
+          <span aria-hidden="true" className="mx-1 h-4 w-px bg-[#E4E7F0]" />
           {PRIMARY_LINKS.map(({ href, label }) => (
             <NavigationLink
               key={href}
               href={href}
               label={label}
               pathname={pathname}
-              className="py-2 text-[13px]"
+              className="px-2.5 py-2 text-[13px]"
             />
           ))}
           <NavigationGroup label="Resources" links={RESOURCE_LINKS} pathname={pathname} />
@@ -136,7 +161,7 @@ export function Header() {
             href={SUPPORT_LINK.href}
             label={SUPPORT_LINK.label}
             pathname={pathname}
-            className="py-2 text-[13px]"
+            className="px-2.5 py-2 text-[13px]"
           />
         </nav>
 
@@ -144,13 +169,15 @@ export function Header() {
           {!isLoading && (isAuthenticated ? (
             <>
               <Link href="/download">
-                <Button variant="outline" size="sm">Download</Button>
+                <Button variant="outline" size="sm" className="h-9 rounded-[10px] border-[#E4E7F0] px-3.5 text-[13px] font-medium text-[#0F1B3D] hover:border-[#6B4FE0] hover:text-[#6B4FE0]">
+                  Download
+                </Button>
               </Link>
               <div className="relative">
                 <button
                   type="button"
                   onClick={() => setAccountMenuOpen((open) => !open)}
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-background transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E4E7F0] bg-white transition-colors hover:bg-[#F7F8FC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                   aria-label="Open account menu"
                   aria-expanded={accountMenuOpen}
                   aria-controls="account-navigation"
@@ -165,11 +192,11 @@ export function Header() {
                       exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}
                       transition={{ duration: reduceMotion ? 0 : 0.14 }}
                       id="account-navigation"
-                      className="absolute right-0 top-full z-50 mt-2 w-56 rounded-xl border border-border bg-white shadow-lg"
+                      className="absolute right-0 top-full z-50 mt-2 w-56 rounded-xl border border-[#E4E7F0] bg-white shadow-lg"
                     >
-                      <div className="space-y-1 border-b border-border p-4">
-                        <p className="break-all text-sm font-medium text-veyra-navy">{session?.user?.email}</p>
-                        <p className="text-xs text-muted-foreground">
+                      <div className="space-y-1 border-b border-[#E4E7F0] p-4">
+                        <p className="break-all text-sm font-medium text-[#0F1B3D]">{session?.user?.email}</p>
+                        <p className="text-xs text-[#6B7694]">
                           {session?.user?.emailConfirmed ? 'Verified' : 'Unverified'}
                         </p>
                       </div>
@@ -177,14 +204,14 @@ export function Header() {
                         <Link
                           href="/dashboard"
                           onClick={() => setAccountMenuOpen(false)}
-                          className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-foreground hover:bg-accent"
+                          className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-[#0F1B3D] hover:bg-[#F5F2FF]"
                         >
                           <User aria-hidden="true" className="h-4 w-4" /> Dashboard
                         </Link>
                         <Link
                           href="/dashboard/settings"
                           onClick={() => setAccountMenuOpen(false)}
-                          className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-foreground hover:bg-accent"
+                          className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-[#0F1B3D] hover:bg-[#F5F2FF]"
                         >
                           <Settings aria-hidden="true" className="h-4 w-4" /> Settings
                         </Link>
@@ -207,10 +234,14 @@ export function Header() {
           ) : (
             <>
               <Link href="/login">
-                <Button variant="ghost" size="sm">Sign in</Button>
+                <Button variant="outline" size="sm" className="h-9 rounded-[10px] border-[#E4E7F0] px-4 text-[13px] font-medium text-[#0F1B3D] hover:border-[#6B4FE0] hover:text-[#6B4FE0]">
+                  Sign in
+                </Button>
               </Link>
               <Link href="/register">
-                <Button size="sm">Get VEYRA</Button>
+                <Button size="sm" className="h-9 rounded-[10px] bg-[#6B4FE0] px-4 text-[13px] font-semibold text-white hover:bg-[#5638C4]">
+                  Get VEYRA <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+                </Button>
               </Link>
             </>
           ))}
@@ -219,7 +250,7 @@ export function Header() {
         <button
           type="button"
           onClick={() => setMobileMenuOpen((open) => !open)}
-          className="flex items-center justify-center rounded-md p-2 text-[#3B4766] transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:hidden"
+          className="flex h-11 w-11 items-center justify-center rounded-lg text-[#3B4766] transition-colors hover:bg-[#F7F8FC] hover:text-[#0F1B3D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:hidden"
           aria-label={mobileMenuOpen ? 'Close main menu' : 'Open main menu'}
           aria-expanded={mobileMenuOpen}
           aria-controls="mobile-navigation"
@@ -236,10 +267,10 @@ export function Header() {
             exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}
             transition={{ duration: reduceMotion ? 0 : 0.16 }}
             id="mobile-navigation"
-            className="absolute left-0 right-0 top-full z-50 max-h-[calc(100vh-68px)] overflow-y-auto border-t border-border bg-white px-5 py-4 shadow-lg min-[700px]:px-12 lg:hidden"
+            className="absolute left-0 right-0 top-full z-50 max-h-[calc(100vh-68px)] overflow-y-auto border-t border-[#E4E7F0] bg-white px-5 py-4 shadow-lg min-[700px]:px-12 lg:hidden"
           >
             <nav aria-label="Mobile navigation" className="space-y-1">
-              <p className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Product</p>
+              <p className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-[#6B7694]">Product</p>
               {PRODUCT_LINKS.map(({ href, label }) => (
                 <NavigationLink
                   key={href}
@@ -260,7 +291,7 @@ export function Header() {
                   className="block px-3 py-2.5 text-sm"
                 />
               ))}
-              <p className="px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Resources</p>
+              <p className="px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-[#6B7694]">Resources</p>
               {RESOURCE_LINKS.map(({ href, label }) => (
                 <NavigationLink
                   key={href}
@@ -273,26 +304,26 @@ export function Header() {
               ))}
             </nav>
             {!isLoading && (
-              <div className="mt-3 space-y-1 border-t border-border pt-3">
+              <div className="mt-3 space-y-2 border-t border-[#E4E7F0] pt-3">
                 {isAuthenticated ? (
                   <>
-                    <Link href="/dashboard" onClick={closeMobileMenu} className="block rounded-md px-3 py-2.5 text-sm font-medium text-[#3B4766] hover:bg-secondary">Dashboard</Link>
-                    <Link href="/dashboard/settings" onClick={closeMobileMenu} className="block rounded-md px-3 py-2.5 text-sm font-medium text-[#3B4766] hover:bg-secondary">Settings</Link>
+                    <Link href="/dashboard" onClick={closeMobileMenu} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-[#3B4766] hover:bg-[#F5F2FF]">Dashboard</Link>
+                    <Link href="/dashboard/settings" onClick={closeMobileMenu} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-[#3B4766] hover:bg-[#F5F2FF]">Settings</Link>
                     <button
                       type="button"
                       onClick={() => {
                         closeMobileMenu();
                         logout();
                       }}
-                      className="block w-full rounded-md px-3 py-2.5 text-left text-sm font-medium text-destructive hover:bg-destructive/10"
+                      className="block w-full rounded-lg px-3 py-2.5 text-left text-sm font-medium text-destructive hover:bg-destructive/10"
                     >
                       Sign out
                     </button>
                   </>
                 ) : (
                   <>
-                    <Link href="/login" onClick={closeMobileMenu} className="block rounded-md px-3 py-2.5 text-sm font-medium text-[#3B4766] hover:bg-secondary">Sign in</Link>
-                    <Link href="/register" onClick={closeMobileMenu} className="block rounded-md bg-primary px-3 py-2.5 text-center text-sm font-semibold text-primary-foreground hover:bg-primary/90">Get VEYRA</Link>
+                    <Link href="/login" onClick={closeMobileMenu} className="block rounded-lg border border-[#E4E7F0] px-3 py-2.5 text-center text-sm font-medium text-[#0F1B3D] hover:bg-[#F7F8FC]">Sign in</Link>
+                    <Link href="/register" onClick={closeMobileMenu} className="block rounded-lg bg-[#6B4FE0] px-3 py-2.5 text-center text-sm font-semibold text-white hover:bg-[#5638C4]">Get VEYRA</Link>
                   </>
                 )}
               </div>

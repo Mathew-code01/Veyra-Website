@@ -6,7 +6,7 @@ import { FileText, CheckCircle } from 'lucide-react';
 
 export const metadata = {
   title: 'Terms of Service',
-  description: 'VEYRA Terms of Service.',
+  description: 'Verified product terms for the VEYRA website and Veyra Platform.',
 };
 
 export default function TermsPage() {

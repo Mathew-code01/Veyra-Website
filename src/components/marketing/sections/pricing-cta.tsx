@@ -1,101 +1,59 @@
 'use client';
 
-import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-
-export function PricingPreviewSection() {
-  // Regional plans and prices are shown on the pricing page from Platform data.
-  return (
-    <section className="py-20 bg-secondary/30">
-      <div className="max-w-7xl mx-auto px-4 lg:px-8">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-veyra-navy mb-4">Simple, transparent pricing</h2>
-          <p className="text-muted-foreground">Plans and pricing are configured in the Veyra Platform.</p>
-        </div>
-
-        <div className="mx-auto max-w-3xl rounded-2xl border border-indigo-100 bg-white p-8 text-center shadow-sm sm:p-10">
-          <h3 className="mb-2 text-lg font-semibold text-veyra-navy">See plans available in your region</h3>
-          <p className="mx-auto mb-6 max-w-xl text-sm leading-6 text-muted-foreground">Current plans and regional prices are loaded from the VEYRA Platform. No sample pricing is shown.</p>
-          <Link href="/pricing"><Button>View live pricing</Button></Link>
-        </div>
-
-        <div className="mt-8 text-center">
-          <p className="text-xs text-muted-foreground">
-            Pricing is sourced live from the Veyra Platform. If no plans appear, commercial pricing has not yet been configured.
-            {' '}
-            <Link href="/pricing" className="text-sm font-medium text-veyra-indigo hover:underline">
-              View pricing page
-            </Link>
-          </p>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function FAQPreviewSection() {
-  const faqs = [
-    {
-      q: 'Is VEYRA a chatbot?',
-      a: 'No. VEYRA is an AI-powered interview system focused on live assistance and practice, grounded in your CV and authorised context.',
-    },
-    {
-      q: 'Does the interviewer know I am using VEYRA?',
-      a: 'VEYRA displays assistance in its Desktop workspace. What others can see depends on your desktop window and screen-sharing setup.',
-    },
-    {
-      q: 'Is my data used to train AI models?',
-      a: 'Data handling depends on the model provider and your account settings. Review provider terms before sending sensitive information; supported local models can keep processing on your device.',
-    },
-  ];
-
-  return (
-    <section className="py-20 border-y border-border">
-      <div className="max-w-3xl mx-auto px-4 lg:px-8">
-        <div className="text-center mb-10">
-          <h2 className="text-3xl font-bold text-veyra-navy mb-4">Frequently asked questions</h2>
-        </div>
-        <div className="space-y-3">
-          {faqs.map((faq) => (
-            <div key={faq.q} className="rounded-xl border border-border bg-card p-6">
-              <h3 className="text-sm font-semibold text-veyra-navy mb-2">{faq.q}</h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">{faq.a}</p>
-            </div>
-          ))}
-        </div>
-        <div className="mt-10 text-center">
-          <Link href="/faq" className="Button">
-            View all FAQs
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
-}
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { ScrollReveal } from '@/components/marketing/motion-primitives';
 
 export function CTASection() {
+  const reduceMotion = useReducedMotion();
+
   return (
-    <section className="py-24">
-      <div className="max-w-4xl mx-auto px-4 lg:px-8">
-        <div className="rounded-2xl border border-border bg-veyra-navy p-10 lg:p-16 text-center">
-          <h2 className="text-3xl font-bold text-white mb-4">Ready to interview with confidence?</h2>
-          <p className="text-muted-foreground/80 text-lg mb-8 max-w-2xl mx-auto leading-relaxed">
-            Get live assistance during interviews and practise before they happen. VEYRA is your AI-powered interview companion.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/register">
-              <Button size="lg" className="w-full sm:w-auto bg-white text-veyra-navy hover:bg-veyra-indigo/10">
-                Get started free
-              </Button>
-            </Link>
-            <Link href="/download">
-              <Button size="lg" variant="outline" className="w-full sm:w-auto">
-                Download Desktop app
-              </Button>
-            </Link>
-          </div>
+    <section className="relative overflow-hidden bg-[#0B1330] py-20 text-center text-white min-[900px]:py-28">
+      {/* Subtle pulsing concentric rings */}
+      <motion.div
+        aria-hidden="true"
+        animate={reduceMotion ? undefined : { scale: [1, 1.04, 1], opacity: [0.05, 0.09, 0.05] }}
+        transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[540px] w-[540px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/10"
+      />
+      <motion.div
+        aria-hidden="true"
+        animate={reduceMotion ? undefined : { scale: [1, 1.03, 1], opacity: [0.04, 0.07, 0.04] }}
+        transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[780px] w-[780px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/10"
+      />
+
+      <ScrollReveal className="relative mx-auto max-w-[760px] px-5 min-[700px]:px-12">
+        <h2 className="text-balance text-[36px] font-bold leading-[1.1] tracking-tight text-white min-[700px]:text-[54px]">
+          Ready To Prepare With{' '}
+          <span className="block text-[#9A85F5]">Confidence?</span>
+        </h2>
+        <p className="mx-auto mt-4 max-w-[520px] text-[15px] leading-6 text-slate-300 min-[700px]:text-[16px]">
+          Bring your own CV and context. Choose Subscription, Credits, BYOK, or Local AI in VEYRA Desktop.
+        </p>
+
+        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <Link href="/download" className="w-full sm:w-auto">
+            <Button
+              size="lg"
+              className="h-12 w-full rounded-[12px] bg-[#6B4FE0] px-6 text-sm font-semibold text-white shadow-[0_10px_28px_rgba(107,79,224,0.38)] transition-transform hover:-translate-y-0.5 hover:bg-[#5638C4] sm:w-auto"
+            >
+              Download VEYRA <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </Button>
+          </Link>
+          <Link href="/register" className="w-full sm:w-auto">
+            <Button
+              size="lg"
+              variant="outline"
+              className="h-12 w-full rounded-[12px] border-white/25 bg-white/5 px-6 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5 hover:bg-white/10 sm:w-auto"
+            >
+              Create free account
+            </Button>
+          </Link>
         </div>
-      </div>
+      </ScrollReveal>
     </section>
   );
 }

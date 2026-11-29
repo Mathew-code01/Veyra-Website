@@ -1,32 +1,41 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import { Header } from '@/components/layout/header';
+import { ArrowRight, CheckCircle2, FileText, Mic2, SlidersHorizontal } from 'lucide-react';
 import { Footer } from '@/components/layout/footer';
-import { Play, List, Check, ArrowRight } from 'lucide-react';
+import { Header } from '@/components/layout/header';
+import { Button } from '@/components/ui/button';
+import { Section, Wrap } from '@/components/marketing/section';
 
-export const metadata = {
+export const metadata: Metadata = {
   title: 'How it works',
-  description: 'How VEYRA works — from setup to confident interviewing.',
+  description:
+    'See how Veyra uses your candidate context, lets you choose processing, and keeps capture under your control.',
 };
 
 const steps = [
   {
-    step: '01',
-    title: 'Set up your profile',
-    description:
-      'Add your CV, experience, skills, and target roles. VEYRA uses this authorised context to tailor assistance and practice questions.',
+    number: '01',
+    icon: FileText,
+    title: 'Set up your context',
+    body: 'Add the experience, CV, projects, and role information you want Veyra to use. You decide what is included.',
   },
   {
-    step: '02',
-    title: 'Choose your mode',
-    description:
-      'Select live interview assistance for real-time cues during an interview, or interview practice to prepare beforehand.',
+    number: '02',
+    icon: SlidersHorizontal,
+    title: 'Choose processing',
+    body: 'Veyra Desktop shows the providers and local models available for your release and device.',
   },
   {
-    step: '03',
-    title: 'Interview with confidence',
-    description:
-      'Get private, AI-generated guidance in the moment, then review feedback and improve your answers before the next one.',
+    number: '03',
+    icon: Mic2,
+    title: 'Start a supported session',
+    body: 'Begin capture only when you are ready. Microphone and screen capture remain under visible user control.',
+  },
+  {
+    number: '04',
+    icon: CheckCircle2,
+    title: 'Review every suggestion',
+    body: 'Use labelled suggestions as optional help. Candidate evidence stays separate from AI-generated content.',
   },
 ];
 
@@ -35,77 +44,72 @@ export default function HowItWorksPage() {
     <div className="min-h-screen bg-background text-foreground">
       <Header />
       <main>
-        <section className="py-16 border-b border-border">
-          <div className="max-w-3xl mx-auto px-4 lg:px-8 text-center">
-            <h1 className="text-display-md font-bold text-veyra-navy mb-6">How it works</h1>
-            <p className="text-lg text-muted-foreground">
-              From setup to confident interviewing in three steps.
-            </p>
-          </div>
-        </section>
-
-        <section className="py-20">
-          <div className="max-w-5xl mx-auto px-4 lg:px-8">
-            <div className="grid md:grid-cols-3 gap-8">
-              {steps.map((step) => (
-                <div key={step.step} className="rounded-xl border border-border bg-card p-8">
-                  <div className="flex items-center gap-3 mb-6">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-veyra-indigo text-white font-bold">
-                      {step.step}
-                    </div>
-                    <Play className="h-5 w-5 text-veyra-indigo" />
-                  </div>
-                  <h3 className="text-xl font-semibold text-veyra-navy mb-3">{step.title}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{step.description}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="py-20">
-          <div className="max-w-3xl mx-auto px-4 lg:px-8">
-            <div className="rounded-2xl border border-border bg-veyra-indigo/5 p-8 lg:p-12">
-              <h2 className="text-2xl font-bold text-veyra-navy mb-6">What to expect</h2>
-              <div className="grid md:grid-cols-2 gap-8">
-                <div>
-                  <h3 className="text-lg font-semibold text-veyra-navy mb-4">During a live interview</h3>
-                  <ul className="space-y-3 text-sm text-muted-foreground">
-                    <li className="flex items-start gap-2"><Check className="h-4 w-4 mt-0.5 text-veyra-indigo" />VEYRA listens to or captures the interview question.</li>
-                    <li className="flex items-start gap-2"><Check className="h-4 w-4 mt-0.5 text-veyra-indigo" />AI generates relevant assistance based on your authorised context.</li>
-                    <li className="flex items-start gap-2"><Check className="h-4 w-4 mt-0.5 text-veyra-indigo" />You see private cues and suggested answers — the interviewer does not.</li>
-                  </ul>
-                </div>
-                <div>
-                  <h3 className="text-lg font-semibold text-veyra-navy mb-4">During practice</h3>
-                  <ul className="space-y-3 text-sm text-muted-foreground">
-                    <li className="flex items-start gap-2"><List className="h-4 w-4 mt-0.5 text-veyra-indigo" />Simulated questions tailored to your target role.</li>
-                    <li className="flex items-start gap-2"><List className="h-4 w-4 mt-0.5 text-veyra-indigo" />AI feedback on clarity, structure, and impact.</li>
-                    <li className="flex items-start gap-2"><List className="h-4 w-4 mt-0.5 text-veyra-indigo" />Improvement suggestions and progress tracking.</li>
-                  </ul>
-                </div>
+        <Section hero ground="white" h={2}>
+          <Wrap>
+            <div className="grid items-start gap-10 min-[900px]:grid-cols-12">
+              <div className="min-[900px]:col-span-6">
+                <p className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-veyra-indigo">
+                  Veyra Desktop
+                </p>
+                <h1 className="text-balance text-[40px] font-bold leading-[48px] tracking-tight text-veyra-navy min-[900px]:text-[56px] min-[900px]:leading-[64px]">
+                  From your context to a considered answer.
+                </h1>
+              </div>
+              <div className="min-[900px]:col-span-5 min-[900px]:col-start-8">
+                <p className="text-base leading-7 text-muted-foreground min-[900px]:text-lg">
+                  Veyra helps you prepare and, in a supported Desktop session, surface optional guidance.
+                  It does not replace your judgement or claim that an AI suggestion is verified experience.
+                </p>
               </div>
             </div>
-          </div>
-        </section>
+          </Wrap>
+        </Section>
 
-        <section className="py-20 text-center">
-          <div className="max-w-2xl mx-auto px-4 lg:px-8">
-            <h2 className="text-3xl font-bold text-veyra-navy mb-6">Ready to get started?</h2>
-            <p className="text-muted-foreground mb-8">Download the VEYRA Desktop app and create your account.</p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="/register">
-                <Button size="lg">Get started free</Button>
-              </Link>
-              <Link href="/download">
-                <Button size="lg" variant="outline">Download Desktop app</Button>
-              </Link>
+        <Section ground="canvas" h={2}>
+          <Wrap>
+            <div className="grid gap-px overflow-hidden rounded-[16px] border border-border bg-border min-[900px]:grid-cols-2">
+              {steps.map((step) => (
+                <article key={step.number} className="bg-white p-6 min-[700px]:p-8">
+                  <div className="flex items-center justify-between">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-[8px] bg-[#F3F4F6] text-veyra-indigo">
+                      <step.icon aria-hidden="true" className="h-5 w-5" />
+                    </span>
+                    <span className="text-xs font-semibold tracking-[0.16em] text-[#9AA1B8]">{step.number}</span>
+                  </div>
+                  <h2 className="mt-6 text-xl font-semibold text-veyra-navy">{step.title}</h2>
+                  <p className="mt-3 max-w-md text-sm leading-6 text-muted-foreground">{step.body}</p>
+                </article>
+              ))}
             </div>
-          </div>
-        </section>
+          </Wrap>
+        </Section>
+
+        <Section ground="white" h={1}>
+          <Wrap>
+            <div className="rounded-[16px] border border-border bg-veyra-navy px-6 py-10 text-white min-[700px]:flex min-[700px]:items-center min-[700px]:justify-between min-[700px]:px-10">
+              <div>
+                <h2 className="text-[28px] font-bold leading-[36px]">See the workflow in Desktop</h2>
+                <p className="mt-3 max-w-xl text-sm leading-6 text-slate-200">
+                  Capture, processing, and response controls live in the Desktop application.
+                </p>
+              </div>
+              <div className="mt-6 flex flex-col gap-3 min-[700px]:mt-0 min-[700px]:flex-row">
+                <Link href="/download">
+                  <Button size="lg" className="w-full bg-white text-veyra-navy hover:bg-[#F5F2FF] min-[700px]:w-auto">
+                    Download Desktop <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                  </Button>
+                </Link>
+                <Link href="/features">
+                  <Button size="lg" variant="outline" className="w-full border-white/40 text-white hover:bg-white/10 min-[700px]:w-auto">
+                    Explore features
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          </Wrap>
+        </Section>
       </main>
       <Footer />
     </div>
   );
 }
-

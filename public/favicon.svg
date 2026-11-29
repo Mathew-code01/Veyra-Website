@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="12" fill="#6B4FE0"/><path d="M13 14 24 35 35 14" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="12" r="3" fill="#FFFFFF" opacity=".55"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <defs>
+    <linearGradient id="left" x1="6" y1="6" x2="26" y2="44" gradientUnits="userSpaceOnUse"><stop stop-color="#6B5CE7"/><stop offset=".52" stop-color="#4338CA"/><stop offset="1" stop-color="#1A146B"/></linearGradient>
+    <linearGradient id="right" x1="25" y1="18" x2="44" y2="7" gradientUnits="userSpaceOnUse"><stop stop-color="#4B42D1"/><stop offset="1" stop-color="#6E61EE"/></linearGradient>
+  </defs>
+  <path d="M5.4 8.2c-.9-1.6.8-3.1 2.4-2.2L32 24.4c1.1.8 1.4 2.4.7 3.6L25 41.8c-.9 1.6-3.2 1.6-4.1 0L5.4 8.2Z" fill="url(#left)"/>
+  <path d="m6 7.2 20.2 15.6-6.4 10.6L6 7.2Z" fill="#7B6DF0" fill-opacity=".36"/>
+  <path d="M27.2 15.8c-.9-.8-.6-2.3.5-2.8l12.9-6.8c1.7-.9 3.4.8 2.5 2.5l-6.4 12.5c-.6 1.2-2.2 1.4-3.1.5l-6.4-5.9Z" fill="url(#right)"/>
+</svg>
