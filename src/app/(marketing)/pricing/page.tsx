@@ -124,6 +124,23 @@ const pricingFaqs = [
 const PRICING_CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 const pricingCacheKey = (country: string, currency: string) =>
   `veyra:pricing:v1:${country.toUpperCase()}:${currency.toUpperCase()}`;
+const REGION_KEY = 'veyra:billing-region';
+
+type BillingRegion = { country: string; currency: string; currencySymbol: string };
+
+function readSavedRegion(): BillingRegion | null {
+  try {
+    const raw = localStorage.getItem(REGION_KEY);
+    if (!raw) return null;
+    const value = JSON.parse(raw) as Partial<BillingRegion>;
+    if (typeof value.country !== 'string' || typeof value.currency !== 'string' || typeof value.currencySymbol !== 'string') return null;
+    return { country: value.country, currency: value.currency, currencySymbol: value.currencySymbol };
+  } catch { return null; }
+}
+
+function saveRegion(region: BillingRegion): void {
+  try { localStorage.setItem(REGION_KEY, JSON.stringify(region)); } catch { /* ignore */ }
+}
 
 function isPricingPlan(value: unknown, currency: string): value is PricingPlan {
   if (!value || typeof value !== 'object') return false;
@@ -204,8 +221,12 @@ export default function PricingPage() {
         if (countriesData.ok) {
           const supportedCountries = countriesData.countries.filter((country: any) => country.isSupported);
           setCountries(supportedCountries);
+          const saved = readSavedRegion();
           const firstRegion = supportedCountries[0];
-          if (firstRegion) {
+          if (saved) {
+            setDetected((current) => current ?? saved);
+          } else if (firstRegion && !session?.accessToken) {
+            // Do not let a hardcoded default block server-side detection.
             setDetected((current) => current ?? {
               country: firstRegion.country,
               currency: firstRegion.currency,
@@ -214,7 +235,8 @@ export default function PricingPage() {
           }
         }
 
-        // Detect country (requires auth)
+        // Detect country (requires auth). A saved explicit choice wins; a
+        // server-side detection fills in only when nothing is selected yet.
         if (session?.accessToken) {
           const detectResult = await c.detectCountry();
           if (detectResult.ok) {
@@ -448,6 +470,11 @@ export default function PricingPage() {
   const visiblePlans = plans.filter((plan) => plan.billingInterval === billingInterval);
   const hasForeignCurrencyPlans = visiblePlans.some((plan) => plan.currency !== detected?.currency);
 
+  // USD equivalent for display only — never used as the checkout amount.
+  // Checkout always charges in plan.currency.
+  const usdRate = exchangeRate?.rate ?? null;
+  const showUsdEquivalent = detected?.currency && detected.currency !== 'USD' && usdRate;
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background text-foreground">
@@ -520,7 +547,11 @@ export default function PricingPage() {
                   value={detected ? `${detected.country}:${detected.currency}` : ''}
                   onChange={(event) => {
                     const selected = countries.find((country) => `${country.country}:${country.currency}` === event.target.value);
-                    if (selected) setDetected({ country: selected.country, currency: selected.currency, currencySymbol: selected.currencySymbol });
+                    if (selected) {
+                      const region = { country: selected.country, currency: selected.currency, currencySymbol: selected.currencySymbol };
+                      setDetected(region);
+                      saveRegion(region);
+                    }
                   }}
                   className="min-h-11 rounded-xl border border-border bg-white px-3 text-sm text-foreground shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
@@ -564,10 +595,19 @@ export default function PricingPage() {
                 {visiblePlans.map((plan) => {
                   const offerKey = `${plan.planId}:${plan.billingInterval}`;
                   const isSameCurrency = plan.currency === detected.currency;
-                  const canConvert = !isSameCurrency && plan.currency === 'USD' &&
-                    typeof exchangeRate?.rate === 'number' && Number.isFinite(exchangeRate.rate) && exchangeRate.rate > 0;
-                  const displayCurrency = canConvert ? detected.currency : plan.currency;
-                  const displayAmount = plan.amountCents / 100 * (canConvert ? exchangeRate.rate : 1);
+                  // Never present an exchange-rate estimate as the checkout
+                  // amount. The published offer currency is what Paystack
+                  // charges; checkout uses plan.currency.
+                  const displayCurrency = plan.currency;
+                  const displayAmount = plan.amountCents / 100;
+                  const usdEquivalent = showUsdEquivalent ? 'USD' : null;
+                  const usdEquivalentAmount = usdEquivalent && usdRate
+                    ? plan.currency === detected.currency
+                      ? displayAmount / usdRate
+                      : plan.currency === 'USD'
+                        ? displayAmount
+                        : null
+                    : null;
                   return <article
                     key={offerKey}
                     className="flex h-full flex-col rounded-2xl border border-border bg-white p-5 sm:p-6"
@@ -596,16 +636,19 @@ export default function PricingPage() {
                       <span className="text-3xl font-bold tracking-tight text-veyra-navy">
                         {formatCurrency(displayAmount, displayCurrency)}
                       </span>
+                      {usdEquivalent && usdEquivalent !== plan.currency && (
+                        <span className="text-sm text-muted-foreground">
+                          ≈ {formatCurrency(usdEquivalentAmount, usdEquivalent)}
+                        </span>
+                      )}
                       <span className="text-sm text-muted-foreground">
                         /{plan.billingInterval === 'yearly' ? 'year' : plan.billingInterval === 'weekly' ? 'week' : 'month'}
                       </span>
                     </div>
                     <p className="mt-2 min-h-10 text-xs leading-5 text-muted-foreground">
                       {isSameCurrency
-                        ? 'Published regional price'
-                        : canConvert
-                          ? `Converted from USD at 1 USD = ${exchangeRate.rate.toFixed(4)} ${detected.currency}.`
-                          : `Published in ${plan.currency}; conversion is unavailable.`}
+                        ? 'Published regional price; checkout charges this currency'
+                        : `Published in ${plan.currency}; checkout charges ${plan.currency}`}
                     </p>
                     <div className="mt-auto border-t border-border pt-5">
                       <Button
