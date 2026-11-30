@@ -55,6 +55,8 @@ export const API_PATHS = {
 
   // Credits
   creditsBalance: '/api/v1/credits/balance',
+  creditsHistory: '/api/v1/credits/history',
+  creditsPurchase: '/api/v1/credits/purchase',
   creditsReserve: '/api/v1/credits/reserve',
   creditsSettle: '/api/v1/credits/settle',
   creditsRelease: '/api/v1/credits/release',
@@ -84,6 +86,8 @@ export const API_PATHS = {
   pricingCountryCurrencies: (country: string) => `/api/v1/pricing/countries/${country}/currencies`,
   pricingPlans: '/api/v1/pricing/plans',
   pricingDetect: '/api/v1/pricing/detect',
+  pricingCredits: '/api/v1/pricing/credits',
+  pricingCreditQuote: '/api/v1/pricing/credits/quote',
 
   // Exchange rates
   exchangeRateLatest: '/api/v1/exchange/latest',
@@ -101,11 +105,21 @@ export const API_PATHS = {
 
   // Account
   accountStatus: '/api/v1/account/status',
+  accountAiModes: '/api/v1/account/ai-modes',
   accountDeletionRequest: '/api/v1/account/deletion/request',
   accountExportRequest: '/api/v1/account/export/request',
   accountAdminRolesList: (userId: string) => `/api/v1/account/admin/users/${userId}/roles`,
   accountAdminRolesAssign: '/api/v1/account/admin/roles/assign',
   accountAdminRolesRevoke: '/api/v1/account/admin/roles/revoke',
+
+  // BYOK provider metadata (Desktop secrets remain local)
+  providerCredentials: '/api/v1/providers/credentials',
+  providerCredential: (providerId: string) => `/api/v1/providers/credentials/${encodeURIComponent(providerId)}`,
+
+  // Document metadata (private storage remains separately configurable)
+  documents: '/api/v1/documents',
+  document: (documentId: string) => `/api/v1/documents/${encodeURIComponent(documentId)}`,
+  documentAnalyze: (documentId: string) => `/api/v1/documents/${encodeURIComponent(documentId)}/analyze`,
 
   // Admin
   adminLookupUser: (userId: string) => `/api/v1/admin/users/${userId}`,

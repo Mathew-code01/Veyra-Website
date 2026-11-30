@@ -37,6 +37,62 @@ type CachedPricing = {
   plans: PricingPlan[];
 };
 
+type CreditPreset = {
+  quantity: number;
+  label?: string;
+  isFeatured: boolean;
+  totalCents: number;
+  unitPriceCents: number;
+  discountBps: number;
+  savingsCents: number;
+};
+
+type CreditPriceBook = {
+  priceBookId: string;
+  version: number;
+  currency: string;
+  region: string;
+  baseUnitPriceCents: number;
+  minQuantity: number;
+  maxQuantity: number;
+  quantityStep: number;
+  tiers: Array<{
+    minQuantity: number;
+    maxQuantity: number | null;
+    unitPriceCents: number;
+    discountBps: number;
+    label?: string;
+  }>;
+  presets: CreditPreset[];
+};
+
+type CreditQuote = {
+  priceBookId: string;
+  pricingVersion: number;
+  currency: string;
+  region: string;
+  quantity: number;
+  baseUnitPriceCents: number;
+  unitPriceCents: number;
+  totalCents: number;
+  savingsCents: number;
+  discountBps: number;
+  tier: { minQuantity: number; maxQuantity: number | null; label?: string };
+};
+
+function isValidCreditBook(value: unknown, currency: string): value is CreditPriceBook {
+  if (!value || typeof value !== 'object') return false;
+  const book = value as Partial<CreditPriceBook>;
+  return typeof book.priceBookId === 'string' &&
+    typeof book.version === 'number' && book.version > 0 &&
+    book.currency === currency &&
+    typeof book.baseUnitPriceCents === 'number' && book.baseUnitPriceCents > 0 &&
+    Number.isSafeInteger(book.minQuantity) && Number.isSafeInteger(book.maxQuantity) &&
+    Number.isSafeInteger(book.quantityStep) && (book.quantityStep as number) > 0 &&
+    Array.isArray(book.tiers) && book.tiers.length > 0 &&
+    Array.isArray(book.presets);
+}
+
 const pricingFaqs = [
   {
     question: 'Why do prices change by region?',
@@ -57,6 +113,11 @@ const pricingFaqs = [
     question: 'What does “price needs verification” mean?',
     answer:
       'A cached or previously loaded offer is visible for reference, but checkout remains disabled until the current offer is confirmed again by the Platform.',
+  },
+  {
+    question: 'How are credit packages priced?',
+    answer:
+      'The Platform returns versioned credit price books in integer minor units. Larger quantities can unlock a lower unit price. The total you see is a live quote and is recomputed server-side before a Paystack checkout is created.',
   },
 ];
 
@@ -115,11 +176,20 @@ export default function PricingPage() {
   const [error, setError] = useState<string | null>(null);
   const [checkoutPlanId, setCheckoutPlanId] = useState<string | null>(null);
   const [checkoutNotice, setCheckoutNotice] = useState<string | null>(null);
+  const [creditBook, setCreditBook] = useState<CreditPriceBook | null>(null);
+  const [creditLoading, setCreditLoading] = useState(true);
+  const [creditError, setCreditError] = useState<string | null>(null);
+  const [creditSource, setCreditSource] = useState<'live' | 'cache' | null>(null);
+  const [creditQuantity, setCreditQuantity] = useState(0);
+  const [creditQuote, setCreditQuote] = useState<CreditQuote | null>(null);
+  const [creditQuoting, setCreditQuoting] = useState(false);
+  const [creditCheckout, setCreditCheckout] = useState(false);
 
   useEffect(() => {
     const checkout = new URLSearchParams(window.location.search).get('checkout');
     if (checkout === 'complete') setCheckoutNotice('Checkout returned successfully. The Platform will show an active plan only after payment is verified.');
-    if (checkout === 'cancelled') setCheckoutNotice('Checkout was cancelled. No subscription change was made.');
+    if (checkout === 'credits-complete') setCheckoutNotice('Checkout returned successfully. Credits appear in your balance only after the payment webhook is verified.');
+    if (checkout === 'cancelled') setCheckoutNotice('Checkout was cancelled. No subscription or credit change was made.');
   }, []);
 
   useEffect(() => {
@@ -216,6 +286,72 @@ export default function PricingPage() {
   }, [client, detected]);
 
   useEffect(() => {
+    if (!client || !detected) return;
+    const c = client as VeyraPlatformClient;
+    let cancelled = false;
+    setCreditLoading(true);
+    setCreditError(null);
+    const load = async () => {
+      try {
+        const result = await c.getCreditPricing(detected.country, detected.currency);
+        if (!result.ok) throw new Error('The Platform could not load credit packages for this region.');
+        if (result.priceBook && !isValidCreditBook(result.priceBook, detected.currency)) {
+          throw new Error('The Platform returned an invalid credit price book.');
+        }
+        if (!cancelled) {
+          setCreditBook(result.priceBook);
+          setCreditSource(result.checkoutAvailable === false ? 'cache' : 'live');
+          const book = result.priceBook;
+          if (book) {
+            const initial = book.presets.find((preset) => preset.isFeatured)?.quantity
+              ?? book.presets[0]?.quantity
+              ?? book.minQuantity;
+            setCreditQuantity(initial);
+          } else {
+            setCreditQuantity(0);
+            setCreditQuote(null);
+          }
+        }
+      } catch (err: any) {
+        if (!cancelled) {
+          setCreditBook(null);
+          setCreditQuote(null);
+          setCreditError(userFriendlyMessage(normalizeError(err, 'Credit packages are unavailable right now.')));
+        }
+      } finally {
+        if (!cancelled) setCreditLoading(false);
+      }
+    };
+    load();
+    return () => { cancelled = true; };
+  }, [client, detected]);
+
+  useEffect(() => {
+    if (!client || !detected || !creditBook || creditQuantity <= 0) {
+      setCreditQuote(null);
+      return;
+    }
+    const c = client as VeyraPlatformClient;
+    let cancelled = false;
+    setCreditQuoting(true);
+    const timer = setTimeout(async () => {
+      try {
+        const result = await c.quoteCreditPurchase({
+          country: detected.country,
+          currency: detected.currency,
+          quantity: creditQuantity,
+        });
+        if (!cancelled) setCreditQuote(result.quote);
+      } catch {
+        if (!cancelled) setCreditQuote(null);
+      } finally {
+        if (!cancelled) setCreditQuoting(false);
+      }
+    }, 250);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [client, detected, creditBook, creditQuantity]);
+
+  useEffect(() => {
     if (!plans.some((plan) => plan.billingInterval === billingInterval) && plans[0]) {
       setBillingInterval(plans[0].billingInterval);
     }
@@ -275,6 +411,37 @@ export default function PricingPage() {
     } catch (err: any) {
       setError(userFriendlyMessage(normalizeError(err, 'Unable to start checkout. Please try again.')));
       setCheckoutPlanId(null);
+    }
+  };
+
+  const startCreditCheckout = async () => {
+    if (!client || !detected || !creditQuote) {
+      setCreditError('Choose a credit quantity and reconnect to the Platform to verify the quote.');
+      return;
+    }
+    if (creditSource !== 'live') {
+      setCreditError('Reconnect to the Platform to verify the current credit quote before checkout.');
+      return;
+    }
+    if (!session?.accessToken) {
+      window.location.assign(`/login?redirectTo=${encodeURIComponent('/pricing')}`);
+      return;
+    }
+
+    setCreditCheckout(true);
+    setCreditError(null);
+    try {
+      const result = await (client as VeyraPlatformClient).requestCreditPurchase({
+        quantity: creditQuote.quantity,
+        currency: creditQuote.currency,
+        country: detected.country,
+        successUrl: `${window.location.origin}/pricing?checkout=credits-complete`,
+        cancelUrl: `${window.location.origin}/pricing?checkout=cancelled`,
+      });
+      window.location.assign(result.checkoutUrl);
+    } catch (err: any) {
+      setCreditError(userFriendlyMessage(normalizeError(err, 'Unable to start credit checkout. No charge was made.')));
+      setCreditCheckout(false);
     }
   };
 
@@ -487,6 +654,184 @@ export default function PricingPage() {
             </div>
           </section>
 
+          <section aria-labelledby="credit-packages-title" className="border-t border-border bg-white py-12 md:py-16">
+            <div className="mx-auto max-w-5xl px-5 lg:px-8">
+              <div className="mb-8 max-w-2xl">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-veyra-indigo">
+                  Pay as you go
+                </p>
+                <h2 id="credit-packages-title" className="mt-3 text-2xl font-bold tracking-tight text-veyra-navy md:text-3xl">
+                  Credit packages
+                </h2>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                  Credits are priced by the Platform in your billing currency. Larger quantities unlock a lower unit price.
+                  Nothing is charged until Paystack confirms the payment.
+                </p>
+              </div>
+
+              {creditError && (
+                <div role="alert" className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+                  {creditError}
+                </div>
+              )}
+
+              {creditLoading ? (
+                <div role="status" className="rounded-xl border border-border bg-background p-8 text-center text-sm text-muted-foreground">
+                  Loading credit packages…
+                </div>
+              ) : creditBook ? (
+                <>
+                  {creditSource === 'cache' && (
+                    <div role="status" className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
+                      Showing a cached credit catalogue for reference. Reconnect to confirm the current quote before checkout.
+                    </div>
+                  )}
+
+                  {creditBook.presets.length > 0 && (
+                    <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                      {creditBook.presets.map((preset) => {
+                        const selected = creditQuantity === preset.quantity;
+                        return (
+                          <button
+                            key={preset.quantity}
+                            type="button"
+                            aria-pressed={selected}
+                            onClick={() => setCreditQuantity(preset.quantity)}
+                            className={`rounded-xl border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+                              selected
+                                ? 'border-veyra-indigo bg-[#F5F2FF]'
+                                : 'border-border bg-white hover:border-veyra-indigo/50'
+                            }`}
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <span className="text-sm font-semibold text-veyra-navy">
+                                {preset.label ?? `${preset.quantity.toLocaleString()} credits`}
+                              </span>
+                              {preset.isFeatured && (
+                                <span className="rounded-full bg-veyra-indigo px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+                                  Popular
+                                </span>
+                              )}
+                            </div>
+                            <p className="mt-2 text-lg font-bold text-veyra-navy">
+                              {formatCurrency(preset.totalCents / 100, creditBook.currency)}
+                            </p>
+                            <p className="mt-1 text-xs text-muted-foreground">
+                              {formatCurrency(preset.unitPriceCents / 100, creditBook.currency)} per credit
+                              {preset.savingsCents > 0 && ` · save ${formatCurrency(preset.savingsCents / 100, creditBook.currency)}`}
+                            </p>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  <div className="grid gap-4 rounded-2xl border border-border bg-[#F7F8FC] p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+                    <div>
+                      <label htmlFor="credit-quantity" className="text-sm font-semibold text-veyra-navy">
+                        Choose a quantity
+                      </label>
+                      <div className="mt-2 flex items-center gap-3">
+                        <input
+                          id="credit-quantity"
+                          type="number"
+                          inputMode="numeric"
+                          min={creditBook.minQuantity}
+                          max={creditBook.maxQuantity}
+                          step={creditBook.quantityStep}
+                          value={creditQuantity || ''}
+                          onChange={(event) => {
+                            const next = Number.parseInt(event.target.value, 10);
+                            setCreditQuantity(Number.isFinite(next) ? next : 0);
+                          }}
+                          className="min-h-11 w-40 rounded-xl border border-border bg-white px-3 text-sm text-foreground shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        />
+                        <span className="text-xs text-muted-foreground">
+                          Between {creditBook.minQuantity.toLocaleString()} and {creditBook.maxQuantity.toLocaleString()}
+                          {creditBook.quantityStep > 1 ? `, in steps of ${creditBook.quantityStep}` : ''}
+                        </span>
+                      </div>
+                      <p className="mt-3 text-xs leading-5 text-muted-foreground">
+                        Price book version {creditBook.version}. Your final total is recomputed by the Platform at checkout.
+                      </p>
+                    </div>
+                    <div className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-white p-4">
+                      <div aria-live="polite">
+                        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">Your total</p>
+                        <p className="mt-1 text-3xl font-bold tracking-tight text-veyra-navy">
+                          {creditQuoting
+                            ? '…'
+                            : creditQuote
+                              ? formatCurrency(creditQuote.totalCents / 100, creditQuote.currency)
+                              : '—'}
+                        </p>
+                        {creditQuote && (
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            {formatCurrency(creditQuote.unitPriceCents / 100, creditQuote.currency)} per credit
+                            {creditQuote.savingsCents > 0 && ` · you save ${formatCurrency(creditQuote.savingsCents / 100, creditQuote.currency)}`}
+                          </p>
+                        )}
+                      </div>
+                      <Button
+                        disabled={!creditQuote || creditQuoting || creditCheckout || creditSource !== 'live'}
+                        onClick={startCreditCheckout}
+                        className="w-full"
+                      >
+                        {creditCheckout
+                          ? 'Connecting to checkout…'
+                          : creditSource !== 'live'
+                            ? 'Quote needs verification'
+                            : session?.accessToken
+                              ? 'Buy credits'
+                              : 'Sign in to buy credits'}
+                      </Button>
+                    </div>
+                  </div>
+
+                  {creditBook.tiers.length > 1 && (
+                    <div className="mt-5 overflow-hidden rounded-xl border border-border">
+                      <table className="w-full text-left text-sm">
+                        <caption className="sr-only">Credit unit-price tiers</caption>
+                        <thead className="bg-background text-xs uppercase tracking-wide text-muted-foreground">
+                          <tr>
+                            <th scope="col" className="px-4 py-3 font-semibold">Quantity</th>
+                            <th scope="col" className="px-4 py-3 font-semibold">Unit price</th>
+                            <th scope="col" className="px-4 py-3 font-semibold">Discount</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {creditBook.tiers.map((tier) => (
+                            <tr key={tier.minQuantity} className="border-t border-border">
+                              <td className="px-4 py-3 text-veyra-navy">
+                                {tier.label ?? (tier.maxQuantity === null
+                                  ? `${tier.minQuantity.toLocaleString()}+`
+                                  : `${tier.minQuantity.toLocaleString()}–${tier.maxQuantity.toLocaleString()}`)}
+                              </td>
+                              <td className="px-4 py-3 text-veyra-navy">
+                                {formatCurrency(tier.unitPriceCents / 100, creditBook.currency)}
+                              </td>
+                              <td className="px-4 py-3 text-muted-foreground">
+                                {tier.discountBps > 0 ? `${(tier.discountBps / 100).toFixed(1)}%` : '—'}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="rounded-2xl border border-dashed border-border bg-background p-8 text-center">
+                  <h3 className="text-lg font-semibold text-veyra-navy">No credit packages are published yet</h3>
+                  <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
+                    VEYRA does not invent credit prices. Packages appear here only when the Platform has an approved,
+                    active price book for this region and currency.
+                  </p>
+                </div>
+              )}
+            </div>
+          </section>
+
           <section aria-labelledby="usage-modes-title" className="border-t border-border bg-[#F7F8FC] py-12 md:py-16">
             <div className="mx-auto max-w-5xl px-5 lg:px-8">
               <div className="mb-8 max-w-2xl">
@@ -512,7 +857,7 @@ export default function PricingPage() {
                   <p className="text-xs font-semibold text-veyra-indigo">Pay-as-you-go</p>
                   <h3 className="mt-1 text-base font-bold text-veyra-navy">Credits</h3>
                   <p className="mt-2 text-xs leading-5 text-muted-foreground">
-                    Purchase credits and consume them only when you use supported VEYRA-hosted AI services.
+                    Buy credits in the quantity you need and spend them on VEYRA cloud inference. No recurring charge; packages appear only when the Platform publishes an approved price book.
                   </p>
                 </article>
                 <article className="rounded-xl border border-border bg-white p-5">

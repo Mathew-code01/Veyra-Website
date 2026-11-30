@@ -457,7 +457,7 @@ export class VeyraPlatformClient {
         name: string;
         family: 'local' | 'hybrid' | 'cloud';
         description: string | undefined;
-        billingInterval: 'monthly' | 'yearly';
+        billingInterval: 'weekly' | 'monthly' | 'yearly';
         priceCents: number;
         currency: string;
         features: Record<string, boolean>;
@@ -480,7 +480,7 @@ export class VeyraPlatformClient {
         name: string;
         family: 'local' | 'hybrid' | 'cloud';
         description: string | undefined;
-        billingInterval: 'monthly' | 'yearly';
+        billingInterval: 'weekly' | 'monthly' | 'yearly';
         priceCents: number;
         currency: string;
         features: Record<string, boolean>;
@@ -534,7 +534,7 @@ export class VeyraPlatformClient {
         description?: string;
         currency: string;
         amountCents: number;
-        billingInterval: 'monthly' | 'yearly';
+        billingInterval: 'weekly' | 'monthly' | 'yearly';
         isAvailable: boolean;
       }>;
     }>('GET', `${API_PATHS.pricingPlans}?country=${encodeURIComponent(country)}&currency=${encodeURIComponent(currency)}`, undefined, { auth: false });
@@ -551,6 +551,74 @@ export class VeyraPlatformClient {
     }>('GET', API_PATHS.pricingDetect);
   }
 
+  async getCreditPricing(region: string, currency: string) {
+    return this.request<{
+      ok: boolean;
+      requestId: string;
+      source: 'live' | 'cache';
+      retrievedAt: string;
+      checkoutAvailable: boolean;
+      region: string;
+      currency: string;
+      priceBook: {
+        priceBookId: string;
+        version: number;
+        currency: string;
+        region: string;
+        baseUnitPriceCents: number;
+        minQuantity: number;
+        maxQuantity: number;
+        quantityStep: number;
+        tiers: Array<{
+          minQuantity: number;
+          maxQuantity: number | null;
+          unitPriceCents: number;
+          discountBps: number;
+          label?: string;
+        }>;
+        presets: Array<{
+          quantity: number;
+          label?: string;
+          isFeatured: boolean;
+          totalCents: number;
+          unitPriceCents: number;
+          discountBps: number;
+          savingsCents: number;
+        }>;
+      } | null;
+      reason?: string;
+    }>(
+      'GET',
+      `${API_PATHS.pricingCredits}?country=${encodeURIComponent(region)}&currency=${encodeURIComponent(currency)}`,
+      undefined,
+      { auth: false, idempotent: true },
+    );
+  }
+
+  async quoteCreditPurchase(body: { country: string; currency: string; quantity: number }) {
+    return this.request<{
+      ok: boolean;
+      requestId: string;
+      source: 'live' | 'cache';
+      checkoutAvailable: boolean;
+      region: string;
+      currency: string;
+      quote: {
+        priceBookId: string;
+        pricingVersion: number;
+        currency: string;
+        region: string;
+        quantity: number;
+        baseUnitPriceCents: number;
+        unitPriceCents: number;
+        totalCents: number;
+        savingsCents: number;
+        discountBps: number;
+        tier: { minQuantity: number; maxQuantity: number | null; label?: string };
+      };
+    }>('POST', API_PATHS.pricingCreditQuote, body, { auth: false });
+  }
+
   /* ========================================================================
    * Subscriptions
    * ======================================================================== */
@@ -563,7 +631,7 @@ export class VeyraPlatformClient {
         id: string;
         planId: string;
         planName: string;
-        billingInterval: 'monthly' | 'yearly';
+        billingInterval: 'weekly' | 'monthly' | 'yearly';
         status: string;
         currentPeriodStart: string;
         currentPeriodEnd: string;
@@ -579,7 +647,7 @@ export class VeyraPlatformClient {
 
   async createSubscription(body: {
     planId: string;
-    billingInterval: 'monthly' | 'yearly';
+    billingInterval: 'weekly' | 'monthly' | 'yearly';
     paymentMethodId?: string;
   }) {
     return this.request<{
@@ -588,7 +656,7 @@ export class VeyraPlatformClient {
       subscription: {
         id: string;
         planId: string;
-        billingInterval: 'monthly' | 'yearly';
+        billingInterval: 'weekly' | 'monthly' | 'yearly';
         status: string;
         currentPeriodStart: string;
         currentPeriodEnd: string;
@@ -630,7 +698,7 @@ export class VeyraPlatformClient {
 
   async createCheckoutSession(body: {
     planId: string;
-    billingInterval: 'monthly' | 'yearly';
+    billingInterval: 'weekly' | 'monthly' | 'yearly';
     currency: string;
     successUrl: string;
     cancelUrl: string;
@@ -995,6 +1063,129 @@ export class VeyraPlatformClient {
         deletedAt: string | undefined;
       };
     }>('GET', API_PATHS.accountStatus);
+  }
+
+  async getAiModes() {
+    return this.request<{
+      ok: boolean;
+      requestId: string;
+      modes: { subscription: boolean; credits: boolean; byok: boolean; local: boolean };
+    }>('GET', API_PATHS.accountAiModes);
+  }
+
+  async updateAiModes(modes: { subscription: boolean; credits: boolean; byok: boolean; local: boolean }) {
+    return this.request<{
+      ok: boolean;
+      requestId: string;
+      modes: { subscription: boolean; credits: boolean; byok: boolean; local: boolean };
+    }>('PUT', API_PATHS.accountAiModes, modes);
+  }
+
+  async listCreditHistory() {
+    return this.request<{
+      ok: boolean;
+      requestId: string;
+      transactions: Array<{
+        id: string;
+        type: string;
+        amountCents: number;
+        balanceAfterCents: number;
+        referenceType?: string;
+        referenceId?: string;
+        description?: string;
+        createdAt: string;
+      }>;
+    }>('GET', API_PATHS.creditsHistory);
+  }
+
+  async requestCreditPurchase(body: {
+    quantity: number;
+    currency: string;
+    country?: string;
+    successUrl: string;
+    cancelUrl: string;
+  }) {
+    return this.request<{
+      ok: boolean;
+      requestId: string;
+      checkoutUrl: string;
+      checkoutSessionId: string;
+      quote: {
+        priceBookId: string;
+        pricingVersion: number;
+        currency: string;
+        region: string;
+        quantity: number;
+        baseUnitPriceCents: number;
+        unitPriceCents: number;
+        totalCents: number;
+        savingsCents: number;
+        discountBps: number;
+        tier: { minQuantity: number; maxQuantity: number | null; label?: string };
+      };
+    }>('POST', API_PATHS.creditsPurchase, body);
+  }
+
+  async listProviderCredentials() {
+    return this.request<{
+      ok: boolean;
+      requestId: string;
+      credentials: Array<{
+        providerId: string;
+        status: string;
+        maskedReference?: string;
+        lastVerifiedAt?: string;
+        updatedAt: string;
+      }>;
+    }>('GET', API_PATHS.providerCredentials);
+  }
+
+  async updateProviderCredentialMetadata(providerId: string, body: {
+    status: 'configured' | 'verification_failed' | 'verified';
+    maskedReference?: string;
+  }) {
+    return this.request<{
+      ok: boolean;
+      requestId: string;
+      providerId: string;
+      status: string;
+      secretStoredRemotely: boolean;
+    }>('PUT', API_PATHS.providerCredential(providerId), body);
+  }
+
+  async deleteProviderCredentialMetadata(providerId: string) {
+    return this.request<{
+      ok: boolean;
+      requestId: string;
+      providerId: string;
+      deleted: boolean;
+      secretStoredRemotely: boolean;
+    }>('DELETE', API_PATHS.providerCredential(providerId));
+  }
+
+  async listDocuments() {
+    return this.request<{
+      ok: boolean;
+      requestId: string;
+      documents: Array<{
+        id: string;
+        filename: string;
+        mimeType: string;
+        byteSize: number;
+        sha256: string;
+        storageStatus: string;
+        storageProvider: string;
+        createdAt: string;
+        updatedAt: string;
+      }>;
+    }>('GET', API_PATHS.documents);
+  }
+
+  async deleteDocument(documentId: string) {
+    return this.request<{ ok: boolean; requestId: string; documentId: string; deleted: boolean }>(
+      'DELETE',
+      API_PATHS.document(documentId),
+    );
   }
 
   async requestAccountDeletion(body: { reason?: string; confirmPassword: string }) {

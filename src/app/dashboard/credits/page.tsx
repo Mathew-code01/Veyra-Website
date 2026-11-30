@@ -5,7 +5,9 @@ import { useAuth } from '@/components/auth/auth-provider';
 import { VeyraPlatformClient } from '@/services/platform/client';
 import { userFriendlyMessage, isAuthError } from '@/services/platform/errors';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { Info } from 'lucide-react';
+import Link from 'next/link';
 
 export default function CreditsPage() {
   const { session, client, logout } = useAuth();
@@ -109,7 +111,12 @@ export default function CreditsPage() {
           </p>
         </CardContent>
         <CardFooter className="text-xs text-muted-foreground">
-          Amounts are shown in the currency returned by the Platform.
+          <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <span>Amounts are shown in the currency returned by the Platform.</span>
+            <Button asChild size="sm">
+              <Link href="/pricing#credit-packages">Buy credits</Link>
+            </Button>
+          </div>
         </CardFooter>
       </Card>
 
