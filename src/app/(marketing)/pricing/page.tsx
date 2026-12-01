@@ -636,7 +636,7 @@ export default function PricingPage() {
                       <span className="text-3xl font-bold tracking-tight text-veyra-navy">
                         {formatCurrency(displayAmount, displayCurrency)}
                       </span>
-                      {usdEquivalent && usdEquivalent !== plan.currency && (
+                      {usdEquivalent && usdEquivalentAmount !== null && usdEquivalent !== plan.currency && (
                         <span className="text-sm text-muted-foreground">
                           ≈ {formatCurrency(usdEquivalentAmount, usdEquivalent)}
                         </span>

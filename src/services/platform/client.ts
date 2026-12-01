@@ -466,6 +466,12 @@ export class VeyraPlatformClient {
         isPublished: boolean;
         isDevFixture: boolean;
         cloudAiMonthlyCostLimitCents: number | null;
+        maxSessionSeconds: number | null;
+        includedUsageSeconds: number | null;
+        modelUsageMultipliers: Record<string, number> | null;
+        creditsPurchasable: boolean;
+        regionRestricted: boolean;
+        availableRegions: string[] | null;
         createdAt: string;
       }>;
     }>('GET', API_PATHS.plansList);
@@ -489,6 +495,12 @@ export class VeyraPlatformClient {
         isPublished: boolean;
         isDevFixture: boolean;
         cloudAiMonthlyCostLimitCents: number | null;
+        maxSessionSeconds: number | null;
+        includedUsageSeconds: number | null;
+        modelUsageMultipliers: Record<string, number> | null;
+        creditsPurchasable: boolean;
+        regionRestricted: boolean;
+        availableRegions: string[] | null;
         createdAt: string;
       };
     }>('GET', API_PATHS.plansGet(planId));
