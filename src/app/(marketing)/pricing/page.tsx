@@ -749,6 +749,15 @@ export default function PricingPage() {
                         ? displayAmount
                         : null
                     : null;
+                  const matchingMonthly = plan.billingInterval === 'yearly'
+                    ? plans.find((p) => p.billingInterval === 'monthly' && p.planFamily === plan.planFamily && p.currency === plan.currency)
+                    : null;
+                  const annualSavingsPct = matchingMonthly && matchingMonthly.amountCents * 12 > plan.amountCents
+                    ? Math.round(((matchingMonthly.amountCents * 12 - plan.amountCents) / (matchingMonthly.amountCents * 12)) * 100)
+                    : null;
+                  const equivalentMonthlyAmount = plan.billingInterval === 'yearly'
+                    ? displayAmount / 12
+                    : null;
                   return <article
                     key={offerKey}
                     className="flex h-full flex-col rounded-2xl border border-border bg-white p-5 sm:p-6"
@@ -760,20 +769,27 @@ export default function PricingPage() {
                         </p>
                         <h3 className="mt-2 text-xl font-bold text-veyra-navy">{plan.planName}</h3>
                       </div>
-                      <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                        plan.isAvailable
-                          ? 'bg-emerald-50 text-emerald-800'
-                          : 'bg-secondary text-muted-foreground'
-                      }`}>
-                        {plan.isAvailable ? 'Available' : 'Unavailable'}
-                      </span>
+                      <div className="flex flex-col items-end gap-1">
+                        <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                          plan.isAvailable
+                            ? 'bg-emerald-50 text-emerald-800'
+                            : 'bg-secondary text-muted-foreground'
+                        }`}>
+                          {plan.isAvailable ? 'Available' : 'Unavailable'}
+                        </span>
+                        {annualSavingsPct !== null && annualSavingsPct > 0 && (
+                          <span className="rounded-full bg-[#ECE9FB] px-2.5 py-0.5 text-[11px] font-semibold text-[#5638C4]">
+                            Save {annualSavingsPct}% vs monthly
+                          </span>
+                        )}
+                      </div>
                     </div>
                     {plan.description && (
                       <p className="mt-3 min-h-12 text-sm leading-6 text-muted-foreground">
                         {plan.description}
                       </p>
                     )}
-                    <div className="mt-6 flex items-baseline gap-2">
+                    <div className="mt-6 flex flex-wrap items-baseline gap-2">
                       <span className="text-3xl font-bold tracking-tight text-veyra-navy">
                         {formatCurrency(displayAmount, displayCurrency)}
                       </span>
@@ -786,6 +802,16 @@ export default function PricingPage() {
                         /{plan.billingInterval === 'yearly' ? 'year' : plan.billingInterval === 'weekly' ? 'week' : 'month'}
                       </span>
                     </div>
+                    {plan.billingInterval === 'yearly' && equivalentMonthlyAmount !== null && (
+                      <p className="mt-1 text-xs font-medium text-[#5638C4]">
+                        ≈ {formatCurrency(equivalentMonthlyAmount, displayCurrency)}/month equivalent · Billed as a full-year payment
+                      </p>
+                    )}
+                    {plan.billingInterval === 'weekly' && (
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Billed weekly · No weekly discount
+                      </p>
+                    )}
                     <p className="mt-2 min-h-10 text-xs leading-5 text-muted-foreground">
                       {isSameCurrency
                         ? 'Published regional price; checkout charges this currency'
@@ -1089,6 +1115,33 @@ export default function PricingPage() {
                     Download supported models onto compatible hardware for lower ongoing costs and offline operation where supported.
                   </p>
                 </article>
+              </div>
+              <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-white">
+                <div className="border-b border-border px-5 py-4">
+                  <h3 className="text-sm font-bold text-veyra-navy">Permitted usage mode combinations</h3>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Enforced authoritatively by the VEYRA Platform API across Website and Desktop.
+                  </p>
+                </div>
+                <div className="grid divide-y divide-border sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+                  <div className="p-5">
+                    <p className="text-xs font-semibold uppercase tracking-[0.12em] text-emerald-700">Allowed</p>
+                    <ul className="mt-3 space-y-2 text-xs text-veyra-navy">
+                      <li>• Active Subscription (exclusive standalone mode)</li>
+                      <li>• Cloud Credits only, BYOK only, or Local Models only</li>
+                      <li>• Cloud Credits + BYOK</li>
+                      <li>• Cloud Credits + Local Models</li>
+                      <li>• BYOK + Local Models</li>
+                    </ul>
+                  </div>
+                  <div className="bg-[#FDF8F8] p-5">
+                    <p className="text-xs font-semibold uppercase tracking-[0.12em] text-rose-700">Not allowed</p>
+                    <ul className="mt-3 space-y-2 text-xs text-rose-950">
+                      <li>• Credits + BYOK + Local Models simultaneously (max 2 non-subscription modes)</li>
+                      <li>• Stacking an active Subscription with non-subscription mode combinations</li>
+                    </ul>
+                  </div>
+                </div>
               </div>
             </div>
           </section>
