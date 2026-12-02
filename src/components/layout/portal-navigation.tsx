@@ -25,6 +25,7 @@ const adminLinks = [
   { href: '/admin/credits', label: 'Credits & usage', icon: Activity },
   { href: '/admin/devices', label: 'Devices', icon: Monitor },
   { href: '/admin/plans', label: 'Plans & pricing', icon: CreditCard },
+  { href: '/admin/pricing', label: 'Price books', icon: WalletCards },
   { href: '/admin/models', label: 'Model catalogue', icon: Database },
   { href: '/admin/releases', label: 'Desktop releases', icon: PackageCheck },
   { href: '/admin/notifications', label: 'Notifications', icon: Bell },

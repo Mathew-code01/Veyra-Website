@@ -86,6 +86,8 @@ export const API_PATHS = {
   pricingCountryCurrencies: (country: string) => `/api/v1/pricing/countries/${country}/currencies`,
   pricingPlans: '/api/v1/pricing/plans',
   pricingDetect: '/api/v1/pricing/detect',
+  pricingResolve: '/api/v1/pricing/resolve',
+  accountBillingCountry: '/api/v1/account/billing-country',
   pricingCredits: '/api/v1/pricing/credits',
   pricingCreditQuote: '/api/v1/pricing/credits/quote',
 
@@ -130,4 +132,12 @@ export const API_PATHS = {
   adminGetSubscription: (userId: string) => `/api/v1/admin/users/${userId}/subscription`,
   adminListPayments: '/api/v1/admin/payments',
   adminStats: '/api/v1/admin/stats',
+  adminPricingPriceBooks: '/api/v1/admin/pricing/price-books',
+  adminPricingPriceBook: (priceBookId: string) => `/api/v1/admin/pricing/price-books/${encodeURIComponent(priceBookId)}`,
+  adminPricingPriceBookPublish: (priceBookId: string) => `/api/v1/admin/pricing/price-books/${encodeURIComponent(priceBookId)}/publish`,
+  adminPricingPriceBookArchive: (priceBookId: string) => `/api/v1/admin/pricing/price-books/${encodeURIComponent(priceBookId)}/archive`,
+  adminPricingPriceBookPreview: (priceBookId: string) => `/api/v1/admin/pricing/price-books/${encodeURIComponent(priceBookId)}/preview`,
+  adminPricingPlanAllowance: (planId: string) => `/api/v1/admin/pricing/plans/${encodeURIComponent(planId)}/allowance`,
+  adminPricingPlanPrice: (planId: string) => `/api/v1/admin/pricing/plans/${encodeURIComponent(planId)}/price`,
+  adminPricingAudit: '/api/v1/admin/pricing/audit',
 } as const;

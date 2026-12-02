@@ -512,6 +512,84 @@ export class VeyraPlatformClient {
     );
   }
 
+  async listPricingPriceBooks() {
+    return this.request<{
+      ok: true;
+      requestId: string;
+      priceBooks: Array<Record<string, unknown>>;
+    }>('GET', API_PATHS.adminPricingPriceBooks);
+  }
+
+  async createPricingPriceBook(body: {
+    region: string;
+    currency: string;
+    name: string;
+    baseUnitPriceCents: number;
+    minQuantity: number;
+    maxQuantity: number;
+    quantityStep: number;
+    tiers: Array<{ minQuantity: number; maxQuantity: number | null; unitDiscountBps: number; label?: string }>;
+    presets: Array<{ quantity: number; label?: string; isFeatured?: boolean; sortOrder?: number }>;
+    effectiveAt?: string;
+    expiresAt?: string;
+  }) {
+    return this.request<{ ok: true; requestId: string; priceBook: Record<string, unknown>; priceBookId: string }>(
+      'POST', API_PATHS.adminPricingPriceBooks, body,
+    );
+  }
+
+  async publishPricingPriceBook(priceBookId: string) {
+    return this.request<{ ok: true; requestId: string; priceBookId: string }>(
+      'POST', API_PATHS.adminPricingPriceBookPublish(priceBookId),
+    );
+  }
+
+  async archivePricingPriceBook(priceBookId: string) {
+    return this.request<{ ok: true; requestId: string; priceBookId: string }>(
+      'POST', API_PATHS.adminPricingPriceBookArchive(priceBookId),
+    );
+  }
+
+  async previewPricingPriceBook(priceBookId: string, country: string, currency: string) {
+    return this.request<{ ok: true; requestId: string; preview: Record<string, unknown> }>(
+      'POST', API_PATHS.adminPricingPriceBookPreview(priceBookId), { country, currency },
+    );
+  }
+
+  async updatePricingPlanAllowance(planId: string, body: {
+    maxSessionSeconds: number | null;
+    includedUsageSeconds: number | null;
+    modelUsageMultipliers?: Record<string, number> | null;
+    creditsPurchasable?: boolean;
+    regionRestricted?: boolean;
+    availableRegions?: string[] | null;
+    reason?: string;
+  }) {
+    return this.request<{ ok: true; requestId: string }>(
+      'POST', API_PATHS.adminPricingPlanAllowance(planId), body,
+    );
+  }
+
+  async updatePricingPlanPrice(planId: string, body: {
+    billingInterval: 'weekly' | 'monthly' | 'yearly';
+    currency: string;
+    priceCents: number;
+    region?: string;
+    manualRegionalOverride?: boolean;
+    automaticConversion?: boolean;
+    reason?: string;
+  }) {
+    return this.request<{ ok: true; requestId: string }>(
+      'POST', API_PATHS.adminPricingPlanPrice(planId), body,
+    );
+  }
+
+  async listPricingAudit() {
+    return this.request<{ ok: true; requestId: string; audit: Array<Record<string, unknown>> }>(
+      'GET', API_PATHS.adminPricingAudit,
+    );
+  }
+
   /* ========================================================================
    * Pricing (country-aware)
    * ======================================================================== */
@@ -548,8 +626,52 @@ export class VeyraPlatformClient {
         amountCents: number;
         billingInterval: 'weekly' | 'monthly' | 'yearly';
         isAvailable: boolean;
+        tier?: string;
+        maxSessionSeconds?: number | null;
+        includedUsageSeconds?: number | null;
+        modelUsageMultipliers?: Record<string, number> | null;
+        creditsPurchasable?: boolean;
+        priceVersion?: string | null;
+        pricingMode?: 'manual_regional_override' | 'automatic_conversion';
       }>;
+      source?: 'live' | 'cache';
+      retrievedAt?: string;
+      checkoutAvailable?: boolean;
     }>('GET', `${API_PATHS.pricingPlans}?country=${encodeURIComponent(country)}&currency=${encodeURIComponent(currency)}`, undefined, { auth: false });
+  }
+
+  /** Resolve the billing region without requiring authentication. */
+  async resolveCountry(country?: string) {
+    const query = country ? `?country=${encodeURIComponent(country)}` : '';
+    return this.request<{
+      ok: boolean;
+      requestId: string;
+      country: string;
+      currency: string | null;
+      currencySymbol: string | null;
+      currencyExponent: number | null;
+      detectedBy: 'explicit' | 'account' | 'geolocation' | 'default';
+      isSupported: boolean;
+      availableCurrencies: Array<{
+        country: string;
+        countryName: string;
+        currency: string;
+        currencySymbol: string;
+        currencyExponent: number;
+        isSupported: boolean;
+      }>;
+      trustGeoHeaders?: boolean;
+    }>('GET', `${API_PATHS.pricingResolve}${query}`, undefined, { auth: false });
+  }
+
+  /** Persist an explicit billing-country choice for authenticated users. */
+  async setBillingCountry(country: string) {
+    return this.request<{
+      ok: boolean;
+      requestId: string;
+      country: string;
+      persisted: boolean;
+    }>('PUT', API_PATHS.accountBillingCountry, { country });
   }
 
   async detectCountry() {
@@ -1366,6 +1488,99 @@ export class VeyraPlatformClient {
   }
 
   /* ========================================================================
+   * Admin pricing control (billing/admin role enforced server-side)
+   * ======================================================================== */
+
+  async adminListPriceBooks() {
+    return this.request<{
+      ok: boolean;
+      requestId: string;
+      priceBooks: Array<Record<string, any>>;
+    }>('GET', API_PATHS.adminPricingPriceBooks);
+  }
+
+  async adminCreatePriceBook(body: {
+    region: string;
+    currency: string;
+    name: string;
+    baseUnitPriceCents: number;
+    minQuantity: number;
+    maxQuantity: number | null;
+    quantityStep: number;
+    tiers: Array<{ minQuantity: number; maxQuantity?: number | null; unitDiscountBps: number; label?: string }>;
+    presets: Array<{ quantity: number; label?: string; isFeatured?: boolean; sortOrder?: number }>;
+    effectiveAt?: string;
+    expiresAt?: string;
+  }) {
+    return this.request<{
+      ok: boolean;
+      requestId: string;
+      priceBookId: string;
+      version: number;
+      isActive: boolean;
+    }>('POST', API_PATHS.adminPricingPriceBooks, body);
+  }
+
+  async adminPublishPriceBook(priceBookId: string) {
+    return this.request<{ ok: boolean; requestId: string; priceBookId: string; version: number; isActive: boolean }>(
+      'POST', API_PATHS.adminPricingPriceBookPublish(priceBookId), {},
+    );
+  }
+
+  async adminArchivePriceBook(priceBookId: string) {
+    return this.request<{ ok: boolean; requestId: string; priceBookId: string; isActive: boolean }>(
+      'POST', API_PATHS.adminPricingPriceBookArchive(priceBookId), {},
+    );
+  }
+
+  async adminPreviewPriceBook(priceBookId: string, country: string, currency: string) {
+    return this.request<{
+      ok: boolean;
+      requestId: string;
+      isPreview: boolean;
+      valid: boolean;
+      reason?: string;
+      priceBookVersion?: number;
+      country: string;
+      currency: string;
+      priceBook: Record<string, any> | null;
+      plans: Array<Record<string, any>>;
+    }>('POST', API_PATHS.adminPricingPriceBookPreview(priceBookId), { country, currency });
+  }
+
+  async adminUpdatePlanPrice(planId: string, body: {
+    billingInterval: 'weekly' | 'monthly' | 'yearly';
+    priceCents: number;
+    currency: string;
+    providerPriceId?: string | null;
+    isActive?: boolean;
+    region?: string;
+  }) {
+    return this.request<{ ok: boolean; requestId: string; priceId: string; priceCents: number; currency: string }>(
+      'POST', API_PATHS.adminPricingPlanPrice(planId), body,
+    );
+  }
+
+  async adminUpdatePlanAllowance(planId: string, body: {
+    maxSessionSeconds?: number | null;
+    includedUsageSeconds?: number | null;
+    modelUsageMultipliers?: Record<string, number> | null;
+    creditsPurchasable?: boolean;
+    regionRestricted?: boolean;
+    availableRegions?: string[] | null;
+  }) {
+    return this.request<{ ok: boolean; requestId: string; planId: string; updated: boolean }>(
+      'POST', API_PATHS.adminPricingPlanAllowance(planId), body,
+    );
+  }
+
+  async adminListPricingAudit() {
+    return this.request<{ ok: boolean; requestId: string; auditEvents: Array<Record<string, any>>; count: number }>(
+      'GET', API_PATHS.adminPricingAudit,
+    );
+  }
+
+  /* ========================================================================
    * Exchange Rates
    * ======================================================================== */
 
@@ -1403,6 +1618,10 @@ export class VeyraPlatformClient {
       toCurrency: string;
       rate: number;
       timestamp: string;
+      source?: string;
+      rateTimestamp?: string;
+      isStale?: boolean;
+      isDisplayOnly?: boolean;
     }>('GET', `${API_PATHS.exchangeRate}?fromCurrency=${encodeURIComponent(fromCurrency)}&toCurrency=${encodeURIComponent(toCurrency)}`, undefined, { auth: false });
   }
 

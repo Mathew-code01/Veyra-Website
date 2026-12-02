@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '@/components/auth/auth-provider';
 import { VeyraPlatformClient } from '@/services/platform/client';
 import { userFriendlyMessage, isAuthError, normalizeError } from '@/services/platform/errors';
-import { apiBaseUrl } from '@/lib/env';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Header } from '@/components/layout/header';
@@ -27,6 +26,13 @@ type PricingPlan = {
   amountCents: number;
   billingInterval: 'weekly' | 'monthly' | 'yearly';
   isAvailable: boolean;
+  tier?: string;
+  maxSessionSeconds?: number | null;
+  includedUsageSeconds?: number | null;
+  modelUsageMultipliers?: Record<string, number> | null;
+  creditsPurchasable?: boolean;
+  priceVersion?: string | null;
+  pricingMode?: 'manual_regional_override' | 'automatic_conversion';
 };
 
 type CachedPricing = {
@@ -97,7 +103,17 @@ const pricingFaqs = [
   {
     question: 'Why do prices change by region?',
     answer:
-      'The Veyra Platform publishes the offers and currency available for a billing region. This page does not estimate or create regional prices.',
+      'The Veyra Platform publishes offers per billing market and currency. We resolve your country from your account or trusted regional metadata, and you can correct it above. Where an administrator has not configured a local price, an indicative conversion may be shown using a verified, timestamped rate — checkout still charges the published currency.',
+  },
+  {
+    question: 'What do included usage and session limits mean?',
+    answer:
+      'Each plan publishes two separate limits: the maximum duration of one cloud session, and the total cloud assistance included for the billing period. Premium models can consume more allowance. The Platform meters actual usage and enforces both limits; the numbers on this page come from the Platform, not from this website.',
+  },
+  {
+    question: 'Can I pay in USD?',
+    answer:
+      'USD is only offered where the Paystack merchant configuration supports collecting it. Otherwise any USD figure is an indicative comparison; checkout charges the published local currency. Completing checkout never depends on a live exchange-rate request.',
   },
   {
     question: 'What happens if I choose a plan without an account?',
@@ -126,20 +142,51 @@ const pricingCacheKey = (country: string, currency: string) =>
   `veyra:pricing:v1:${country.toUpperCase()}:${currency.toUpperCase()}`;
 const REGION_KEY = 'veyra:billing-region';
 
-type BillingRegion = { country: string; currency: string; currencySymbol: string };
+type BillingRegion = {
+  country: string;
+  currency: string;
+  currencySymbol: string;
+  detectedBy?: 'explicit' | 'account' | 'geolocation' | 'default';
+};
+
+const REGION_COOKIE = 'veyra_billing_region';
+const COOKIE_MAX_AGE_SECONDS = 365 * 24 * 60 * 60;
+
+function isBillingRegion(value: unknown): value is BillingRegion {
+  if (!value || typeof value !== 'object') return false;
+  const region = value as Partial<BillingRegion>;
+  return typeof region.country === 'string' && /^[A-Z]{2}$/.test(region.country) &&
+    typeof region.currency === 'string' && /^[A-Z]{3}$/.test(region.currency) &&
+    typeof region.currencySymbol === 'string';
+}
 
 function readSavedRegion(): BillingRegion | null {
   try {
+    const cookie = document.cookie
+      .split(';')
+      .map((part) => part.trim())
+      .find((part) => part.startsWith(`${REGION_COOKIE}=`));
+    const fromCookie = cookie ? JSON.parse(decodeURIComponent(cookie.slice(REGION_COOKIE.length + 1))) : null;
+    if (isBillingRegion(fromCookie)) return { ...fromCookie, detectedBy: 'explicit' };
     const raw = localStorage.getItem(REGION_KEY);
     if (!raw) return null;
-    const value = JSON.parse(raw) as Partial<BillingRegion>;
-    if (typeof value.country !== 'string' || typeof value.currency !== 'string' || typeof value.currencySymbol !== 'string') return null;
-    return { country: value.country, currency: value.currency, currencySymbol: value.currencySymbol };
+    const value: unknown = JSON.parse(raw);
+    return isBillingRegion(value) ? { ...value, detectedBy: 'explicit' } : null;
   } catch { return null; }
 }
 
 function saveRegion(region: BillingRegion): void {
-  try { localStorage.setItem(REGION_KEY, JSON.stringify(region)); } catch { /* ignore */ }
+  try {
+    localStorage.setItem(REGION_KEY, JSON.stringify(region));
+    // Safe, non-sensitive preference cookie. No IP or precise location data.
+    document.cookie = `${REGION_COOKIE}=${encodeURIComponent(JSON.stringify(region))}; path=/; max-age=${COOKIE_MAX_AGE_SECONDS}; SameSite=Lax`;
+  } catch { /* ignore storage restrictions */ }
+}
+
+function formatMinutes(seconds?: number | null): string | null {
+  if (!Number.isFinite(seconds) || !seconds || seconds <= 0) return null;
+  const minutes = Math.round((seconds as number) / 60);
+  return `${minutes} min`;
 }
 
 function isPricingPlan(value: unknown, currency: string): value is PricingPlan {
@@ -181,12 +228,19 @@ function validatePricingPlans(value: unknown, currency: string): PricingPlan[] {
 export default function PricingPage() {
   const { session, client } = useAuth();
   const [countries, setCountries] = useState<any[]>([]);
-  const [detected, setDetected] = useState<{ country: string; currency: string; currencySymbol: string } | null>(null);
+  const [detected, setDetected] = useState<BillingRegion | null>(null);
   const [plans, setPlans] = useState<PricingPlan[]>([]);
   const [plansSource, setPlansSource] = useState<'live' | 'cache' | null>(null);
   const [cachedAt, setCachedAt] = useState<string | null>(null);
   const [billingInterval, setBillingInterval] = useState<'weekly' | 'monthly' | 'yearly'>('monthly');
-  const [exchangeRate, setExchangeRate] = useState<{ rate: number; timestamp: string; isLive: boolean } | null>(null);
+  const [exchangeRate, setExchangeRate] = useState<{
+    rate: number;
+    timestamp: string;
+    isLive: boolean;
+    rateTimestamp?: string;
+    source?: string;
+    isStale?: boolean;
+  } | null>(null);
   const [exchangeRateError, setExchangeRateError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [plansLoading, setPlansLoading] = useState(true);
@@ -215,38 +269,50 @@ export default function PricingPage() {
     let cancelled = false;
     const load = async () => {
       try {
-        // Fetch countries (no auth required)
-        const countriesResult = await fetch(`${apiBaseUrl}/api/v1/pricing/countries`);
-        const countriesData = await countriesResult.json();
-        if (countriesData.ok) {
-          const supportedCountries = countriesData.countries.filter((country: any) => country.isSupported);
-          setCountries(supportedCountries);
-          const saved = readSavedRegion();
-          const firstRegion = supportedCountries[0];
-          if (saved) {
-            setDetected((current) => current ?? saved);
-          } else if (firstRegion && !session?.accessToken) {
-            // Do not let a hardcoded default block server-side detection.
-            setDetected((current) => current ?? {
-              country: firstRegion.country,
-              currency: firstRegion.currency,
-              currencySymbol: firstRegion.currencySymbol,
-            });
-          }
+        // Country resolution and the supported-country list are both public.
+        // The resolver uses account country for signed-in users and trusted
+        // edge geolocation (when enabled) for anonymous visitors.
+        const [countriesData, resolved] = await Promise.all([
+          c.listPricingCountries(),
+          c.resolveCountry(),
+        ]);
+        if (!countriesData.ok) throw new Error('The Platform could not return supported billing regions.');
+
+        const supportedCountries = (countriesData.countries ?? []).filter(
+          (country: any) => country?.isSupported && typeof country.country === 'string',
+        );
+        if (cancelled) return;
+        setCountries(supportedCountries);
+
+        // A saved explicit choice wins, but only if it is still supported.
+        const saved = readSavedRegion();
+        const savedStillSupported = saved && supportedCountries.some(
+          (country: any) => country.country === saved.country && country.currency === saved.currency,
+        );
+        if (saved && !savedStillSupported) {
+          try { localStorage.removeItem(REGION_KEY); } catch { /* ignore */ }
+          document.cookie = `${REGION_COOKIE}=; path=/; max-age=0; SameSite=Lax`;
         }
 
-        // Detect country (requires auth). A saved explicit choice wins; a
-        // server-side detection fills in only when nothing is selected yet.
-        if (session?.accessToken) {
-          const detectResult = await c.detectCountry();
-          if (detectResult.ok) {
-            setDetected((current) => current ?? {
-              country: detectResult.country,
-              currency: detectResult.currency,
-              currencySymbol: detectResult.currencySymbol,
-            });
-          }
-        }
+        const resolvedRegion = resolved.ok && resolved.isSupported && resolved.currency
+          ? {
+              country: resolved.country,
+              currency: resolved.currency,
+              currencySymbol: resolved.currencySymbol ?? '$',
+              detectedBy: resolved.detectedBy,
+            }
+          : null;
+        const firstRegion = supportedCountries[0];
+        const fallbackRegion = firstRegion ? {
+          country: firstRegion.country,
+          currency: firstRegion.currency,
+          currencySymbol: firstRegion.currencySymbol,
+          detectedBy: 'default' as const,
+        } : null;
+
+        const chosen = savedStillSupported ? { ...saved!, detectedBy: 'explicit' as const }
+          : resolvedRegion ?? fallbackRegion;
+        if (chosen && !cancelled) setDetected((current) => current ?? chosen);
       } catch (err: any) {
         setError(userFriendlyMessage(normalizeError(err)));
       } finally {
@@ -396,10 +462,16 @@ export default function PricingPage() {
         setExchangeRate({
           rate: result.rate,
           timestamp: result.timestamp,
-          isLive: true,
+          isLive: !result.isStale,
+          rateTimestamp: result.rateTimestamp ?? result.timestamp,
+          source: result.source,
+          isStale: result.isStale ?? false,
         });
+        setExchangeRateError(null);
       } catch (err: any) {
-        // Exchange rate failure should not block pricing display
+        // A missing verified rate disables the indicative conversion display;
+        // it never changes a checkout amount.
+        setExchangeRate(null);
         setExchangeRateError(userFriendlyMessage(normalizeError(err, 'Live currency conversion is unavailable.')));
       }
     };
@@ -475,6 +547,27 @@ export default function PricingPage() {
   const usdRate = exchangeRate?.rate ?? null;
   const showUsdEquivalent = detected?.currency && detected.currency !== 'USD' && usdRate;
 
+  const countryOptions = Array.from(
+    new Map(countries.map((country: any) => [country.country, country])).values(),
+  ) as Array<{ country: string; countryName: string; currency: string; currencySymbol: string }>;
+  const currencyOptions = countries.filter((country: any) => country.country === detected?.country);
+  const regionLabel = detected?.detectedBy === 'geolocation'
+    ? 'Detected from your region'
+    : detected?.detectedBy === 'account'
+      ? 'Saved on your account'
+      : detected?.detectedBy === 'explicit'
+        ? 'Your selection'
+        : 'Default region';
+
+  function applyRegion(region: BillingRegion) {
+    setDetected({ ...region, detectedBy: 'explicit' });
+    saveRegion(region);
+    // Authenticated users get a durable preference; failures never block display.
+    if (session?.accessToken && client) {
+      void (client as VeyraPlatformClient).setBillingCountry(region.country).catch(() => undefined);
+    }
+  }
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background text-foreground">
@@ -537,26 +630,74 @@ export default function PricingPage() {
                 {checkoutNotice}
               </div>
             )}
-            {countries.length > 0 && (
-              <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <label htmlFor="pricing-region" className="text-sm font-semibold text-veyra-navy">
-                  Select your billing region
-                </label>
-                <select
-                  id="pricing-region"
-                  value={detected ? `${detected.country}:${detected.currency}` : ''}
-                  onChange={(event) => {
-                    const selected = countries.find((country) => `${country.country}:${country.currency}` === event.target.value);
-                    if (selected) {
-                      const region = { country: selected.country, currency: selected.currency, currencySymbol: selected.currencySymbol };
-                      setDetected(region);
-                      saveRegion(region);
-                    }
-                  }}
-                  className="min-h-11 rounded-xl border border-border bg-white px-3 text-sm text-foreground shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  {countries.map((country) => <option key={`${country.country}:${country.currency}`} value={`${country.country}:${country.currency}`}>{country.countryName} ({country.currency})</option>)}
-                </select>
+            {detected && (
+              <div className="mb-8 rounded-2xl border border-border bg-[#F7F8FC] p-4 sm:p-5">
+                <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.12em] text-veyra-indigo">
+                      Billing region
+                    </p>
+                    <p className="mt-1 text-base font-semibold text-veyra-navy">
+                      {countryOptions.find((country) => country.country === detected.country)?.countryName ?? detected.country}
+                      {' — '}
+                      <span className="text-veyra-indigo">{detected.currency}</span>
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {regionLabel}. You can change it below.
+                    </p>
+                  </div>
+                  <div className="flex flex-col gap-3 sm:flex-row">
+                    <div>
+                      <label htmlFor="pricing-country" className="mb-1 block text-xs font-semibold text-veyra-navy">
+                        Country / region
+                      </label>
+                      <select
+                        id="pricing-country"
+                        value={detected.country}
+                        onChange={(event) => {
+                          const country = countryOptions.find((item) => item.country === event.target.value);
+                          if (country) applyRegion({
+                            country: country.country,
+                            currency: country.currency,
+                            currencySymbol: country.currencySymbol,
+                          });
+                        }}
+                        className="min-h-11 w-full rounded-xl border border-border bg-white px-3 text-sm text-foreground shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        {countryOptions.map((country) => (
+                          <option key={country.country} value={country.country}>{country.countryName}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label htmlFor="pricing-currency" className="mb-1 block text-xs font-semibold text-veyra-navy">
+                        Display currency
+                      </label>
+                      <select
+                        id="pricing-currency"
+                        value={detected.currency}
+                        onChange={(event) => {
+                          const selected = currencyOptions.find((item: any) => item.currency === event.target.value);
+                          if (selected) applyRegion({
+                            country: selected.country,
+                            currency: selected.currency,
+                            currencySymbol: selected.currencySymbol,
+                          });
+                        }}
+                        className="min-h-11 w-full rounded-xl border border-border bg-white px-3 text-sm text-foreground shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        {currencyOptions.map((currency: any) => (
+                          <option key={currency.currency} value={currency.currency}>{currency.currency}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                </div>
+                <p className="mt-3 text-xs leading-5 text-muted-foreground">
+                  Prices come from the VEYRA Platform for the selected market. A USD amount, when shown, is an
+                  indicative comparison using a verified exchange rate — checkout always charges the published
+                  currency shown on each plan.
+                </p>
               </div>
             )}
             <div className="mb-6">
@@ -637,8 +778,8 @@ export default function PricingPage() {
                         {formatCurrency(displayAmount, displayCurrency)}
                       </span>
                       {usdEquivalent && usdEquivalentAmount !== null && usdEquivalent !== plan.currency && (
-                        <span className="text-sm text-muted-foreground">
-                          ≈ {formatCurrency(usdEquivalentAmount, usdEquivalent)}
+                        <span className="text-sm text-muted-foreground" title={exchangeRate?.rateTimestamp ? `Rate as at ${new Date(exchangeRate.rateTimestamp).toLocaleString()}` : undefined}>
+                          ≈ {formatCurrency(usdEquivalentAmount, usdEquivalent)} indicative
                         </span>
                       )}
                       <span className="text-sm text-muted-foreground">
@@ -649,7 +790,38 @@ export default function PricingPage() {
                       {isSameCurrency
                         ? 'Published regional price; checkout charges this currency'
                         : `Published in ${plan.currency}; checkout charges ${plan.currency}`}
+                      {' · '}
+                      {plan.pricingMode === 'automatic_conversion'
+                        ? 'Automatic conversion estimate'
+                        : 'Manually configured regional price'}
                     </p>
+                    {(plan.includedUsageSeconds || plan.maxSessionSeconds) && (
+                      <dl className="mt-4 grid grid-cols-2 gap-3 rounded-xl border border-border bg-[#F7F8FC] px-3 py-3 text-xs">
+                        <div>
+                          <dt className="text-muted-foreground">Included cloud usage</dt>
+                          <dd className="mt-0.5 font-semibold text-veyra-navy">
+                            {formatMinutes(plan.includedUsageSeconds) ?? 'Unlimited/not set'}
+                            {' per period'}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-muted-foreground">Max session</dt>
+                          <dd className="mt-0.5 font-semibold text-veyra-navy">
+                            {formatMinutes(plan.maxSessionSeconds) ?? 'Not set'}
+                          </dd>
+                        </div>
+                        {plan.modelUsageMultipliers && Object.keys(plan.modelUsageMultipliers).length > 0 && (
+                          <div className="col-span-2">
+                            <dt className="text-muted-foreground">Model usage rates</dt>
+                            <dd className="mt-0.5 text-veyra-navy">
+                              {Object.entries(plan.modelUsageMultipliers)
+                                .map(([model, multiplier]) => `${model}: ${(multiplier / 100).toFixed(2)}×`)
+                                .join(' · ')}
+                            </dd>
+                          </div>
+                        )}
+                      </dl>
+                    )}
                     <div className="mt-auto border-t border-border pt-5">
                       <Button
                         disabled={!plan.isAvailable || plansSource !== 'live' || checkoutPlanId === offerKey}
@@ -951,7 +1123,7 @@ export default function PricingPage() {
                 <article className="rounded-xl border border-border bg-white p-5 sm:p-6">
                   <h2 id="pricing-details-title" className="font-semibold text-veyra-navy">Plan details</h2>
                   <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                    The public pricing service does not provide feature limits or usage allowances. This page shows only published offer details and does not estimate what a plan includes.
+                    Included usage, maximum session duration and model usage rates are published by the Platform and shown on each plan card. Allowances are finite; a subscription is not unlimited cloud inference.
                   </p>
                   <Link href="/features" className="mt-4 inline-flex text-sm font-semibold text-veyra-indigo hover:text-veyra-violet">
                     Explore VEYRA features
