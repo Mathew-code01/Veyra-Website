@@ -51,36 +51,41 @@ export function HeroSection() {
 
   // A staged entrance: copy resolves first, then the captured workspace,
   // then the Live Copilot layer docks in, then the status/context chips land.
-  const rise = (delay: number, y = 18): Variants =>
-    reduceMotion
-      ? {
-          hidden: { opacity: 1, y: 0 },
-          show: { opacity: 1, y: 0, transition: { duration: 0 } },
-        }
-      : {
-          hidden: { opacity: 0, y },
-          show: {
-            opacity: 1,
-            y: 0,
-            transition: { duration: 0.6, delay, ease: EASE },
-          },
-        };
+  // Hidden state is identical on the server and client so hydration stays stable;
+  // reduced motion only collapses the transition, it never changes the markup.
+  // Copy is never opacity-gated: it shifts a few pixels but stays visible from
+  // the first paint, so no-JS and slow-JS readers still get the message.
+  const copyRise = (delay: number, y = 12): Variants => ({
+    hidden: { y },
+    show: {
+      y: 0,
+      transition: reduceMotion ? { duration: 0 } : { duration: 0.55, delay, ease: EASE },
+    },
+  });
 
-  const dock: Variants = reduceMotion
-    ? {
-        hidden: { opacity: 1, x: 0, y: 0, scale: 1 },
-        show: { opacity: 1, x: 0, y: 0, scale: 1, transition: { duration: 0 } },
-      }
-    : {
-        hidden: { opacity: 0, x: 26, y: 16, scale: 0.97 },
-        show: {
-          opacity: 1,
-          x: 0,
-          y: 0,
-          scale: 1,
-          transition: { type: 'spring', stiffness: 140, damping: 20, delay: 0.72 },
-        },
-      };
+  const rise = (delay: number, y = 18): Variants => ({
+    hidden: { opacity: 0, y },
+    show: {
+      opacity: 1,
+      y: 0,
+      transition: reduceMotion
+        ? { duration: 0 }
+        : { duration: 0.6, delay, ease: EASE },
+    },
+  });
+
+  const dock: Variants = {
+    hidden: { opacity: 0, x: 26, y: 16, scale: 0.97 },
+    show: {
+      opacity: 1,
+      x: 0,
+      y: 0,
+      scale: 1,
+      transition: reduceMotion
+        ? { duration: 0 }
+        : { type: 'spring', stiffness: 140, damping: 20, delay: 0.72 },
+    },
+  };
 
   return (
     <section className="relative overflow-hidden bg-[#FBFAFF] pb-16 pt-10 min-[900px]:pb-24 min-[900px]:pt-14">
@@ -105,17 +110,17 @@ export function HeroSection() {
       </div>
 
       <div className="relative mx-auto max-w-[1280px] px-5 min-[700px]:px-12">
-        <div className="grid items-center gap-10 min-[900px]:grid-cols-[0.82fr_1.18fr] min-[900px]:gap-12">
+        <div className="grid items-center gap-10 min-[900px]:grid-cols-2 min-[900px]:gap-12">
           <div className="mx-auto max-w-[560px] text-center min-[900px]:mx-0 min-[900px]:text-left">
-            <motion.div initial="hidden" animate="show" variants={rise(0.04)}>
+            <motion.div initial="hidden" animate="show" variants={copyRise(0.04)}>
               <Eyebrow>01 / Desktop interview copilot</Eyebrow>
             </motion.div>
 
             <motion.h1
               initial="hidden"
               animate="show"
-              variants={rise(0.12)}
-              className="mt-5 text-balance text-[38px] font-bold leading-[1.08] tracking-tight text-veyra-navy min-[700px]:text-[52px] min-[1024px]:text-[58px]"
+              variants={copyRise(0.12)}
+              className="mt-5 text-balance text-[38px] font-bold leading-[1.08] tracking-tight text-veyra-navy min-[700px]:text-[48px] min-[900px]:text-[42px] min-[1024px]:text-[48px] min-[1280px]:text-[54px]"
             >
               <span className="block">Your Privacy-First</span>
               <span className="block bg-gradient-to-r from-[#6B4FE0] to-[#5638C4] bg-clip-text text-transparent">
@@ -126,7 +131,7 @@ export function HeroSection() {
             <motion.p
               initial="hidden"
               animate="show"
-              variants={rise(0.2)}
+              variants={copyRise(0.2)}
               className="mx-auto mt-5 max-w-[530px] text-[16px] leading-[1.65] text-[#3B4766] min-[700px]:text-[18px] min-[900px]:mx-0"
             >
               Prepare with your own CV and STAR stories, then get optional, labelled guidance
@@ -137,7 +142,7 @@ export function HeroSection() {
             <motion.div
               initial="hidden"
               animate="show"
-              variants={rise(0.28)}
+              variants={copyRise(0.28)}
               className="mt-8 flex flex-col items-center justify-center gap-3 min-[560px]:flex-row min-[900px]:justify-start"
             >
               <Link href="/download" className="w-full min-[560px]:w-auto">
@@ -163,7 +168,7 @@ export function HeroSection() {
             <motion.div
               initial="hidden"
               animate="show"
-              variants={rise(0.36)}
+              variants={copyRise(0.36)}
               className="mt-7 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 min-[900px]:justify-start"
             >
               {HERO_PILLS.map(({ icon: Icon, label }) => (
@@ -208,7 +213,7 @@ export function HeroSection() {
               animate="show"
               variants={rise(0.62, 10)}
               aria-hidden="true"
-              className="absolute -left-3 top-[20%] hidden rounded-[10px] border border-border bg-white px-3 py-2 shadow-[0_12px_28px_rgba(15,27,61,0.12)] min-[700px]:block"
+              className="absolute -top-4 left-12 hidden rounded-[10px] border border-border bg-white px-3 py-2 shadow-[0_12px_28px_rgba(15,27,61,0.12)] min-[700px]:block"
             >
               <span className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-[#9AA1B8]">
                 Context ready
