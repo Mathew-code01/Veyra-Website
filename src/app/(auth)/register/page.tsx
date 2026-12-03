@@ -81,7 +81,7 @@ export default function RegisterPage() {
           <VeyraLogo size="md" />
           <span className="font-bold text-xl tracking-tight text-veyra-navy">VEYRA</span>
         </div>
-        <h2 className="text-3xl font-bold text-veyra-navy mb-2">Create account</h2>
+        <h1 className="text-3xl font-bold text-veyra-navy mb-2">Create account</h1>
         <p className="text-muted-foreground text-sm mb-8">
           Join VEYRA and start preparing for your next interview.
         </p>

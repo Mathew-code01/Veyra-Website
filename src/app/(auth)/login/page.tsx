@@ -70,7 +70,7 @@ export default function LoginPage() {
           <VeyraLogo size="md" />
           <span className="font-bold text-xl tracking-tight text-veyra-navy">VEYRA</span>
         </div>
-        <h2 className="text-3xl font-bold text-veyra-navy mb-2">Welcome back</h2>
+        <h1 className="text-3xl font-bold text-veyra-navy mb-2">Welcome back</h1>
         <p className="text-muted-foreground text-sm mb-8">
           Sign in to your VEYRA account.
         </p>
