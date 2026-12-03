@@ -506,6 +506,40 @@ export default function LiveCopilotPage() {
           </div>
         </section>
 
+        <section aria-labelledby="private-overlay-title" className="bg-[#252334] py-14 text-white min-[700px]:py-20">
+          <div className="mx-auto grid max-w-[1312px] gap-10 px-5 min-[700px]:grid-cols-12 min-[700px]:items-center min-[700px]:gap-14 min-[700px]:px-16">
+            <div className="min-[700px]:col-span-6">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#c6bff0]">Screen sharing</p>
+              <h2 id="private-overlay-title" className="mt-3 max-w-xl text-[28px] font-semibold leading-[1.15] tracking-[-0.035em] min-[700px]:text-[38px]">
+                Private Overlay, with a setup you can verify.
+              </h2>
+              <p className="mt-4 max-w-xl text-sm leading-6 text-white/70 min-[700px]:text-base min-[700px]:leading-7">
+                Keep your VEYRA workspace separate from the screen you share, where supported by your operating system and screen-sharing application. What appears can vary with the capture method, operating system and conferencing software.
+              </p>
+              <p className="mt-4 max-w-xl text-sm leading-6 text-white/55">
+                Before relying on the overlay in an interview, test it in a private call using the same display, sharing mode and conferencing app. Check the recipient’s view or recording; do not assume the overlay is hidden.
+              </p>
+            </div>
+            <div className="min-[700px]:col-span-5 min-[700px]:col-start-8">
+              <ol className="divide-y divide-white/10 rounded-[16px] border border-white/10 bg-white/[0.04] px-5">
+                <li className="flex gap-4 py-5">
+                  <span className="text-xs font-semibold tracking-[0.12em] text-[#c6bff0]">01</span>
+                  <div><h3 className="text-sm font-semibold">Choose your sharing setup</h3><p className="mt-1 text-xs leading-5 text-white/55">Select the same window or display you expect to use.</p></div>
+                </li>
+                <li className="flex gap-4 py-5">
+                  <span className="text-xs font-semibold tracking-[0.12em] text-[#c6bff0]">02</span>
+                  <div><h3 className="text-sm font-semibold">Open VEYRA in a private test</h3><p className="mt-1 text-xs leading-5 text-white/55">Check what the other participant can see while the overlay is open.</p></div>
+                </li>
+                <li className="flex gap-4 py-5">
+                  <span className="text-xs font-semibold tracking-[0.12em] text-[#c6bff0]">03</span>
+                  <div><h3 className="text-sm font-semibold">Recheck after changing apps or displays</h3><p className="mt-1 text-xs leading-5 text-white/55">A different sharing method or system setting can change visibility.</p></div>
+                </li>
+              </ol>
+              <p className="mt-4 flex items-start gap-2 text-[11px] leading-5 text-white/45"><ShieldCheck aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0" />No universal invisibility guarantee. This guidance describes a setup to test, not a verified result for every system.</p>
+            </div>
+          </div>
+        </section>
+
         <section aria-labelledby="app-contexts-title" className="bg-[#F5F2FF] py-12 min-[700px]:py-14">
           <div className="mx-auto max-w-[1312px] px-5 min-[700px]:px-16">
             <div className="mx-auto max-w-[900px] text-center">

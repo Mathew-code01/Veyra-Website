@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ScrollReveal, StaggerCard, StaggerGrid } from '@/components/marketing/motion-primitives';
+import { SectionHeading } from '@/components/marketing/section-heading';
 
 const PRIVACY_PILLARS = [
   {
@@ -76,13 +77,19 @@ export function PrivacyAdvantageSection() {
       {/* Section 3: Dark Privacy Advantage */}
       <section id="privacy" className="bg-[#0B1330] py-16 text-white min-[900px]:py-24">
         <div className="mx-auto max-w-[1280px] px-5 min-[700px]:px-12">
-          <ScrollReveal className="mx-auto max-w-[700px] text-center">
-            <h2 className="text-balance text-[32px] font-bold leading-[1.15] tracking-tight text-white min-[900px]:text-[46px]">
-              Your <span className="text-[#9A85F5]">Privacy-First</span> Advantage
-            </h2>
-            <p className="mt-4 text-[16px] leading-[1.6] text-slate-300">
-              Built for low-distraction desktop assistance where you control capture, credentials, and where your data is processed.
-            </p>
+          <ScrollReveal>
+            <SectionHeading
+              eyebrow="04 / Privacy by design"
+              light
+              align="center"
+              className="mx-auto max-w-[700px]"
+              title={
+                <>
+                  Your <span className="text-[#B9A9FF]">Privacy-First</span> Advantage
+                </>
+              }
+              description="Built for low-distraction desktop assistance where you control capture, credentials, and where your data is processed."
+            />
           </ScrollReveal>
 
           <StaggerGrid className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">

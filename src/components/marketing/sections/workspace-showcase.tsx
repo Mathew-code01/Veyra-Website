@@ -3,18 +3,23 @@ import Image from 'next/image';
 import { ArrowRight, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ScrollReveal, StaggerCard, StaggerGrid } from '@/components/marketing/motion-primitives';
+import { SectionHeading } from '@/components/marketing/section-heading';
 
 export function WorkspaceShowcaseSection() {
   return (
     <section className="bg-white py-16 min-[900px]:py-24">
       <div className="mx-auto max-w-[1280px] px-5 min-[700px]:px-12">
-        <ScrollReveal className="mx-auto max-w-[680px] text-center">
-          <h2 className="text-balance text-[30px] font-bold leading-[1.15] tracking-tight text-[#0F1B3D] min-[900px]:text-[42px]">
-            Your Desktop Workspace, <span className="text-[#6B4FE0]">In Practice</span>
-          </h2>
-          <p className="mt-3 text-[16px] leading-[1.6] text-[#3B4766]">
-            Built natively for Windows, macOS, and Linux — keeping preparation, live guidance, and candidate context in one place.
-          </p>
+        <ScrollReveal>
+          <SectionHeading
+            eyebrow="08 / The workspace"
+            align="center"
+            title={
+              <>
+                Your Desktop Workspace, <span className="text-veyra-indigo">In Practice</span>
+              </>
+            }
+            description="Built natively for Windows, macOS, and Linux — keeping preparation, live guidance, and candidate context in one place."
+          />
         </ScrollReveal>
 
         {/* Top full-width Bento card */}

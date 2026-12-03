@@ -137,8 +137,9 @@ export function Header() {
   const closeMobileMenu = () => setMobileMenuOpen(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#E4E7F0]/80 bg-white/90 backdrop-blur-md">
-      <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between gap-3 px-5 min-[700px]:px-12">
+    <div className="sticky top-0 z-50 px-3 pt-3 sm:px-6">
+      <header className="mx-auto max-w-[1320px] rounded-full border border-[#E4E7F0]/90 bg-white/92 shadow-[0_6px_24px_rgba(15,27,61,0.06)] backdrop-blur-md transition-shadow duration-300">
+        <div className="flex h-[62px] items-center justify-between gap-3 px-4 sm:px-6">
         <Link href="/" aria-label="VEYRA home" className="flex shrink-0 items-center gap-2.5">
           <VeyraLogo size="sm" />
           <span className="text-xl font-bold tracking-tight text-[#0B1330]">VEYRA</span>
@@ -267,7 +268,7 @@ export function Header() {
             exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}
             transition={{ duration: reduceMotion ? 0 : 0.16 }}
             id="mobile-navigation"
-            className="absolute left-0 right-0 top-full z-50 max-h-[calc(100vh-68px)] overflow-y-auto border-t border-[#E4E7F0] bg-white px-5 py-4 shadow-lg min-[700px]:px-12 lg:hidden"
+            className="absolute left-0 right-0 top-full z-50 mt-2 max-h-[calc(100vh-84px)] overflow-y-auto rounded-2xl border border-[#E4E7F0] bg-white px-5 py-4 shadow-xl min-[700px]:px-8 lg:hidden"
           >
             <nav aria-label="Mobile navigation" className="space-y-1">
               <p className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-[#6B7694]">Product</p>
@@ -331,6 +332,7 @@ export function Header() {
           </motion.div>
         )}
       </AnimatePresence>
-    </header>
+      </header>
+    </div>
   );
 }

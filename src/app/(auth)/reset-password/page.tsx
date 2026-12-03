@@ -9,6 +9,7 @@ import { Lock, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PasswordInput } from '@/components/ui/password-input';
 import { VeyraLogo } from '@/components/marketing/logo';
+import { AuthLayout } from '@/components/auth/AuthLayout';
 import { getSupabase } from '@/lib/env';
 
 const ResetSchema = z.object({
@@ -63,7 +64,7 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4 py-12">
+    <AuthLayout>
       <div className="w-full max-w-md">
         <div className="mb-8 flex items-center gap-2">
           <VeyraLogo size="md" />
@@ -122,6 +123,6 @@ export default function ResetPasswordPage() {
         )}
         {!done && <p className="mt-8 text-center text-sm text-muted-foreground">Remember your password? <Link href="/login" className="font-semibold text-veyra-indigo hover:underline">Sign in</Link></p>}
       </div>
-    </div>
+    </AuthLayout>
   );
 }

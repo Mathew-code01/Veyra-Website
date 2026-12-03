@@ -13,6 +13,8 @@ import { User, Mail, AlertTriangle, Shield, LogOut } from 'lucide-react';
 export default function SettingsPage() {
   const { session, client, logout } = useAuth();
   const [profile, setProfile] = useState<{ displayName?: string | null; locale: string } | null>(null);
+  const [aiModes, setAiModes] = useState<{ subscription: boolean; credits: boolean; byok: boolean; local: boolean } | null>(null);
+  const [modesSaving, setModesSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
@@ -25,7 +27,28 @@ export default function SettingsPage() {
         if (isAuthError(err)) return;
         setError(userFriendlyMessage(err));
       });
+    c.getAiModes()
+      .then((r) => setAiModes(r.modes))
+      .catch((err: any) => {
+        if (!isAuthError(err)) setError((current) => current ?? userFriendlyMessage(err));
+      });
   }, [client, session?.accessToken]);
+
+  const updateAiModes = async (next: { subscription: boolean; credits: boolean; byok: boolean; local: boolean }) => {
+    if (!client) return;
+    setModesSaving(true);
+    setError(null);
+    setSuccess(null);
+    try {
+      const result = await client.updateAiModes(next);
+      setAiModes(result.modes);
+      setSuccess('AI usage modes updated.');
+    } catch (err: any) {
+      setError(userFriendlyMessage(err));
+    } finally {
+      setModesSaving(false);
+    }
+  };
 
   const onUpdate = async (formData: FormData) => {
     const displayName = formData.get('displayName') as string;
@@ -105,6 +128,40 @@ export default function SettingsPage() {
             </div>
             <Button type="submit">Save changes</Button>
           </form>
+        </CardContent>
+      </Card>
+
+      <Card className="mt-6">
+        <CardHeader>
+          <CardTitle>AI usage modes</CardTitle>
+          <CardDescription>
+            Subscription stands alone. Without a subscription, choose at most two: credits, BYOK, or local AI.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {aiModes ? (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {([
+                ['subscription', 'Subscription'],
+                ['credits', 'Pay-as-you-go credits'],
+                ['byok', 'Bring your own provider'],
+                ['local', 'Local AI models'],
+              ] as const).map(([key, label]) => (
+                <label key={key} className="flex min-h-12 cursor-pointer items-center justify-between rounded-xl border border-border px-4 py-3 text-sm">
+                  <span className="font-medium text-veyra-navy">{label}</span>
+                  <input
+                    type="checkbox"
+                    checked={aiModes[key]}
+                    disabled={modesSaving}
+                    onChange={(event) => updateAiModes({ ...aiModes, [key]: event.target.checked })}
+                    className="h-4 w-4 rounded border-border"
+                  />
+                </label>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">Loading AI usage modes…</p>
+          )}
         </CardContent>
       </Card>
 

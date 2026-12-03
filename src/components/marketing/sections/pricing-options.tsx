@@ -7,6 +7,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Check, Cpu, CreditCard, KeyRound, Layers, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ScrollReveal } from '@/components/marketing/motion-primitives';
+import { SectionHeading } from '@/components/marketing/section-heading';
 
 type UsageModeKey = 'subscription' | 'credits' | 'byok' | 'local';
 type IntervalKey = 'weekly' | 'monthly' | 'yearly';
@@ -143,14 +144,16 @@ export function PricingOptionsSection() {
   return (
     <section id="pricing" className="bg-[#F7F8FC] py-16 min-[900px]:py-24">
       <div className="mx-auto max-w-[1280px] px-5 min-[700px]:px-12">
-        <ScrollReveal className="max-w-[720px]">
-          <h2 className="text-balance text-[30px] font-bold leading-[1.15] tracking-tight text-[#0F1B3D] min-[900px]:text-[42px]">
-            <span className="text-[#6B4FE0]">Flexible</span> AI &amp; Pricing Choices
-          </h2>
-          <p className="mt-3 text-[16px] leading-[1.6] text-[#3B4766]">
-            Everyone&apos;s situation is different. Choose a standalone subscription, pay-as-you-go credits,
-            your own API key, or local models on your computer — with at most two options active together.
-          </p>
+        <ScrollReveal>
+          <SectionHeading
+            eyebrow="07 / Ways to run AI"
+            title={
+              <>
+                <span className="text-veyra-indigo">Flexible</span> AI &amp; Pricing Choices
+              </>
+            }
+            description="Everyone's situation is different. Choose a standalone subscription, pay-as-you-go credits, your own API key, or local models on your computer — with at most two options active together."
+          />
         </ScrollReveal>
 
         {/* Mode selector tabs with animated indicator */}

@@ -8,8 +8,8 @@ interface VeyraLogoProps {
 }
 
 const SIZE_MAP: Record<VeyraLogoSize, number> = {
-  sm: 24,
-  md: 32,
+  sm: 26,
+  md: 34,
   lg: 48,
 };
 
@@ -21,6 +21,7 @@ export function VeyraLogo({ size = 'md', className }: VeyraLogoProps) {
       alt=""
       width={dimension}
       height={dimension}
+      unoptimized
       className={className}
       aria-hidden="true"
     />

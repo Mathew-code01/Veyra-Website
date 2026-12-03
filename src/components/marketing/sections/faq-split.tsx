@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, Minus, Plus } from 'lucide-react';
 import { ScrollReveal } from '@/components/marketing/motion-primitives';
+import { Eyebrow } from '@/components/marketing/section-heading';
 
 type FaqCategory = 'all' | 'features' | 'privacy' | 'pricing';
 
@@ -95,7 +96,8 @@ export function FaqSplitSection() {
           {/* Left sticky column */}
           <ScrollReveal className="lg:col-span-5">
             <div className="lg:sticky lg:top-24">
-              <h2 className="text-[32px] font-bold leading-[1.15] tracking-tight text-[#0F1B3D] min-[900px]:text-[40px]">
+              <Eyebrow>09 / Questions</Eyebrow>
+              <h2 className="mt-4 text-[32px] font-bold leading-[1.15] tracking-tight text-[#0F1B3D] min-[900px]:text-[40px]">
                 Frequently Asked{' '}
                 <span className="block text-[#6B4FE0]">Questions</span>
               </h2>

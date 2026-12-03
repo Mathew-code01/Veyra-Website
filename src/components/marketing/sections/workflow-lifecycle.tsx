@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ScrollReveal, StaggerCard, StaggerGrid } from '@/components/marketing/motion-primitives';
+import { SectionHeading } from '@/components/marketing/section-heading';
 
 const SCENARIOS = [
   {
@@ -93,13 +94,17 @@ export function WorkflowLifecycleSection() {
       {/* Section 5: Use-Case Scenarios */}
       <section className="bg-[#F7F8FC] py-16 min-[900px]:py-24">
         <div className="mx-auto max-w-[1280px] px-5 min-[700px]:px-12">
-          <ScrollReveal className="mx-auto max-w-[680px] text-center">
-            <h2 className="text-balance text-[30px] font-bold leading-[1.15] tracking-tight text-[#0F1B3D] min-[900px]:text-[42px]">
-              Built For <span className="text-[#6B4FE0]">Real Conversations</span>
-            </h2>
-            <p className="mt-3 text-[16px] leading-[1.6] text-[#3B4766]">
-              From technical screens to behavioural storytelling, VEYRA adapts to your role and keeps your verified experience front and center.
-            </p>
+          <ScrollReveal>
+            <SectionHeading
+              eyebrow="05 / Use cases"
+              align="center"
+              title={
+                <>
+                  Built For <span className="text-veyra-indigo">Real Conversations</span>
+                </>
+              }
+              description="From technical screens to behavioural storytelling, VEYRA adapts to your role and keeps your verified experience front and center."
+            />
           </ScrollReveal>
 
           <StaggerGrid className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -129,13 +134,17 @@ export function WorkflowLifecycleSection() {
       {/* Section 6: Before, During, And After The Interview (5-step lifecycle) */}
       <section className="bg-white py-16 min-[900px]:py-24">
         <div className="mx-auto max-w-[1280px] px-5 min-[700px]:px-12">
-          <ScrollReveal className="mx-auto max-w-[700px] text-center">
-            <h2 className="text-balance text-[30px] font-bold leading-[1.15] tracking-tight text-[#0F1B3D] min-[900px]:text-[42px]">
-              Before, During, <span className="text-[#6B4FE0]">And After</span> The Interview.
-            </h2>
-            <p className="mt-3 text-[16px] leading-[1.6] text-[#3B4766]">
-              VEYRA Desktop keeps your preparation, live session controls, and post-session review in one structured workflow.
-            </p>
+          <ScrollReveal>
+            <SectionHeading
+              eyebrow="06 / The lifecycle"
+              align="center"
+              title={
+                <>
+                  Before, During, <span className="text-veyra-indigo">And After</span> The Interview.
+                </>
+              }
+              description="VEYRA Desktop keeps your preparation, live session controls, and post-session review in one structured workflow."
+            />
           </ScrollReveal>
 
           <StaggerGrid className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">

@@ -11,6 +11,7 @@ lerna-debug.log*
 .next-dev/
 .next-production-verify/
 .next-pricing-verify/
+.next-qa-verify/
 out/
 build/
 

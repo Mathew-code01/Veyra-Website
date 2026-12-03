@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { passwordRecoveryAction } from '@/app/(auth)/actions';
 import { Mail, CheckCircle2 } from 'lucide-react';
 import { VeyraLogo } from '@/components/marketing/logo';
+import { AuthLayout } from '@/components/auth/AuthLayout';
 
 const ForgotSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
@@ -32,7 +33,7 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4 py-12">
+    <AuthLayout>
       <div className="w-full max-w-md">
         <div className="flex items-center gap-2 mb-8">
           <VeyraLogo size="md" />
@@ -88,6 +89,6 @@ export default function ForgotPasswordPage() {
           </Link>
         </p>
       </div>
-    </div>
+    </AuthLayout>
   );
 }

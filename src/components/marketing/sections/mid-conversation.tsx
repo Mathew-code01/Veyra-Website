@@ -5,18 +5,23 @@ import Image from 'next/image';
 import { ArrowRight, Code2, Cpu, KeyRound, Mic, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AnimatedWaveform, ScrollReveal, StaggerCard, StaggerGrid } from '@/components/marketing/motion-primitives';
+import { SectionHeading } from '@/components/marketing/section-heading';
 
 export function MidConversationSection() {
   return (
     <section id="features" className="bg-white py-16 min-[900px]:py-24">
       <div className="mx-auto max-w-[1280px] px-5 min-[700px]:px-12">
-        <ScrollReveal className="mx-auto max-w-[680px] text-center">
-          <h2 className="text-balance text-[30px] font-bold leading-[1.15] tracking-tight text-[#0F1B3D] min-[900px]:text-[42px]">
-            <span className="text-[#6B4FE0]">Everything You Need,</span> Mid-Conversation
-          </h2>
-          <p className="mt-3 text-[16px] leading-[1.6] text-[#3B4766]">
-            Coding assistance, speech transcription, and context-grounded suggestions — all inside VEYRA Desktop under your control.
-          </p>
+        <ScrollReveal>
+          <SectionHeading
+            eyebrow="03 / Mid-conversation"
+            title={
+              <>
+                Everything You Need, <span className="text-veyra-indigo">Mid-Conversation</span>
+              </>
+            }
+            description="Coding assistance, speech transcription, and context-grounded suggestions — all inside VEYRA Desktop under your control."
+            align="center"
+          />
         </ScrollReveal>
 
         {/* Full-width dark featured bento card */}
