@@ -1442,15 +1442,102 @@ export class VeyraPlatformClient {
     }>('GET', API_PATHS.adminAudit);
   }
 
-  async adminListUsers(page = 1, pageSize = 50) {
+  async adminListUsers(
+    page = 1,
+    pageSize = 50,
+    filters: { search?: string; status?: string } = {},
+  ) {
+    const params = new URLSearchParams({
+      page: String(page),
+      pageSize: String(pageSize),
+    });
+    if (filters.search) params.set('search', filters.search);
+    if (filters.status) params.set('status', filters.status);
+
     return this.request<{
       ok: boolean;
       requestId: string;
-      users: Array<{ id: string; email: string; status: string; locale: string; createdAt: string }>;
+      users: Array<{
+        id: string;
+        email: string;
+        displayName?: string;
+        status: string;
+        locale: string;
+        createdAt: string;
+      }>;
       total: number;
       page: number;
       pageSize: number;
-    }>('GET', `${API_PATHS.adminListUsers}?page=${page}&pageSize=${pageSize}`);
+    }>('GET', `${API_PATHS.adminListUsers}?${params.toString()}`);
+  }
+
+  async adminSetUserStatus(
+    userId: string,
+    body: { status: 'active' | 'suspended'; reason: string },
+  ) {
+    return this.request<{
+      ok: boolean;
+      requestId: string;
+      userId: string;
+      status: string;
+    }>('POST', API_PATHS.adminUserStatus(userId), body);
+  }
+
+  async adminRolePermissions() {
+    return this.request<{
+      ok: boolean;
+      requestId: string;
+      actorRoles: string[];
+      roles: string[];
+      permissions: Record<string, string[]>;
+      grantablePermissions: string[];
+    }>('GET', API_PATHS.adminRolesPermissions);
+  }
+
+  async adminListPermissionGrants(userId: string) {
+    const params = new URLSearchParams({ userId });
+    return this.request<{
+      ok: boolean;
+      requestId: string;
+      userId: string;
+      grants: string[];
+    }>('GET', `${API_PATHS.adminPermissionGrants}?${params.toString()}`);
+  }
+
+  async adminReplacePermissionGrants(body: {
+    userId: string;
+    permissions: string[];
+    reason?: string;
+  }) {
+    return this.request<{
+      ok: boolean;
+      requestId: string;
+      userId: string;
+      grants: string[];
+    }>('PUT', API_PATHS.adminPermissionGrants, body);
+  }
+
+  async adminEnsureOwner() {
+    return this.request<{
+      ok: boolean;
+      requestId: string;
+      status: string;
+      userId?: string;
+      message?: string;
+    }>('POST', API_PATHS.adminOwnerEnsure);
+  }
+
+  async adminTransferOwnership(body: {
+    targetUserId: string;
+    password: string;
+    reason: string;
+  }) {
+    return this.request<{
+      ok: boolean;
+      requestId: string;
+      previousOwnerId?: string;
+      newOwnerId?: string;
+    }>('POST', API_PATHS.adminOwnerTransfer, body);
   }
 
   async adminGetSubscription(userId: string) {
@@ -1530,6 +1617,23 @@ export class VeyraPlatformClient {
   async adminArchivePriceBook(priceBookId: string) {
     return this.request<{ ok: boolean; requestId: string; priceBookId: string; isActive: boolean }>(
       'POST', API_PATHS.adminPricingPriceBookArchive(priceBookId), {},
+    );
+  }
+
+  async adminUpdatePriceBook(
+    priceBookId: string,
+    body: {
+      name?: string;
+      baseUnitPriceCents?: number;
+      minQuantity?: number;
+      maxQuantity?: number;
+      quantityStep?: number;
+      effectiveAt?: string | null;
+      expiresAt?: string | null;
+    },
+  ) {
+    return this.request<{ ok: boolean; requestId: string }>(
+      'PATCH', API_PATHS.adminPricingPriceBook(priceBookId), body,
     );
   }
 

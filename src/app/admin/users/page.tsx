@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@/components/auth/auth-provider';
 import { VeyraPlatformClient } from '@/services/platform/client';
 import { userFriendlyMessage, isAuthError, isPermissionError } from '@/services/platform/errors';
@@ -31,7 +31,10 @@ export default function AdminUsers() {
   const [page, setPage] = useState(1);
   const [limit] = useState(25);
   const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'pending' | 'restricted'>('all');
+  const [appliedSearch, setAppliedSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<
+    'all' | 'active' | 'suspended' | 'deleted' | 'pending_verification'
+  >('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [permissionError, setPermissionError] = useState<string | null>(null);
@@ -46,7 +49,10 @@ export default function AdminUsers() {
     setError(null);
     setPermissionError(null);
     try {
-      const r = await c.adminListUsers(page, limit);
+      const r = await c.adminListUsers(page, limit, {
+        search: appliedSearch || undefined,
+        status: statusFilter === 'all' ? undefined : statusFilter,
+      });
       setUsers(r.users ?? []);
       setTotal(r.total ?? 0);
     } catch (err: any) {
@@ -60,27 +66,38 @@ export default function AdminUsers() {
     } finally {
       setLoading(false);
     }
-  }, [client, session?.accessToken, page, limit, logout]);
+  }, [client, session?.accessToken, page, limit, appliedSearch, statusFilter, logout]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setAppliedSearch(searchQuery.trim());
+      setPage(1);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [searchQuery]);
 
   useEffect(() => {
     void loadUsers();
   }, [loadUsers]);
 
-  const filteredUsers = useMemo(() => {
-    return users.filter((u) => {
-      if (statusFilter !== 'all' && u.status?.toLowerCase() !== statusFilter) return false;
-      if (searchQuery.trim()) {
-        const query = searchQuery.toLowerCase();
-        const matchesEmail = u.email?.toLowerCase().includes(query);
-        const matchesId = u.id?.toLowerCase().includes(query);
-        const matchesName = u.displayName?.toLowerCase().includes(query);
-        if (!matchesEmail && !matchesId && !matchesName) return false;
-      }
-      return true;
-    });
-  }, [users, statusFilter, searchQuery]);
-
   if (!session) return null;
+
+  const changeStatus = async (user: { id: string; email: string; status: string }) => {
+    const next = user.status === 'suspended' ? 'active' : 'suspended';
+    const reason = window.prompt(`Reason to ${next} ${user.email}:`);
+    if (!reason || reason.trim().length < 5) return;
+
+    setError(null);
+    try {
+      await (client as VeyraPlatformClient).adminSetUserStatus(user.id, {
+        status: next,
+        reason: reason.trim(),
+      });
+      await loadUsers();
+    } catch (err) {
+      setError(userFriendlyMessage(err as never));
+    }
+  };
 
   if (permissionError) {
     return (
@@ -127,7 +144,7 @@ export default function AdminUsers() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           {/* Status chips */}
           <div className="flex flex-wrap items-center gap-1.5">
-            {(['all', 'active', 'pending', 'restricted'] as const).map((status) => (
+            {(['all', 'active', 'suspended', 'pending_verification', 'deleted'] as const).map((status) => (
               <button
                 key={status}
                 onClick={() => setStatusFilter(status)}
@@ -162,7 +179,7 @@ export default function AdminUsers() {
           <div className="flex h-64 items-center justify-center text-sm text-[#8891A9]">
             Loading user records from Platform API…
           </div>
-        ) : filteredUsers.length === 0 ? (
+        ) : users.length === 0 ? (
           <div className="p-12 text-center">
             <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[#ECE9FB] text-[#6b4fe0]">
               <Users size={22} />
@@ -187,10 +204,10 @@ export default function AdminUsers() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E2E5EF]">
-                {filteredUsers.map((u) => {
+                {users.map((u) => {
                   const isActive = u.status === 'active';
-                  const isPending = u.status === 'pending';
-                  const isRestricted = u.status === 'restricted';
+                  const isPending = u.status === 'pending_verification';
+                  const isRestricted = u.status === 'suspended' || u.status === 'deleted';
                   return (
                     <tr key={u.id} className="hover:bg-[#F4F5FA]/40 transition-colors">
                       <td className="py-4 pl-6 pr-4">
@@ -229,11 +246,24 @@ export default function AdminUsers() {
                         {u.createdAt ? new Date(u.createdAt).toLocaleDateString() : '—'}
                       </td>
                       <td className="py-4 pl-4 pr-6 text-right">
-                        <Link href={`/admin/users/${u.id}`}>
-                          <Button variant="outline" size="sm" className="h-8 text-xs">
-                            View <ArrowRight size={12} className="ml-1" />
-                          </Button>
-                        </Link>
+                        <div className="flex flex-wrap items-center justify-end gap-2">
+                          {u.status !== 'deleted' && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="h-8 text-xs"
+                              disabled={loading}
+                              onClick={() => void changeStatus(u)}
+                            >
+                              {u.status === 'suspended' ? 'Reactivate' : 'Suspend'}
+                            </Button>
+                          )}
+                          <Link href={`/admin/users/${u.id}`}>
+                            <Button variant="outline" size="sm" className="h-8 text-xs">
+                              View <ArrowRight size={12} className="ml-1" />
+                            </Button>
+                          </Link>
+                        </div>
                       </td>
                     </tr>
                   );

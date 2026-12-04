@@ -23,7 +23,8 @@ export function DownloadOptions({ release, releasesUrl }: { release: DesktopRele
   const architectures = useMemo(() => release?.assets.filter((asset) => asset.platform === platform).map((asset) => asset.arch).filter((arch, index, list) => list.indexOf(arch) === index) ?? [], [release, platform]);
 
   useEffect(() => {
-    if (architectures.length === 1) setArchitecture(architectures[0]);
+    const onlyArchitecture = architectures[0];
+    if (architectures.length === 1 && onlyArchitecture) setArchitecture(onlyArchitecture);
     else if (architecture && !architectures.includes(architecture)) setArchitecture(null);
   }, [architecture, architectures]);
 

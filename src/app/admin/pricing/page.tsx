@@ -18,6 +18,11 @@ const inputNumber = (value: string, fallback = 0) => {
   return Number.isFinite(parsed) ? parsed : fallback;
 };
 
+const emptyDraft = {
+  region: 'ZA', currency: 'ZAR', name: '', baseUnitPriceCents: '', minQuantity: '1',
+  maxQuantity: '1000', quantityStep: '1', bulkThreshold: '', bulkDiscountBps: '', presetQuantities: '1,3,5,8,15',
+};
+
 export default function AdminPricing() {
   const { session, client, logout } = useAuth();
   const [books, setBooks] = useState<Row[]>([]);
@@ -30,10 +35,8 @@ export default function AdminPricing() {
   const [permissionError, setPermissionError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
-  const [draft, setDraft] = useState({
-    region: 'ZA', currency: 'ZAR', name: '', baseUnitPriceCents: '', minQuantity: '1',
-    maxQuantity: '1000', quantityStep: '1', bulkThreshold: '', bulkDiscountBps: '', presetQuantities: '1,3,5,8,15',
-  });
+  const [draft, setDraft] = useState({ ...emptyDraft });
+  const [editingBookId, setEditingBookId] = useState<string | null>(null);
   const [planForm, setPlanForm] = useState({
     planId: '', billingInterval: 'monthly', priceCents: '', currency: 'ZAR', region: 'ZA',
     maxSessionSeconds: '', includedUsageSeconds: '', creditsPurchasable: true,
@@ -141,8 +144,21 @@ export default function AdminPricing() {
           <label className={label}>Bulk discount (bps)<input className={field} type="number" min={0} max={9999} value={draft.bulkDiscountBps} onChange={(e) => setDraft({ ...draft, bulkDiscountBps: e.target.value })} /></label>
           <label className={label}>Preset quantities<input className={field} value={draft.presetQuantities} onChange={(e) => setDraft({ ...draft, presetQuantities: e.target.value })} /></label>
         </div>
-        <div className="mt-5">
-          <Button disabled={busy || !draft.name || !draft.baseUnitPriceCents} onClick={() => void run(async () => {
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Button disabled={busy || !draft.baseUnitPriceCents || (!editingBookId && !draft.name)} onClick={() => void run(async () => {
+            if (editingBookId) {
+              await c.adminUpdatePriceBook(editingBookId, {
+                ...(draft.name ? { name: draft.name } : {}),
+                baseUnitPriceCents: inputNumber(draft.baseUnitPriceCents),
+                minQuantity: minQty,
+                maxQuantity: maxQty,
+                quantityStep: inputNumber(draft.quantityStep, 1),
+              });
+              setEditingBookId(null);
+              setDraft({ ...emptyDraft });
+              return;
+            }
+
             const quantities = draft.presetQuantities.split(',').map((q) => inputNumber(q.trim(), 0)).filter((q) => q >= minQty && q <= maxQty);
             await c.adminCreatePriceBook({
               region: draft.region, currency: draft.currency, name: draft.name,
@@ -150,7 +166,16 @@ export default function AdminPricing() {
               maxQuantity: maxQty, quantityStep: inputNumber(draft.quantityStep, 1), tiers,
               presets: quantities.map((quantity) => ({ quantity })),
             });
-          }, 'Draft price book created. Preview it before publishing.')}>Create draft price book</Button>
+            setDraft({ ...emptyDraft });
+          }, editingBookId ? 'Price book updated.' : 'Draft price book created. Preview it before publishing.')}>
+            {editingBookId ? 'Save price book changes' : 'Create draft price book'}
+          </Button>
+          {editingBookId && (
+            <Button variant="outline" disabled={busy} onClick={() => {
+              setEditingBookId(null);
+              setDraft({ ...emptyDraft });
+            }}>Cancel edit</Button>
+          )}
         </div>
 
         <div className="mt-6 overflow-x-auto">
@@ -167,6 +192,23 @@ export default function AdminPricing() {
                   <td className="px-3 py-2.5">{book.is_active ? 'Published' : 'Draft'}</td>
                   <td className="px-3 py-2.5">
                     <div className="flex flex-wrap gap-2">
+                      <Button size="sm" variant="outline" disabled={busy} onClick={() => {
+                        setEditingBookId(book.id);
+                        setDraft({
+                          region: book.region ?? '',
+                          currency: book.currency ?? '',
+                          name: book.name ?? '',
+                          baseUnitPriceCents: String(book.base_unit_price_cents ?? ''),
+                          minQuantity: String(book.min_quantity ?? 1),
+                          maxQuantity: String(book.max_quantity ?? 1000),
+                          quantityStep: String(book.quantity_step ?? 1),
+                          bulkThreshold: '',
+                          bulkDiscountBps: '',
+                          presetQuantities: (book.credit_package_presets ?? [])
+                            .map((preset: Row) => preset.quantity)
+                            .join(','),
+                        });
+                      }}>Edit</Button>
                       <Button size="sm" variant="outline" disabled={busy} onClick={() => setPreviewForm({ priceBookId: book.id, country: book.region, currency: book.currency })}>Preview</Button>
                       {!book.is_active && <Button size="sm" disabled={busy} onClick={() => void run(() => c.adminPublishPriceBook(book.id), 'Price book published.')}>Publish</Button>}
                       {book.is_active && <Button size="sm" variant="outline" disabled={busy} onClick={() => void run(() => c.adminArchivePriceBook(book.id), 'Price book archived.')}>Archive</Button>}
