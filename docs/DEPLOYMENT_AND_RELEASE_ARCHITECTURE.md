@@ -1,119 +1,43 @@
-# VEYRA Deployment, Distribution & Release Architecture
+# VEYRA Deployment and Desktop Release Architecture
 
-**Version:** 1.0 (Production Roadmap & Checklist)  
-**Security Status:** Safe Environment Specification (No Plaintext Secrets)  
-**Reference Document:** Directives Sections 9, 10, and 18
+## Ecosystem
 
----
+The website and platform provide account and product services. Desktop installers and updater metadata are distributed from public GitHub Releases. GitHub Actions performs release builds and checks. The platform is not a dependency for downloading or updating the desktop application.
 
-## 1. Multi-Application Ecosystem Architecture
+## GitHub distribution flow
 
-```
-                    +------------------------------------------+
-                    |             VEYRA Website                |
-                    |           (Vercel Production)            |
-                    |     Next.js 15 App Router + Auth         |
-                    +--------------------+---------------------+
-                                         |
-                       +-----------------+-----------------+
-                       |                                   |
-                       v                                   v
-        +------------------------------+     +-------------------------------+
-        |     Cloudflare R2 Bucket     |     |     VEYRA Platform API        |
-        |  (Installers & Update Assets)|     |      (Render Production)      |
-        |  Windows / macOS / Linux     |     |  Fastify + Node.js Services   |
-        +--------------+---------------+     +---------------+---------------+
-                       ^                                     |
-                       | Checksums / Signed Metadata         | Authoritative Entitlements
-                       |                                     v
-        +--------------+---------------+     +-------------------------------+
-        |        VEYRA Desktop         |<--->|       Supabase Cloud          |
-        |    (Electron + Vite + OS)    |     |   (PostgreSQL + Auth + RLS)   |
-        |  Live Copilot & Practice     |     +-------------------------------+
-        +------------------------------+
-```
+1. A version tag (`vX.Y.Z` or `vX.Y.Z-beta.N`) is pushed to the desktop repository. It must match `package.json`.
+2. The Release workflow runs typecheck, lint, secret checks and tests, then builds Windows x64, macOS x64/arm64, and Linux x64 packages.
+3. The workflow generates the website manifest, per-package SHA-256 values, and electron-builder update metadata. Windows NSIS uses `latest.yml` or `beta.yml`; macOS ZIP uses `latest-mac.yml` or `beta-mac.yml`; Linux AppImage uses `latest-linux.yml` or `beta-linux.yml`.
+4. All assets are staged on a draft GitHub Release. The workflow verifies names, sizes, checksums, metadata, versions, URLs, and release state before publishing it. Existing releases are never overwritten.
+5. The website server reads the latest stable GitHub Release and its `release-manifest.json`, cross-checks each manifest URL against the Release's asset list, and caches the result briefly. If there is no stable release, it may look for the newest published beta prerelease and applies the same manifest and asset checks; beta remains an explicit opt-in preview and never replaces the stable channel. An invalid manifest or network/API error shows a clear unavailable state and a GitHub Releases fallback.
 
----
+CI artifacts are temporary verification outputs, not public release assets. The release workflow requires only the automatically provided `GITHUB_TOKEN`: repository contents are read-only by default and the publish job alone receives write permission. No PAT, Cloudflare account, R2 bucket, custom download domain, or platform API credential is required for public desktop downloads.
 
-## 2. Desktop Distribution & Automatic Update Architecture (Cloudflare R2)
+## Download experience
 
-### 2.1 Distribution Roles & Boundaries
-- **Cloudflare R2:** High-performance, zero-egress cost object storage for raw installer packages (`.exe`, `.dmg`, `.AppImage`) and auto-updater blockmap/checksum metadata (`latest.yml`, `latest-mac.yml`, `latest-linux.yml`).
-- **VEYRA Platform API (`/api/v1/releases/check`):** Authoritative gatekeeper verifying user entitlement, release channel (Stable vs Beta), rollout cohort percentage, and minimum required version. It issues authorized, signed download URLs.
-- **Desktop Client:** Electron auto-updater verifies SHA256 checksums and digital code signatures before executing background staging and install-on-quit workflows.
+Homepage, navigation, footer, marketing, and authenticated-app desktop download CTAs route to `/download`. The page discovers real package URLs from the published stable manifest, lists operating system, available architecture, package format, file size, and SHA-256, and never constructs a future asset URL. Users manually choose Linux package formats and macOS architecture. There are no production installer URLs while the repository has no published release.
 
-### 2.2 Storage Bucket Hierarchy in R2
-```
-r2://veyra-releases/
-├── stable/
-│   ├── win32/
-│   │   ├── Veyra-Setup-0.5.0.exe
-│   │   ├── Veyra-Setup-0.5.0.exe.blockmap
-│   │   └── latest.yml
-│   ├── darwin/
-│   │   ├── Veyra-0.5.0-arm64.dmg
-│   │   ├── Veyra-0.5.0-x64.dmg
-│   │   └── latest-mac.yml
-│   └── linux/
-│       ├── Veyra-0.5.0.AppImage
-│       └── latest-linux.yml
-└── beta/
-    └── ...
-```
+The default repository is `Mathew-code01/Veyra`; `VEYRA_DESKTOP_REPOSITORY` may configure the repository at website runtime. GitHub API calls are unauthenticated and rate-limited. Requests have a four-second timeout, at most one retry for transient server/network failures, and a 512 KB JSON response limit; Next.js caches release lookup results for five minutes. If GitHub cannot be reached or metadata fails validation, the page does not construct an installer URL and links to GitHub Releases instead. GitHub Releases and Actions have storage, bandwidth, retention, and runner-minute limits and no unlimited-free-hosting guarantee. Monitor asset availability, caching, Actions usage, and API responses as usage grows.
 
----
+The Download page detects the visitor's operating system where possible but requires a manual package choice. macOS architecture is selected explicitly; Linux package formats are never auto-selected because AppImage, DEB, and RPM target different installation workflows. A package only gets an enabled download action when its platform, architecture, format, positive size, SHA-256, GitHub URL, release tag, and published asset listing all validate. Beta packages are shown only after a published GitHub prerelease, matching beta manifest, and actual asset URLs validate.
 
-## 3. Production Deployment Credentials Checklist
+## Automatic update boundaries
 
-### 3.1 Cloudflare R2
-| Required Variable | Environment / Target | Description | Status |
-| :--- | :--- | :--- | :--- |
-| `R2_ACCOUNT_ID` | CI / Platform Server | Cloudflare 32-character account identifier | To be provisioned |
-| `R2_BUCKET_NAME` | CI / Platform Server | Name of the bucket (e.g., `veyra-releases`) | Ready (`veyra-releases`) |
-| `R2_ACCESS_KEY_ID` | CI / Platform Server | S3-compatible API token key for publishing | To be provisioned |
-| `R2_SECRET_ACCESS_KEY` | CI / Platform Server | S3-compatible API token secret | To be provisioned |
-| `R2_PUBLIC_DOMAIN` | Website / Platform | Custom CDN delivery domain (e.g., `releases.veyra.com`) | To be configured |
+- Packaged apps check after startup and periodically, and expose a manual check in Settings. Downloads require consent; progress, errors, and channel state are visible.
+- Stable users exclude prereleases. Beta channel users opt in and use beta updater metadata.
+- Windows NSIS is the Windows in-app update target; portable Windows is manual. macOS auto-updates require signed/notarized builds. Linux AppImage is the in-app update target; DEB/RPM/archive updates are manual or managed by the distribution.
+- A configured minimum supported version is a validated version field in updater metadata. It can block new interview starts after a successful check, but it does not interrupt an active session or silently install an update. A missing network means no new policy can be fetched; the app reports the update check failure.
+- SHA-256 values in the website manifest and electron-updater's SHA-512 metadata detect integrity errors but are not proof of publisher identity. Signed Windows and notarized macOS packages remain required for stable releases.
 
-### 3.2 VEYRA Platform / Render
-| Required Variable | Environment / Target | Description | Status |
-| :--- | :--- | :--- | :--- |
-| `NODE_ENV` | Render | `production` | Configured |
-| `PORT` | Render | `3000` or assigned Render port | Configured |
-| `SUPABASE_URL` | Render | Project API URL (`https://<project-id>.supabase.co`) | Existing configuration |
-| `SUPABASE_SERVICE_ROLE_KEY` | Render (Server only) | High-privilege service-role key for backend queries | Existing configuration |
-| `JWT_SECRET` | Render | Secret used for local desktop session tokens | Configured |
-| `CORS_ORIGINS` | Render | Trusted web and local desktop origins | Configured |
+## Signing credentials
 
-### 3.3 Website / Vercel
-| Required Variable | Environment / Target | Description | Status |
-| :--- | :--- | :--- | :--- |
-| `NEXT_PUBLIC_APP_URL` | Vercel | Production canonical URL (`https://veyra.com`) | Ready |
-| `NEXT_PUBLIC_PLATFORM_API_URL` | Vercel | Production Platform API (`https://api.veyra.com`) | Ready |
-| `NEXT_PUBLIC_SUPABASE_URL` | Vercel | Supabase public project endpoint | Existing configuration |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Vercel | Supabase anonymous browser client key | Existing configuration |
+Stable release publishing requires Windows Authenticode signing (`WIN_CSC_LINK`, `WIN_CSC_KEY_PASSWORD`) and macOS signing/notarization (`MACOS_CERTIFICATE_P12`, `MACOS_CERTIFICATE_PASSWORD`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID`). These belong in desktop-repository Actions secrets. Never put signing credentials in website code or renderer code. Unsigned macOS preview builds can trigger Gatekeeper warnings and are not production-ready.
 
-### 3.4 Desktop Code Signing & Release Verification
-| Required Credential | Environment / Target | Description | Status |
-| :--- | :--- | :--- | :--- |
-| `CSC_LINK` / Windows Cert | GitHub Actions CI | EV or Standard code signing certificate (`.pfx`) | Optional for testing, required for prod |
-| `CSC_KEY_PASSWORD` | GitHub Actions CI | Password protecting the Windows PFX certificate | Required when cert is provided |
-| `APPLE_ID` / `APPLE_APP_SPECIFIC_PASSWORD` | macOS Runner CI | Apple Developer ID notarization credentials | Required for macOS Gatekeeper |
-| `APPLE_TEAM_ID` | macOS Runner CI | 10-character Apple Developer Team ID | Required for macOS |
+## Current release state
 
----
+As checked on 2026-12-06, the desktop repository has no GitHub release or version tag. The website correctly displays its no-stable-release state. Do not publish a stable release or claim installer/update testing until signed artifacts are built, published, installed, and upgraded on each target operating system.
 
-## 4. Release Promotion & Staging Workflow
+## Future distribution providers
 
-1. **Local Milestone Validation:**
-   - Run `npm run typecheck` across Desktop, Website, and Platform.
-   - Run `npm run build` to verify production bundles.
-   - Run `git diff --check` to ensure zero whitespace/formatting regressions.
-2. **Tagging & SemVer Bump:**
-   - Staging releases: `v0.5.0-beta.1`
-   - Production stable release: `v0.5.0`
-3. **CI Packaging & Artifact Upload:**
-   - GitHub Actions runner invokes `electron-builder --publish always` targeting Cloudflare R2 bucket using `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`.
-4. **Platform Release Registration:**
-   - POST to `/api/v1/admin/releases` with release tag, channel, SHA256 hashes, release notes, and minimum required version.
-5. **Entitlement Verification & Gradual Rollout:**
-   - Platform controls percentage rollout (e.g. 10% -> 50% -> 100%) and blocks revoked or unentitled devices.
+GitHub is the only enabled provider. A future provider may be added behind an opt-in generic HTTPS feed boundary after separate security and operational review. It must be disabled by default and must not make Cloudflare, paid object storage, or a custom domain a prerequisite.
