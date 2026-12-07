@@ -1,6 +1,6 @@
 export type DesktopPlatform = 'windows' | 'macos' | 'linux';
 export type DesktopArchitecture = 'x64' | 'arm64';
-export type DesktopPackageFormat = 'nsis' | 'portable' | 'dmg' | 'zip' | 'appimage' | 'deb' | 'rpm' | 'tar.gz';
+export type DesktopPackageFormat = 'nsis' | 'portable' | 'portable-zip' | 'dmg' | 'zip' | 'appimage' | 'deb' | 'rpm' | 'tar.gz';
 
 export interface DesktopReleaseAsset {
   platform: DesktopPlatform;
@@ -42,7 +42,7 @@ export interface DesktopReleaseLookup {
 
 const platforms = new Set<DesktopPlatform>(['windows', 'macos', 'linux']);
 const architectures = new Set<DesktopArchitecture>(['x64', 'arm64']);
-const formats = new Set<DesktopPackageFormat>(['nsis', 'portable', 'dmg', 'zip', 'appimage', 'deb', 'rpm', 'tar.gz']);
+const formats = new Set<DesktopPackageFormat>(['nsis', 'portable', 'portable-zip', 'dmg', 'zip', 'appimage', 'deb', 'rpm', 'tar.gz']);
 const releaseVersionPattern = /^(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+))?$/;
 const DEFAULT_REPOSITORY = 'Mathew-code01/Veyra';
 const GITHUB_REQUEST_TIMEOUT_MS = 4_000;
@@ -298,7 +298,7 @@ export function parseDesktopReleaseManifest(value: unknown): DesktopReleaseManif
     (asset.platform === 'macos'
       ? asset.format === 'dmg' || asset.format === 'zip'
       : asset.platform === 'windows'
-        ? asset.arch === 'x64' && (asset.format === 'nsis' || asset.format === 'portable')
+        ? asset.arch === 'x64' && (asset.format === 'nsis' || asset.format === 'portable' || asset.format === 'portable-zip')
         : asset.arch === 'x64' && (asset.format === 'appimage' || asset.format === 'deb' || asset.format === 'rpm' || asset.format === 'tar.gz')) &&
     (() => {
       const assetUrl = parseGitHubUrl(asset.url);

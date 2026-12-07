@@ -37,6 +37,15 @@ const release: DesktopReleaseManifest = {
       sha256: 'a'.repeat(64),
     },
     {
+      platform: 'windows',
+      arch: 'x64',
+      format: 'portable-zip',
+      name: 'Veyra-Windows-Portable-1.2.3-x64.zip',
+      url: 'https://github.com/Mathew-code01/Veyra/releases/download/v1.2.3/Veyra-Windows-Portable-1.2.3-x64.zip',
+      sizeBytes: 1400,
+      sha256: 'd'.repeat(64),
+    },
+    {
       platform: 'macos',
       arch: 'arm64',
       format: 'dmg',
@@ -81,6 +90,17 @@ describe('branded desktop download routes', () => {
     expect(response.headers.get('location')).toBe(release.assets[0]?.url);
     expect(response.headers.get('cache-control')).toContain('s-maxage=300');
     expect(response.headers.get('referrer-policy')).toBe('no-referrer');
+  });
+
+  it('redirects a Windows portable ZIP selection to the ZIP asset, not the installer', async () => {
+    const response = await platformDownload(
+      new Request('https://veyra.example/download/windows?arch=x64&format=portable-zip&channel=stable'),
+      { params: Promise.resolve({ platform: 'windows' }) },
+    );
+
+    expect(response.status).toBe(302);
+    expect(response.headers.get('location')).toBe(release.assets[1]?.url);
+    expect(response.headers.get('location')).toContain('.zip');
   });
 
   it('requires an explicit Mac architecture and Linux package choice', async () => {

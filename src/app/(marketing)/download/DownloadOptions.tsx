@@ -33,6 +33,7 @@ const platforms: Array<{
     packages: [
       { format: 'nsis', title: 'Windows installer', detail: 'A guided setup for your PC.', extension: '.exe' },
       { format: 'portable', title: 'Portable app', detail: 'A standalone app with no setup wizard.', extension: '.exe' },
+      { format: 'portable-zip', title: 'Portable ZIP', detail: 'Unzip the app folder and run VEYRA without installing it.', extension: '.zip' },
     ],
   },
   {
@@ -137,7 +138,6 @@ export function DownloadOptions({
   const [detectedPlatform, setDetectedPlatform] = useState<DesktopPlatform | null>(null);
   const [architecture, setArchitecture] = useState<DesktopArchitecture | null>(null);
   const [previewSelected, setPreviewSelected] = useState(false);
-  const [downloadMessage, setDownloadMessage] = useState('');
   const [copiedHash, setCopiedHash] = useState<string | null>(null);
   const [copyError, setCopyError] = useState(false);
   const release = previewSelected ? lookup.betaRelease ?? lookup.release : lookup.release;
@@ -216,7 +216,6 @@ export function DownloadOptions({
               onClick={() => {
                 setPreviewSelected((selected) => !selected);
                 setArchitecture(null);
-                setDownloadMessage('');
               }}
               className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#C8BDFB] bg-white px-3 text-xs font-semibold text-[#5638C4] transition-colors hover:bg-[#F5F2FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B4FE0] focus-visible:ring-offset-2"
             >
@@ -264,7 +263,6 @@ export function DownloadOptions({
                   onClick={() => {
                     setPlatform(id);
                     setArchitecture(null);
-                    setDownloadMessage('');
                   }}
                   className={`group flex min-h-[78px] items-center gap-3 rounded-xl border px-4 py-3 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B4FE0] focus-visible:ring-offset-2 ${
                     isSelected
@@ -311,7 +309,6 @@ export function DownloadOptions({
                     aria-pressed={architecture === item}
                     onClick={() => {
                       setArchitecture(item);
-                      setDownloadMessage('');
                     }}
                     className={`min-h-10 rounded-lg border px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B4FE0] focus-visible:ring-offset-2 ${
                       architecture === item
@@ -396,7 +393,6 @@ export function DownloadOptions({
                       {asset ? (
                         <a
                           href={`/download/${platform}?arch=${asset.arch}&format=${encodeURIComponent(asset.format)}&channel=${release?.channel ?? 'stable'}`}
-                          onClick={() => setDownloadMessage(`Download requested: ${asset.name}. Check your browser’s downloads to confirm it started or cancel it.`)}
                           className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#6B4FE0] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#5638C4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B4FE0] focus-visible:ring-offset-2"
                         >
                           Download {extension}
@@ -414,7 +410,6 @@ export function DownloadOptions({
             </div>
 
             {copyError && <p role="status" className="mt-3 text-xs text-rose-700">Could not copy the checksum. Select and copy the hash from the published release manifest.</p>}
-            {downloadMessage && <p role="status" className="mt-4 rounded-lg bg-emerald-50 px-4 py-3 text-xs leading-5 text-emerald-900">{downloadMessage}</p>}
           </div>
         )}
 

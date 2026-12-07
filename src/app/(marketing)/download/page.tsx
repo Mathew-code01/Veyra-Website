@@ -128,7 +128,7 @@ export default async function DownloadPage({
 
   return (
     <div className="min-h-screen bg-white text-[#0F1B3D]">
-      <Header theme="dark" />
+      <Header />
       <main>
         <section className="overflow-hidden bg-[#0B1330] text-white">
           <div className="mx-auto grid max-w-[1440px] gap-12 px-5 pb-16 pt-16 sm:px-8 sm:pb-20 sm:pt-20 lg:grid-cols-[0.86fr_1.14fr] lg:items-center lg:gap-16 lg:px-12 lg:py-24">

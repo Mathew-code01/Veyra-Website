@@ -3,7 +3,7 @@ import { getDesktopReleaseLookup, type DesktopPackageFormat, type DesktopPlatfor
 const platforms = new Set<DesktopPlatform>(['windows', 'macos', 'linux']);
 const architectures = new Set(['x64', 'arm64']);
 const formats: Record<DesktopPlatform, Set<DesktopPackageFormat>> = {
-  windows: new Set(['nsis', 'portable']),
+  windows: new Set(['nsis', 'portable', 'portable-zip']),
   macos: new Set(['dmg', 'zip']),
   linux: new Set(['appimage', 'deb', 'rpm', 'tar.gz']),
 };

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { createElement } from 'react';
 import {
   detectDesktopPlatform,
@@ -22,7 +22,10 @@ const manifest = {
   releaseNotes: 'https://github.com/Mathew-code01/Veyra/releases/tag/v0.5.7',
   windows: { signed: false },
   macOS: { signed: false, notarized: false, architectures: [{ arch: 'arm64', signed: false, notarized: false }] },
-  assets: [{ platform: 'windows', arch: 'x64', format: 'nsis', name: 'Veyra-Setup-0.5.7.exe', url: 'https://github.com/Mathew-code01/Veyra/releases/download/v0.5.7/Veyra-Setup-0.5.7.exe', sizeBytes: 1_234_000, sha256: 'a'.repeat(64) }],
+  assets: [
+    { platform: 'windows', arch: 'x64', format: 'nsis', name: 'Veyra-Setup-0.5.7.exe', url: 'https://github.com/Mathew-code01/Veyra/releases/download/v0.5.7/Veyra-Setup-0.5.7.exe', sizeBytes: 1_234_000, sha256: 'a'.repeat(64) },
+    { platform: 'windows', arch: 'x64', format: 'portable-zip', name: 'Veyra-Windows-Portable-0.5.7-x64.zip', url: 'https://github.com/Mathew-code01/Veyra/releases/download/v0.5.7/Veyra-Windows-Portable-0.5.7-x64.zip', sizeBytes: 1_500_000, sha256: 'b'.repeat(64) },
+  ],
 };
 
 function jsonResponse(value: unknown, status = 200) {
@@ -42,7 +45,12 @@ function stableRelease() {
     published_at: '2026-12-05T12:00:00Z',
     assets: [
       { name: 'release-manifest.json', browser_download_url: 'https://github.com/Mathew-code01/Veyra/releases/download/v0.5.7/release-manifest.json', size: 2_000, state: 'uploaded' },
-      { name: installer.name, browser_download_url: installer.url, size: installer.sizeBytes, state: 'uploaded' },
+      ...manifest.assets.map((asset) => ({
+        name: asset.name,
+        browser_download_url: asset.url,
+        size: asset.sizeBytes,
+        state: 'uploaded',
+      })),
     ],
   };
 }
@@ -137,9 +145,23 @@ describe('desktop release manifest', () => {
 
     const downloadLink = await screen.findByRole('link', { name: /Download \.exe/ });
     expect(downloadLink).toHaveAttribute('href', '/download/windows?arch=x64&format=nsis&channel=stable');
-    fireEvent.click(screen.getByText('Advanced: verify this file'));
+    expect(screen.getByRole('link', { name: 'Download .zip' })).toHaveAttribute(
+      'href',
+      '/download/windows?arch=x64&format=portable-zip&channel=stable',
+    );
+    downloadLink.addEventListener('click', (event) => event.preventDefault(), { once: true });
+    fireEvent.click(downloadLink);
+    expect(screen.queryByText(/Download requested/)).not.toBeInTheDocument();
+
+    const installerCard = screen.getByText('Windows installer').closest('article');
+    const portableZipCard = screen.getByText('Portable ZIP').closest('article');
+    if (!installerCard || !portableZipCard) throw new Error('Expected Windows installer and portable ZIP cards');
+
+    fireEvent.click(within(installerCard).getByText('Advanced: verify this file'));
     expect(screen.getByText(`SHA-256: ${'a'.repeat(64)}`)).toBeInTheDocument();
     expect(screen.getByText('1.2 MB')).toBeInTheDocument();
+    fireEvent.click(within(portableZipCard).getByText('Advanced: verify this file'));
+    expect(screen.getByText(`SHA-256: ${'b'.repeat(64)}`)).toBeInTheDocument();
   });
 
   it('exposes every published Linux format, including the configured tar archive', async () => {
@@ -186,6 +208,10 @@ describe('desktop release manifest', () => {
     expect(parseDesktopReleaseManifest({ ...manifest, assets: [{ ...manifest.assets[0], sha256: 'invalid' }] })).toBeNull();
     expect(parseDesktopReleaseManifest({ ...manifest, assets: [{ ...manifest.assets[0], url: 'http://github.com/file' }] })).toBeNull();
     expect(parseDesktopReleaseManifest({ ...manifest, assets: [{ ...manifest.assets[0], format: 'msi' }] })).toBeNull();
+    expect(parseDesktopReleaseManifest({
+      ...manifest,
+      assets: [{ ...manifest.assets[1], platform: 'macos' }],
+    })).toBeNull();
     expect(parseDesktopReleaseManifest({ ...manifest, tag: 'v0.5.8' })).toBeNull();
     expect(parseDesktopReleaseManifest({ ...manifest, publicationStatus: 'draft' })).toBeNull();
     expect(parseDesktopReleaseManifest({
