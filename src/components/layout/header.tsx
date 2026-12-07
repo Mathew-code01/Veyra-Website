@@ -234,6 +234,12 @@ export function Header() {
             </>
           ) : (
             <>
+              <Link
+                href="/download"
+                className="inline-flex h-9 items-center rounded-[10px] border border-[#E4E7F0] px-3.5 text-[13px] font-medium text-[#0F1B3D] transition-colors hover:border-[#6B4FE0] hover:text-[#6B4FE0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+                Download
+              </Link>
               <Link href="/login">
                 <Button variant="outline" size="sm" className="h-9 rounded-[10px] border-[#E4E7F0] px-4 text-[13px] font-medium text-[#0F1B3D] hover:border-[#6B4FE0] hover:text-[#6B4FE0]">
                   Sign in
