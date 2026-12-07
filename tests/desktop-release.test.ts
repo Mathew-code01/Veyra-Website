@@ -41,8 +41,8 @@ function stableRelease() {
     prerelease: false,
     published_at: '2026-12-05T12:00:00Z',
     assets: [
-      { name: 'release-manifest.json', browser_download_url: 'https://github.com/Mathew-code01/Veyra/releases/download/v0.5.7/release-manifest.json' },
-      { name: installer.name, browser_download_url: installer.url },
+      { name: 'release-manifest.json', browser_download_url: 'https://github.com/Mathew-code01/Veyra/releases/download/v0.5.7/release-manifest.json', size: 2_000, state: 'uploaded' },
+      { name: installer.name, browser_download_url: installer.url, size: installer.sizeBytes, state: 'uploaded' },
     ],
   };
 }
@@ -68,8 +68,8 @@ function betaReleaseFixture() {
       prerelease: true,
       published_at: '2026-12-06T12:00:00Z',
       assets: [
-        { name: 'release-manifest.json', browser_download_url: `https://github.com/Mathew-code01/Veyra/releases/download/${tag}/release-manifest.json` },
-        { name, browser_download_url: url },
+        { name: 'release-manifest.json', browser_download_url: `https://github.com/Mathew-code01/Veyra/releases/download/${tag}/release-manifest.json`, size: 2_000, state: 'uploaded' },
+        { name, browser_download_url: url, size: manifest.assets[0]?.sizeBytes, state: 'uploaded' },
       ],
     },
   };
@@ -84,31 +84,23 @@ describe('desktop release manifest', () => {
   it('shows package formats as unavailable without creating broken installer links', async () => {
     render(createElement(DownloadOptions, {
       lookup: { status: 'not-found', release: null },
-      releasesUrl: 'https://github.com/Mathew-code01/Veyra/releases',
     }));
 
     fireEvent.click(screen.getByRole('button', { name: /Linux/ }));
 
-    expect(await screen.findByText('No stable desktop release yet')).toBeInTheDocument();
-    expect(screen.getAllByText('Not published yet')).toHaveLength(4);
+    expect(await screen.findByText('VEYRA Desktop is not available yet')).toBeInTheDocument();
+    expect(screen.getAllByRole('article')).toHaveLength(4);
     expect(document.querySelector('a[href*="/releases/download/"]')).toBeNull();
-    expect(screen.getByRole('link', { name: /Open GitHub Releases/ })).toHaveAttribute(
-      'href',
-      'https://github.com/Mathew-code01/Veyra/releases',
-    );
+    expect(document.querySelector('a[href^="https://github.com/"]')).toBeNull();
   });
 
-  it('shows a service-unavailable message and a safe fallback link', () => {
+  it('shows a service-unavailable message and a retry action', () => {
     render(createElement(DownloadOptions, {
       lookup: { status: 'unavailable', release: null },
-      releasesUrl: 'https://github.com/Mathew-code01/Veyra/releases',
     }));
 
-    expect(screen.getByText('Release service is temporarily unavailable')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Open GitHub Releases/ })).toHaveAttribute(
-      'href',
-      'https://github.com/Mathew-code01/Veyra/releases',
-    );
+    expect(screen.getByText('Downloads are taking a moment')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Check again' })).toBeInTheDocument();
   });
 
   it('offers a beta download only after validating a published GitHub prerelease', async () => {
@@ -127,12 +119,11 @@ describe('desktop release manifest', () => {
 
     render(createElement(DownloadOptions, {
       lookup,
-      releasesUrl: 'https://github.com/Mathew-code01/Veyra/releases',
     }));
-    expect(screen.getByText('No stable desktop release yet')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /View beta preview/ }));
-    expect(screen.getByText('Beta prerelease')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Release notes/ })).toHaveAttribute('href', beta.manifest.releaseNotes);
+    expect(screen.getByText('The desktop app is getting ready')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Try preview/ }));
+    expect(screen.getByText('Preview version')).toBeInTheDocument();
+    expect(screen.getByText('Choose your system and package to try this preview version.')).toBeInTheDocument();
   });
 
   it('links an available package directly to its verified release asset', async () => {
@@ -140,14 +131,14 @@ describe('desktop release manifest', () => {
     if (!release) throw new Error('Expected the manifest fixture to be valid');
     render(createElement(DownloadOptions, {
       lookup: { status: 'available', release },
-      releasesUrl: 'https://github.com/Mathew-code01/Veyra/releases',
     }));
 
     fireEvent.click(screen.getByRole('button', { name: /Windows/ }));
 
     const downloadLink = await screen.findByRole('link', { name: /Download \.exe/ });
-    expect(downloadLink).toHaveAttribute('href', manifest.assets[0]?.url);
-    expect(screen.getByText('SHA-256 aaaaaaaaaaaa…')).toBeInTheDocument();
+    expect(downloadLink).toHaveAttribute('href', '/download/windows?arch=x64&format=nsis&channel=stable');
+    fireEvent.click(screen.getByText('Advanced: verify this file'));
+    expect(screen.getByText(`SHA-256: ${'a'.repeat(64)}`)).toBeInTheDocument();
     expect(screen.getByText('1.2 MB')).toBeInTheDocument();
   });
 
@@ -177,7 +168,6 @@ describe('desktop release manifest', () => {
 
     render(createElement(DownloadOptions, {
       lookup: { status: 'available', release },
-      releasesUrl: 'https://github.com/Mathew-code01/Veyra/releases',
     }));
     fireEvent.click(screen.getByRole('button', { name: /Linux/ }));
 
@@ -185,7 +175,7 @@ describe('desktop release manifest', () => {
       const extension = format === 'appimage' ? '.AppImage' : format === 'tar.gz' ? '.tar.gz' : `.${format}`;
       expect(await screen.findByRole('link', { name: `Download ${extension}` })).toHaveAttribute(
         'href',
-        `https://github.com/Mathew-code01/Veyra/releases/download/v0.5.7/${name}`,
+        `/download/linux?arch=x64&format=${encodeURIComponent(format)}&channel=stable`,
       );
     }
   });
@@ -239,6 +229,19 @@ describe('desktop release manifest', () => {
         jsonResponse(String(input).includes('/releases/latest')
           ? release
           : { ...manifest, assets: [{ ...installer, url: 'https://downloads.example.invalid/installer.exe' }] }));
+      expect((await getDesktopReleaseLookup()).status).toBe('invalid');
+
+      vi.stubGlobal('fetch', async (input: RequestInfo | URL) =>
+        jsonResponse(String(input).includes('/releases/latest')
+          ? {
+              ...release,
+              assets: release.assets.map((asset) =>
+                asset.name === installer.name
+                  ? { ...asset, size: installer.sizeBytes + 1 }
+                  : asset,
+              ),
+            }
+          : manifest));
       expect((await getDesktopReleaseLookup()).status).toBe('invalid');
 
       vi.stubGlobal('fetch', async (input: RequestInfo | URL) =>

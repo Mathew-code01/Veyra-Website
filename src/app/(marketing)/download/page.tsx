@@ -4,11 +4,9 @@ import Link from 'next/link';
 import {
   ArrowDownToLine,
   ArrowRight,
-  ArrowUpRight,
   Check,
   CircleHelp,
   Download,
-  FileCheck2,
   Laptop,
   LockKeyhole,
   RefreshCw,
@@ -18,11 +16,11 @@ import {
 import { Footer } from '@/components/layout/footer';
 import { Header } from '@/components/layout/header';
 import { DownloadOptions } from './DownloadOptions';
-import { getDesktopReleaseLookup, getDesktopReleasesUrl } from '@/lib/releases/desktop-release';
+import { getDesktopReleaseLookup } from '@/lib/releases/desktop-release';
 
 export const metadata: Metadata = {
   title: 'Download VEYRA Desktop',
-  description: 'Choose a verified VEYRA Desktop release for Windows, macOS or Linux. See package details, installation steps and update support.',
+  description: 'Download VEYRA for Windows, macOS or Linux and get your AI interview copilot ready in minutes.',
 };
 
 export const revalidate = 300;
@@ -34,11 +32,11 @@ const faqs = [
   },
   {
     question: 'Which operating systems are supported?',
-    answer: 'The current build configuration targets Windows x64, macOS x64 and arm64, and Linux x64. A package is only downloadable when it is included in a verified published release.',
+    answer: 'VEYRA Desktop is being prepared for 64-bit Windows PCs, Intel and Apple silicon Macs, and 64-bit Linux computers. Available installers will appear here.',
   },
   {
     question: 'Which package should I choose?',
-    answer: 'On Windows, choose the installer for the standard setup and update flow; Portable is a standalone executable. On macOS, choose the package for your processor. On Linux, select the AppImage, DEB, RPM, or archive that matches your setup.',
+    answer: 'Choose the Windows installer for a guided setup. On Mac, first select Intel or Apple silicon. On Linux, choose the package format that matches your distribution.',
   },
   {
     question: 'How do I install VEYRA?',
@@ -46,19 +44,19 @@ const faqs = [
   },
   {
     question: 'Will VEYRA update automatically?',
-    answer: 'Supported installed builds can check for updates, download after your approval and offer installation on restart. Update support differs by package; Windows Portable and Linux DEB/RPM/archive packages are updated manually or through your package manager.',
+    answer: 'Supported builds can check for updates and install them after you approve. Some packages update through the app; others need a fresh download or your Linux package manager.',
   },
   {
     question: 'Can I change update channels?',
-    answer: 'Stable is the default channel. Beta users can opt in from Desktop Settings > Updates when that option is available. A beta release is not treated as a stable release by the website.',
+    answer: 'The regular version is recommended. Preview versions may be offered separately and are not the same as a finished release.',
   },
   {
     question: 'What if a download fails?',
-    answer: 'Use your browser’s download manager to retry or cancel. You can reopen this page or visit GitHub Releases. The website links directly to the release asset and does not proxy large installer files.',
+    answer: 'Use your browser’s downloads area to retry or cancel. If the download did not start, return here and choose the package again. You can also contact VEYRA support.',
   },
   {
     question: 'How can I verify a download?',
-    answer: 'For published packages, this page shows the SHA-256 checksum from the release manifest. Compare it with the file using a trusted local checksum tool. A checksum detects file changes but does not independently verify publisher identity.',
+    answer: 'Open “Advanced: verify this file” beside a package to see its optional SHA-256 value. A matching value helps detect file changes, but does not by itself prove who published it.',
   },
   {
     question: 'What if my operating system or architecture is unsupported?',
@@ -74,47 +72,63 @@ const installationGuides = [
   {
     id: 'windows-install',
     title: 'Windows',
-    lead: 'Windows x64 · NSIS installer or Portable executable',
+    lead: 'Windows PC · 64-bit',
     steps: [
-      'Choose the Windows installer from the verified release. Open the downloaded .exe and follow the installation wizard.',
-      'Launch VEYRA from the Start menu and sign in or complete onboarding.',
-      'For Portable, open the downloaded executable from a trusted folder. Portable builds do not use the same in-app installation/update flow; replace the file manually when updating.',
+      'Download the Windows installer and open the file from your browser’s downloads area.',
+      'Follow the setup steps, then open VEYRA from the Start menu.',
+      'Sign in or follow the setup steps shown in VEYRA.',
     ],
-    note: 'If a release is unsigned, Windows may show a SmartScreen warning. Do not disable security protections or continue if the file source is unexpected.',
+    note: 'Windows may show a security warning for an unsigned app. Check the publisher and only continue if you trust the download. Never turn off Windows security protections.',
   },
   {
     id: 'macos-install',
     title: 'macOS',
-    lead: 'Intel x64 or Apple silicon arm64 · DMG or ZIP',
+    lead: 'Intel or Apple silicon',
     steps: [
-      'Select the build that matches your Mac processor. The download selector lists the architecture for each published file.',
-      'For DMG, open the disk image and move VEYRA to Applications if the installer presents that option. For ZIP, extract the app before launching.',
-      'Open VEYRA and complete sign-in or onboarding.',
+      'Choose Intel or Apple silicon to match your Mac.',
+      'Open the downloaded file. For a disk image, move VEYRA to Applications if prompted; for a ZIP, extract it first.',
+      'Open VEYRA and follow the setup steps.',
     ],
-    note: 'macOS builds need Developer ID signing and notarization for a production-grade Gatekeeper experience and reliable updates. Unsigned or unnotarized packages may prompt a security notice; the release status is shown before download.',
+    note: 'macOS may show a security notice if an app is not signed and notarized. The download details will say what has been verified; do not bypass a warning if you are unsure.',
   },
   {
     id: 'linux-install',
     title: 'Linux',
-    lead: 'x64 · AppImage, DEB, RPM or archive (availability varies by release)',
+    lead: '64-bit · choose the format for your distribution',
     steps: [
-      'AppImage: download the .AppImage file, grant execute permission if required by your desktop environment, then launch it. AppImage is the in-app updater target.',
-      'DEB: install the downloaded package using your Debian/Ubuntu-compatible package manager. Updates are handled manually or by your distribution.',
-      'RPM: install the downloaded package using a compatible Fedora/RHEL-family package manager. Updates are handled manually or by your distribution.',
-      'Archive: extract the .tar.gz file and follow the included application layout. Replace it manually when updating.',
+      'Choose AppImage for a standalone application file, DEB for Debian/Ubuntu, or RPM for Fedora and compatible systems.',
+      'Open the downloaded package or follow the install steps for your Linux distribution.',
+      'For the compressed archive, extract the file before opening VEYRA.',
     ],
-    note: 'Linux formats are not interchangeable. Choose the package that fits your distribution; this page never auto-selects an AppImage, DEB, RPM or archive for you.',
+    note: 'Linux packages are not interchangeable. Choose the format for your distribution; VEYRA will not guess for you.',
   },
 ];
 
-export default async function DownloadPage() {
+const downloadStatuses = new Set([
+  'no-release',
+  'service-unavailable',
+  'release-unverified',
+  'no-compatible-package',
+  'select-architecture',
+  'select-package',
+  'invalid-selection',
+]);
+
+export default async function DownloadPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ downloadStatus?: string }>;
+}) {
   const lookup = await getDesktopReleaseLookup();
   const release = lookup.release;
-  const releasesUrl = getDesktopReleasesUrl();
+  const params = await searchParams;
+  const downloadStatus = params?.downloadStatus && downloadStatuses.has(params.downloadStatus)
+    ? params.downloadStatus
+    : undefined;
 
   return (
     <div className="min-h-screen bg-white text-[#0F1B3D]">
-      <Header />
+      <Header theme="dark" />
       <main>
         <section className="overflow-hidden bg-[#0B1330] text-white">
           <div className="mx-auto grid max-w-[1440px] gap-12 px-5 pb-16 pt-16 sm:px-8 sm:pb-20 sm:pt-20 lg:grid-cols-[0.86fr_1.14fr] lg:items-center lg:gap-16 lg:px-12 lg:py-24">
@@ -124,10 +138,10 @@ export default async function DownloadPage() {
                 VEYRA Desktop
               </p>
               <h1 className="mt-6 max-w-[560px] text-balance text-4xl font-semibold leading-[1.05] tracking-[-0.055em] sm:text-5xl lg:text-[64px]">
-                Meet VEYRA on your desktop.
+                Your next interview starts with VEYRA.
               </h1>
               <p className="mt-6 max-w-[510px] text-base leading-7 text-[#D3D8EA] sm:text-lg sm:leading-8">
-                Your interview preparation and optional, user-controlled live guidance in one desktop workspace. Choose the build for your system and get supported updates inside the app.
+                Download VEYRA for your computer and get your AI interview copilot ready in minutes.
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-2 text-xs font-medium">
@@ -136,10 +150,10 @@ export default async function DownloadPage() {
                   {release
                     ? `Stable v${release.version}`
                     : lookup.betaRelease
-                      ? `Stable pending · beta v${lookup.betaRelease.version} available`
-                      : 'Release preview · no stable build published'}
+                      ? 'Preview available · stable version coming soon'
+                      : 'Desktop installer coming soon'}
                 </span>
-                <span className="rounded-full border border-white/15 px-3 py-1.5 text-[#D3D8EA]">Windows · macOS · Linux</span>
+                <span className="rounded-full border border-white/15 px-3 py-1.5 text-[#D3D8EA]">Windows · Mac · Linux</span>
               </div>
 
               <div className="mt-8 flex flex-col gap-3 min-[480px]:flex-row">
@@ -147,7 +161,7 @@ export default async function DownloadPage() {
                   href="#download-center"
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#8B78F1] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#7660E8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1330]"
                 >
-                  Choose your download <ArrowDownToLine aria-hidden="true" className="h-4 w-4" />
+                  {release ? 'Choose your download' : 'See supported computers'} <ArrowDownToLine aria-hidden="true" className="h-4 w-4" />
                 </a>
                 <a
                   href="#installation"
@@ -158,8 +172,8 @@ export default async function DownloadPage() {
               </div>
 
               <div className="mt-10 flex flex-wrap gap-x-6 gap-y-3 border-t border-white/10 pt-5 text-xs text-[#BCC4D9]">
-                <span className="inline-flex items-center gap-2"><ShieldCheck aria-hidden="true" className="h-4 w-4 text-[#B9ACF6]" /> Capture stays under your control</span>
-                <span className="inline-flex items-center gap-2"><RefreshCw aria-hidden="true" className="h-4 w-4 text-[#B9ACF6]" /> Updates vary by package</span>
+                <span className="inline-flex items-center gap-2"><ShieldCheck aria-hidden="true" className="h-4 w-4 text-[#B9ACF6]" /> You choose when to start a live session</span>
+                <span className="inline-flex items-center gap-2"><RefreshCw aria-hidden="true" className="h-4 w-4 text-[#B9ACF6]" /> Update when you are ready</span>
               </div>
             </div>
 
@@ -198,9 +212,9 @@ export default async function DownloadPage() {
 
         <section className="border-b border-[#E4E7F0] bg-white">
           <div className="mx-auto grid max-w-[1440px] gap-4 px-5 py-5 text-xs text-[#596580] sm:grid-cols-3 sm:px-8 lg:px-12">
-            <p className="flex items-center gap-2"><Laptop aria-hidden="true" className="h-4 w-4 text-[#6B4FE0]" /> Windows x64 · macOS x64 / arm64 · Linux x64</p>
-            <p className="flex items-center gap-2"><FileCheck2 aria-hidden="true" className="h-4 w-4 text-[#6B4FE0]" /> Direct links to verified GitHub assets</p>
-            <p className="flex items-center gap-2"><RefreshCw aria-hidden="true" className="h-4 w-4 text-[#6B4FE0]" /> No Cloudflare account or download proxy</p>
+            <p className="flex items-center gap-2"><Laptop aria-hidden="true" className="h-4 w-4 text-[#6B4FE0]" /> Windows PCs · Intel and Apple silicon Macs · Linux</p>
+            <p className="flex items-center gap-2"><ShieldCheck aria-hidden="true" className="h-4 w-4 text-[#6B4FE0]" /> Download details checked before links appear</p>
+            <p className="flex items-center gap-2"><RefreshCw aria-hidden="true" className="h-4 w-4 text-[#6B4FE0]" /> Updates available for supported installs</p>
           </div>
         </section>
 
@@ -210,13 +224,10 @@ export default async function DownloadPage() {
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6B4FE0]">Downloads</p>
                 <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-[#0B1330] sm:text-4xl">One clear choice for your system.</h2>
-                <p className="mt-3 max-w-2xl text-sm leading-6 text-[#596580]">See the exact release, architecture, package size and checksum before downloading. The selector recommends your operating system when it can identify it.</p>
+                <p className="mt-3 max-w-2xl text-sm leading-6 text-[#596580]">We will recommend the right computer type when we can identify it. You can always choose a different system below.</p>
               </div>
-              <a href={releasesUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-[#5638C4] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B4FE0]">
-                All releases on GitHub <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
-              </a>
             </div>
-            <DownloadOptions lookup={lookup} releasesUrl={releasesUrl} />
+            <DownloadOptions lookup={lookup} downloadStatus={downloadStatus} />
           </div>
         </section>
 
@@ -278,7 +289,7 @@ export default async function DownloadPage() {
                 <p className="mt-2 text-sm leading-6 text-[#C5CCDF]">When installation is ready, approve it and restart when convenient. A configured minimum version can block new sessions, never close an active one.</p>
               </article>
             </div>
-            <p className="mt-5 text-xs leading-5 text-[#AEB7CE]">Windows NSIS and Linux AppImage are the intended in-app updater routes. Windows Portable and Linux DEB/RPM/archive require manual or package-manager updates. macOS updates require signed, notarized builds.</p>
+            <p className="mt-5 text-xs leading-5 text-[#AEB7CE]">Automatic updates are available only for supported app installations. Some Windows and Linux packages update manually or through your distribution; Mac updates depend on the app being properly signed and notarized.</p>
           </div>
         </section>
 
@@ -286,14 +297,14 @@ export default async function DownloadPage() {
           <div className="mx-auto grid max-w-[1120px] gap-8 md:grid-cols-[0.7fr_1.3fr] md:items-start">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6B4FE0]">Compatibility</p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-[#0B1330]">The build matrix, plainly.</h2>
-              <p className="mt-4 text-sm leading-6 text-[#596580]">These are the architectures in the current packaging configuration. A release must include a package before it becomes downloadable.</p>
+              <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-[#0B1330]">Made for your computer.</h2>
+              <p className="mt-4 text-sm leading-6 text-[#596580]">We are preparing VEYRA for these computer types. A download will appear only when a compatible installer is ready.</p>
             </div>
             <div className="divide-y divide-[#E4E7F0] border-y border-[#E4E7F0]">
               {[
-                ['Windows', 'x64', 'NSIS installer · Portable executable'],
-                ['macOS', 'x64 and arm64', 'DMG · ZIP'],
-                ['Linux', 'x64', 'AppImage · DEB · RPM · tar.gz'],
+                ['Windows PC', '64-bit', 'Guided installer · Portable app'],
+                ['Mac', 'Intel · Apple silicon', 'Disk image · ZIP file'],
+                ['Linux', '64-bit', 'AppImage · Debian · Fedora · Archive'],
               ].map(([system, architecture, packages]) => (
                 <div key={system} className="grid gap-1 py-4 sm:grid-cols-[120px_140px_1fr] sm:items-center sm:gap-4">
                   <span className="text-sm font-semibold text-[#0B1330]">{system}</span>
@@ -303,15 +314,28 @@ export default async function DownloadPage() {
               ))}
             </div>
           </div>
-          <p className="mx-auto mt-5 max-w-[1120px] text-xs leading-5 text-[#6B7694]">Minimum OS versions, disk-space figures and additional runtime requirements are not advertised here because they have not been independently established for published installers.</p>
+          <p className="mx-auto mt-5 max-w-[1120px] text-xs leading-5 text-[#6B7694]">The available version and file size will be shown beside each download when an installer is ready.</p>
+        </section>
+
+        <section className="bg-[#F7F8FC] px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
+          <div className="mx-auto grid max-w-[1120px] gap-8 md:grid-cols-[0.7fr_1.3fr] md:items-start">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6B4FE0]">Your choice</p>
+              <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-[#0B1330]">Permissions stay in your hands.</h2>
+            </div>
+            <div className="divide-y divide-[#E4E7F0] border-y border-[#E4E7F0]">
+              <p className="py-4 text-sm leading-6 text-[#596580]">VEYRA may ask for microphone access when you choose a live session or voice practice. You can decide whether to allow it.</p>
+              <p className="py-4 text-sm leading-6 text-[#596580]">Model files are downloaded only when you choose a model to install. Your browser also uses the network for sign-in and any online services you choose.</p>
+            </div>
+          </div>
         </section>
 
         <section className="bg-[#F7F8FC] px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
           <div className="mx-auto grid max-w-[1120px] gap-8 lg:grid-cols-[0.72fr_1.28fr] lg:gap-16">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6B4FE0]">Release notes</p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-[#0B1330]">What shipped.</h2>
-              <p className="mt-4 text-sm leading-6 text-[#596580]">This section only reflects a published, verified stable release. Drafts and prereleases are not presented as stable downloads.</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6B4FE0]">Latest version</p>
+              <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-[#0B1330]">Stay up to date.</h2>
+              <p className="mt-4 text-sm leading-6 text-[#596580]">This page shows the current stable version only when its downloads are ready.</p>
             </div>
             {release ? (
               <article className="rounded-2xl border border-[#E4E7F0] bg-white p-6 sm:p-8">
@@ -320,31 +344,22 @@ export default async function DownloadPage() {
                   <span className="text-xs text-[#6B7694]">{release.publishedAt ? new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(release.publishedAt)) : 'Publication date not provided'}</span>
                 </div>
                 <h3 className="mt-4 text-2xl font-semibold tracking-tight text-[#0B1330]">VEYRA Desktop v{release.version}</h3>
-                <p className="mt-2 text-sm leading-6 text-[#596580]">See the release’s original notes and complete asset list on GitHub.</p>
-                <a href={release.releaseNotes} target="_blank" rel="noreferrer" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#D8DCE8] px-4 text-sm font-semibold text-[#202B48] transition-colors hover:border-[#6B4FE0] hover:text-[#5638C4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B4FE0]">
-                  Read release notes <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
-                </a>
+                <p className="mt-2 text-sm leading-6 text-[#596580]">The current stable version is ready for the compatible systems listed above.</p>
               </article>
             ) : lookup.betaRelease ? (
               <article className="rounded-2xl border border-[#E4E7F0] bg-white p-6 sm:p-8">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-amber-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-amber-900">Beta prerelease</span>
+                  <span className="rounded-full bg-amber-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-amber-900">Preview version</span>
                   <span className="text-xs text-[#6B7694]">{lookup.betaRelease.publishedAt ? new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(lookup.betaRelease.publishedAt)) : 'Publication date not provided'}</span>
                 </div>
                 <h3 className="mt-4 text-2xl font-semibold tracking-tight text-[#0B1330]">VEYRA Desktop v{lookup.betaRelease.version}</h3>
-                <p className="mt-2 text-sm leading-6 text-[#596580]">This is a prerelease, not a stable version. Review its notes and available packages before choosing it.</p>
-                <a href={lookup.betaRelease.releaseNotes} target="_blank" rel="noreferrer" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#D8DCE8] px-4 text-sm font-semibold text-[#202B48] transition-colors hover:border-[#6B4FE0] hover:text-[#5638C4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B4FE0]">
-                  Read beta release notes <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
-                </a>
+                <p className="mt-2 text-sm leading-6 text-[#596580]">This early preview is separate from the recommended stable version and may change.</p>
               </article>
             ) : (
               <div className="rounded-2xl border border-[#E4E7F0] bg-white p-6 sm:p-8">
                 <span className="grid h-10 w-10 place-items-center rounded-lg bg-[#F0ECFF] text-[#6B4FE0]"><Sparkles aria-hidden="true" className="h-5 w-5" /></span>
-                <h3 className="mt-4 text-lg font-semibold text-[#0B1330]">No stable release notes to show yet.</h3>
-                <p className="mt-2 text-sm leading-6 text-[#596580]">When the first verified stable release is published, its real version, publication date and release notes will appear here.</p>
-                <a href={releasesUrl} target="_blank" rel="noreferrer" className="mt-4 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-[#5638C4] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B4FE0]">
-                  Check GitHub Releases <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
-                </a>
+                <h3 className="mt-4 text-lg font-semibold text-[#0B1330]">The first desktop version is on its way.</h3>
+                <p className="mt-2 text-sm leading-6 text-[#596580]">We will add its version and compatible downloads here as soon as they are ready.</p>
               </div>
             )}
           </div>
@@ -373,21 +388,14 @@ export default async function DownloadPage() {
         <section className="bg-[#F7F8FC] px-5 py-12 sm:px-8 lg:px-12">
           <div className="mx-auto flex max-w-[1120px] flex-col gap-5 rounded-2xl border border-[#E4E7F0] bg-white p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
             <div className="max-w-2xl">
-              <p className="text-sm font-semibold text-[#0B1330]">Not sure what’s available?</p>
-              <p className="mt-1 text-sm leading-6 text-[#596580]">The release list is the source of truth. This page never invents filenames or points to an unpublished installer.</p>
+              <p className="text-sm font-semibold text-[#0B1330]">Need help choosing a download?</p>
+              <p className="mt-1 text-sm leading-6 text-[#596580]">Tell us which computer you use and we’ll help you find the right option.</p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <a href={releasesUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#0B1330] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#1A2A55] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B4FE0] focus-visible:ring-offset-2">
-                GitHub Releases <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
-              </a>
               <Link href="/contact" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#D8DCE8] px-4 text-sm font-semibold text-[#202B48] transition-colors hover:border-[#6B4FE0] hover:text-[#5638C4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B4FE0] focus-visible:ring-offset-2">
                 Contact support <ArrowRight aria-hidden="true" className="h-4 w-4" />
               </Link>
             </div>
-          </div>
-          <div className="mx-auto mt-5 flex max-w-[1120px] items-start gap-2 text-xs leading-5 text-[#6B7694]">
-            <ShieldCheck aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
-            GitHub Releases and Actions have storage, bandwidth, retention, rate-limit and runner-minute limits. No unlimited hosting or service-level guarantee is implied.
           </div>
         </section>
       </main>

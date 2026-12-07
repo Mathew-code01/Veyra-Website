@@ -1,17 +1,13 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import Image from 'next/image';
 import {
-  Apple,
   ArrowDownToLine,
   ArrowRight,
-  ArrowUpRight,
   Check,
   CircleAlert,
   Copy,
-  Monitor,
-  Terminal,
-  type LucideIcon,
 } from 'lucide-react';
 import {
   detectDesktopPlatform,
@@ -26,48 +22,51 @@ const platforms: Array<{
   id: DesktopPlatform;
   label: string;
   detail: string;
-  Icon: LucideIcon;
   architectures: DesktopArchitecture[];
   packages: Array<{ format: DesktopPackageFormat; title: string; detail: string; extension: string }>;
 }> = [
   {
     id: 'windows',
     label: 'Windows',
-    detail: 'x64',
-    Icon: Monitor,
+    detail: '64-bit PC',
     architectures: ['x64'],
     packages: [
-      { format: 'nsis', title: 'Windows installer', detail: 'Guided installation with the NSIS updater path.', extension: '.exe' },
-      { format: 'portable', title: 'Portable', detail: 'A standalone executable; replace it manually to update.', extension: '.exe' },
+      { format: 'nsis', title: 'Windows installer', detail: 'A guided setup for your PC.', extension: '.exe' },
+      { format: 'portable', title: 'Portable app', detail: 'A standalone app with no setup wizard.', extension: '.exe' },
     ],
   },
   {
     id: 'macos',
     label: 'macOS',
-    detail: 'Intel and Apple silicon',
-    Icon: Apple,
+    detail: 'Choose the build for your Mac',
     architectures: ['arm64', 'x64'],
     packages: [
-      { format: 'dmg', title: 'Disk image', detail: 'A familiar drag-to-Applications installation package.', extension: '.dmg' },
-      { format: 'zip', title: 'ZIP archive', detail: 'A compressed application archive; signed builds support in-app updates.', extension: '.zip' },
+      { format: 'dmg', title: 'Disk image', detail: 'Open the image and move VEYRA to Applications.', extension: '.dmg' },
+      { format: 'zip', title: 'ZIP file', detail: 'Unpack the app and move it to Applications.', extension: '.zip' },
     ],
   },
   {
     id: 'linux',
     label: 'Linux',
-    detail: 'x64 · choose your package',
-    Icon: Terminal,
+    detail: '64-bit · choose a package',
     architectures: ['x64'],
     packages: [
-      { format: 'appimage', title: 'AppImage', detail: 'A portable application; this is the in-app updater target.', extension: '.AppImage' },
-      { format: 'deb', title: 'Debian / Ubuntu', detail: 'Install and update with your distribution’s package tools.', extension: '.deb' },
-      { format: 'rpm', title: 'Fedora / compatible', detail: 'Install and update with your distribution’s package tools.', extension: '.rpm' },
-      { format: 'tar.gz', title: 'Compressed archive', detail: 'Extract the application and update it manually.', extension: '.tar.gz' },
+      { format: 'appimage', title: 'AppImage', detail: 'A portable application file.', extension: '.AppImage' },
+      { format: 'deb', title: 'Debian / Ubuntu', detail: 'For Debian-based Linux distributions.', extension: '.deb' },
+      { format: 'rpm', title: 'Fedora and compatible', detail: 'For RPM-based Linux distributions.', extension: '.rpm' },
+      { format: 'tar.gz', title: 'Compressed archive', detail: 'Extract and update the app manually.', extension: '.tar.gz' },
     ],
   },
 ];
 
-function formatArchitecture(architecture: DesktopArchitecture) {
+const platformMarks: Record<DesktopPlatform, string> = {
+  windows: '/brand/platforms/windows.svg',
+  macos: '/brand/platforms/apple.svg',
+  linux: '/brand/platforms/linux.svg',
+};
+
+function formatArchitecture(platform: DesktopPlatform, architecture: DesktopArchitecture) {
+  if (platform !== 'macos') return 'x64 · 64-bit';
   return architecture === 'arm64' ? 'Apple silicon · ARM64' : 'Intel · x64';
 }
 
@@ -75,33 +74,64 @@ function getReleaseIssue(status: DesktopReleaseLookup['status'], betaRelease?: D
   if (status === 'not-found') {
     if (betaRelease) {
       return {
-        title: 'No stable desktop release yet',
-        description: `A beta prerelease v${betaRelease.version} is available if you want to try it. Beta builds are separate from the stable channel.`,
+        title: 'The desktop app is getting ready',
+        description: `A preview build is available for people who want to try it. The recommended stable download is not available yet.`,
       };
     }
     return {
-      title: 'No stable desktop release yet',
-      description: 'There is no published stable installer to download right now. We will list verified packages here when a stable release is available.',
+      title: 'VEYRA Desktop is not available yet',
+      description: 'We are getting the desktop download ready. Check back soon for the first installer.',
     };
   }
   if (status === 'invalid') {
     return {
-      title: 'Release details could not be verified',
-      description: 'The latest release is missing a valid manifest or does not match its published assets. No installer links are shown until it can be verified.',
+      title: 'This download is not ready',
+      description: 'We could not confirm the latest desktop files, so no download has started. Please try again later.',
     };
   }
   return {
-    title: 'Release service is temporarily unavailable',
-    description: 'We could not reach or verify the GitHub release information. You can retry the release page, but this page will not guess installer URLs.',
+    title: 'Downloads are taking a moment',
+    description: 'We could not check for the latest desktop version just now. Please try again in a little while.',
   };
 }
 
+const downloadStatusCopy: Record<string, { title: string; description: string }> = {
+  'no-release': {
+    title: 'The desktop installer is not available yet',
+    description: 'No file was downloaded. We will show the installer here when it is ready.',
+  },
+  'service-unavailable': {
+    title: 'We could not check the download just now',
+    description: 'No file was downloaded. Please try again; your browser will not start a second download automatically.',
+  },
+  'release-unverified': {
+    title: 'We could not confirm this download',
+    description: 'No file was downloaded. Please try again later or contact VEYRA support.',
+  },
+  'no-compatible-package': {
+    title: 'That package is not available',
+    description: 'No file was downloaded. Choose another available format or check back later.',
+  },
+  'select-architecture': {
+    title: 'Choose your Mac processor',
+    description: 'Mac downloads are listed separately for Intel and Apple silicon.',
+  },
+  'select-package': {
+    title: 'Choose a Linux package',
+    description: 'Linux distributions use different package formats. Select the one that matches your system.',
+  },
+  'invalid-selection': {
+    title: 'Choose a supported download',
+    description: 'That selection is not available. Pick an operating system and package from the options below.',
+  },
+};
+
 export function DownloadOptions({
   lookup,
-  releasesUrl,
+  downloadStatus,
 }: {
   lookup: DesktopReleaseLookup;
-  releasesUrl: string;
+  downloadStatus?: string;
 }) {
   const [platform, setPlatform] = useState<DesktopPlatform | null>(null);
   const [detectedPlatform, setDetectedPlatform] = useState<DesktopPlatform | null>(null);
@@ -115,7 +145,8 @@ export function DownloadOptions({
   const selectedPlatform = platforms.find((item) => item.id === platform);
 
   useEffect(() => {
-    const detected = detectDesktopPlatform(navigator.userAgent);
+    const tabletUsingMacDesktopMode = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+    const detected = tabletUsingMacDesktopMode ? null : detectDesktopPlatform(navigator.userAgent);
     setDetectedPlatform(detected);
     setPlatform(detected);
   }, []);
@@ -139,6 +170,13 @@ export function DownloadOptions({
   const releaseDate = release?.publishedAt
     ? new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(release.publishedAt))
     : null;
+  const releaseLabel = isBeta
+    ? 'Preview version'
+    : release
+      ? 'Stable release'
+      : lookup.status === 'unavailable'
+        ? 'Temporary issue'
+        : 'Coming soon';
 
   async function copyChecksum(checksum: string) {
     try {
@@ -158,17 +196,19 @@ export function DownloadOptions({
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#C8BDFB] bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#5638C4]">
               <span className={`h-1.5 w-1.5 rounded-full ${release ? 'bg-emerald-500' : 'bg-amber-500'}`} />
-              {isBeta ? 'Beta prerelease' : release ? 'Stable release' : 'Release preview'}
+              {releaseLabel}
             </span>
             {release && <span className="text-xs font-medium text-[#6B7694]">v{release.version}{releaseDate ? ` · Published ${releaseDate}` : ''}</span>}
           </div>
-          <h2 className="mt-4 text-2xl font-semibold tracking-[-0.03em] text-[#0B1330] sm:text-3xl">Choose your VEYRA download</h2>
+          <h2 className="mt-4 text-2xl font-semibold tracking-[-0.03em] text-[#0B1330] sm:text-3xl">
+            {release ? 'Download VEYRA for your computer' : 'Get ready for VEYRA Desktop'}
+          </h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-[#596580]">
             {release
               ? isBeta
-                ? 'Beta preview selected. Choose your system and package; every link below points to an asset verified against this prerelease.'
-                : 'Select your system and package. Every download below links to the matching asset on the verified GitHub release.'
-              : 'Choose a system to see the package formats VEYRA builds for. Downloads stay disabled until a real, verified release is published.'}
+                ? 'Choose your system and package to try this preview version.'
+                : 'Choose your system and the right package. Your browser will handle the download.'
+              : 'The desktop installer is not available yet. Choose a system to see what VEYRA is being prepared for.'}
           </p>
           {lookup.betaRelease && (
             <button
@@ -180,28 +220,42 @@ export function DownloadOptions({
               }}
               className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#C8BDFB] bg-white px-3 text-xs font-semibold text-[#5638C4] transition-colors hover:bg-[#F5F2FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B4FE0] focus-visible:ring-offset-2"
             >
-              {previewSelected ? 'Return to stable' : `View beta preview · v${lookup.betaRelease.version}`}
+              {previewSelected ? 'Return to stable version' : `Try preview · v${lookup.betaRelease.version}`}
               <ArrowRight aria-hidden="true" className={`h-3.5 w-3.5 transition-transform ${previewSelected ? 'rotate-180' : ''}`} />
             </button>
           )}
         </div>
-        <a
-          href={release?.releaseUrl ?? releasesUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#D8DCE8] bg-white px-4 text-sm font-semibold text-[#202B48] transition-colors hover:border-[#6B4FE0] hover:text-[#5638C4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B4FE0] focus-visible:ring-offset-2"
-        >
-          {release ? 'Release notes' : 'GitHub Releases'}
-          <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
-        </a>
+        {release && (
+          <span className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#D8DCE8] bg-white px-4 text-sm font-semibold text-[#202B48]">
+            Version {release.version}
+          </span>
+        )}
       </div>
 
       <div className="p-6 sm:p-8">
+        {downloadStatus && downloadStatusCopy[downloadStatus] && (
+          <div role="status" aria-live="polite" className="mb-6 flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h3 className="text-sm font-semibold text-amber-950">{downloadStatusCopy[downloadStatus].title}</h3>
+              <p className="mt-1 text-sm leading-6 text-amber-900">{downloadStatusCopy[downloadStatus].description}</p>
+            </div>
+            {(downloadStatus === 'service-unavailable' || downloadStatus === 'release-unverified') && (
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg border border-amber-300 bg-white px-4 text-sm font-semibold text-amber-950 transition-colors hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
+              >
+                Check again
+              </button>
+            )}
+          </div>
+        )}
         <fieldset>
           <legend className="text-sm font-semibold text-[#202B48]">Select your operating system</legend>
           <div className="mt-3 grid gap-3 md:grid-cols-3">
-            {platforms.map(({ id, label, detail, Icon }) => {
+            {platforms.map(({ id, label, detail }) => {
               const isSelected = platform === id;
+              const mark = platformMarks[id];
               return (
                 <button
                   key={id}
@@ -219,7 +273,14 @@ export function DownloadOptions({
                   }`}
                 >
                   <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg transition-colors ${isSelected ? 'bg-[#6B4FE0] text-white' : 'bg-[#F1F2F7] text-[#596580] group-hover:bg-[#F0ECFF] group-hover:text-[#5638C4]'}`}>
-                    <Icon aria-hidden={true} className="h-5 w-5" />
+                    <Image
+                      src={mark}
+                      alt=""
+                      aria-hidden="true"
+                      width={24}
+                      height={24}
+                      className={`h-5 w-5 object-contain ${isSelected ? 'brightness-0 invert' : 'brightness-0 opacity-60'}`}
+                    />
                   </span>
                   <span className="min-w-0">
                     <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-[#0B1330]">
@@ -258,7 +319,7 @@ export function DownloadOptions({
                         : 'border-[#E4E7F0] bg-white text-[#596580] hover:border-[#B9ACF6] hover:text-[#5638C4]'
                     }`}
                   >
-                    {formatArchitecture(item)}
+                    {formatArchitecture(selectedPlatform.id, item)}
                   </button>
                 ))}
               </div>
@@ -277,10 +338,11 @@ export function DownloadOptions({
                 This Windows release is unsigned. Windows may show a security warning. Only continue if you trust the release source; do not disable Windows security protections.
               </p>
             )}
-            {release && platform === 'macos' && !release.macOS.notarized && (
+            {release && platform === 'macos' && architecture &&
+              !release.macOS.architectures.find((entry) => entry.arch === architecture)?.notarized && (
               <p className="mt-4 flex gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs leading-5 text-amber-950">
                 <CircleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
-                This release is not notarized. macOS may show a Gatekeeper warning on first launch; this is not a claim that the package is signed or notarized.
+                This build is not notarized. macOS may show a security notice when you open it. Do not bypass a warning if you are unsure about the file.
               </p>
             )}
 
@@ -305,15 +367,24 @@ export function DownloadOptions({
                           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-[#596580]">
                             <span>{asset.name}</span>
                             <span>{formatReleaseSize(asset.sizeBytes)}</span>
-                            <button
-                              type="button"
-                              onClick={() => void copyChecksum(asset.sha256)}
-                              className="inline-flex min-h-8 items-center gap-1.5 rounded-md px-1 font-medium text-[#5638C4] hover:bg-[#F5F2FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B4FE0]"
-                              aria-label={`Copy SHA-256 checksum for ${asset.name}`}
-                            >
-                              {copiedHash === asset.sha256 ? <Check aria-hidden="true" className="h-3.5 w-3.5" /> : <Copy aria-hidden="true" className="h-3.5 w-3.5" />}
-                              {copiedHash === asset.sha256 ? 'Checksum copied' : `SHA-256 ${asset.sha256.slice(0, 12)}…`}
-                            </button>
+                            <details className="basis-full text-xs">
+                              <summary className="min-h-8 w-fit cursor-pointer rounded-md py-1 font-medium text-[#5638C4] underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B4FE0]">
+                                Advanced: verify this file
+                              </summary>
+                              <div className="mt-2 flex flex-wrap items-center gap-2 break-all">
+                                <span>SHA-256: {asset.sha256}</span>
+                                <button
+                                  type="button"
+                                  onClick={() => void copyChecksum(asset.sha256)}
+                                  className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-md px-1 font-medium text-[#5638C4] hover:bg-[#F5F2FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B4FE0]"
+                                  aria-label={`Copy SHA-256 checksum for ${asset.name}`}
+                                >
+                                  {copiedHash === asset.sha256 ? <Check aria-hidden="true" className="h-3.5 w-3.5" /> : <Copy aria-hidden="true" className="h-3.5 w-3.5" />}
+                                  {copiedHash === asset.sha256 ? 'Copied' : 'Copy'}
+                                </button>
+                              </div>
+                              <p className="mt-1 text-[#6B7694]">A matching checksum helps detect file changes. It does not by itself prove who published the file.</p>
+                            </details>
                           </div>
                         ) : (
                           <p className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-medium text-[#77819A]">
@@ -324,8 +395,8 @@ export function DownloadOptions({
                       </div>
                       {asset ? (
                         <a
-                          href={asset.url}
-                          onClick={() => setDownloadMessage(`Your browser is opening ${asset.name}. Check its download manager for progress or to cancel.`)}
+                          href={`/download/${platform}?arch=${asset.arch}&format=${encodeURIComponent(asset.format)}&channel=${release?.channel ?? 'stable'}`}
+                          onClick={() => setDownloadMessage(`Download requested: ${asset.name}. Check your browser’s downloads to confirm it started or cancel it.`)}
                           className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#6B4FE0] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#5638C4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B4FE0] focus-visible:ring-offset-2"
                         >
                           Download {extension}
@@ -333,7 +404,7 @@ export function DownloadOptions({
                         </a>
                       ) : (
                         <span className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg border border-[#E4E7F0] bg-[#F7F8FC] px-3 text-xs font-semibold text-[#77819A]">
-                          Unavailable
+                          {release ? 'Not in this release' : 'Coming soon'}
                         </span>
                       )}
                     </div>
@@ -355,19 +426,23 @@ export function DownloadOptions({
             <div className="min-w-0">
               <h3 className="text-sm font-semibold text-[#0B1330]">{getReleaseIssue(lookup.status, lookup.betaRelease).title}</h3>
               <p className="mt-1 text-sm leading-6 text-[#596580]">{getReleaseIssue(lookup.status, lookup.betaRelease).description}</p>
-              <div className="mt-3 flex flex-wrap items-center gap-4">
-                <a href={releasesUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center gap-2 text-xs font-semibold text-[#5638C4] underline underline-offset-4 hover:text-[#3F2B9E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B4FE0]">
-                  Open GitHub Releases <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
-                </a>
-              </div>
             </div>
+            {lookup.status === 'unavailable' && (
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg border border-[#D8DCE8] bg-white px-4 text-sm font-semibold text-[#202B48] transition-colors hover:bg-[#F1F2F7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B4FE0] focus-visible:ring-offset-2"
+              >
+                Check again
+              </button>
+            )}
           </div>
         )}
 
         {release && (
           <p className="mt-5 flex items-start gap-2 border-t border-[#E4E7F0] pt-5 text-xs leading-5 text-[#6B7694]">
             <Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-            Asset links, sizes and SHA-256 values are validated against the published GitHub release. A checksum detects accidental changes; it does not independently prove who published a file.
+            Each listed download has been checked against the current published version. Your browser handles the transfer and its normal cancel controls.
           </p>
         )}
       </div>

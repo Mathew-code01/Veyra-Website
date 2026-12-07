@@ -182,7 +182,7 @@ interface GitHubReleaseRecord {
   draft?: boolean;
   prerelease?: boolean;
   published_at?: string | null;
-  assets?: Array<{ name?: string; browser_download_url?: string }>;
+  assets?: Array<{ name?: string; browser_download_url?: string; size?: number; state?: string }>;
 }
 
 async function verifyReleaseRecord(
@@ -198,7 +198,9 @@ async function verifyReleaseRecord(
 
   const manifestAsset = release.assets?.find((asset) => asset.name === 'release-manifest.json');
   const manifestUrl = parseGitHubUrl(manifestAsset?.browser_download_url);
-  if (!manifestAsset || !manifestUrl) return null;
+  if (!manifestAsset || manifestAsset.state !== 'uploaded' || typeof manifestAsset.size !== 'number' ||
+    !Number.isSafeInteger(manifestAsset.size) ||
+    manifestAsset.size <= 0 || !manifestUrl) return null;
   const manifestResponse = await fetchGitHubJson(manifestUrl.toString(), false);
   if (manifestResponse.status !== 'ok') return null;
   const manifest = parseDesktopReleaseManifest(manifestResponse.value);
@@ -212,11 +214,17 @@ async function verifyReleaseRecord(
   if (manifestUrl.pathname !== `${releasePath}/releases/download/${encodeURIComponent(manifest.tag)}/release-manifest.json`) {
     return null;
   }
-  const publishedAssets = new Map<string, string>();
+  const publishedAssets = new Map<string, { url: string; size: number }>();
   for (const asset of release.assets ?? []) {
-    if (asset.name && asset.browser_download_url) publishedAssets.set(asset.name, asset.browser_download_url);
+    if (asset.name && asset.browser_download_url && asset.state === 'uploaded' &&
+      typeof asset.size === 'number' && Number.isSafeInteger(asset.size) && asset.size > 0) {
+      publishedAssets.set(asset.name, { url: asset.browser_download_url, size: asset.size });
+    }
   }
-  if (!manifest.assets.every((asset) => publishedAssets.get(asset.name) === asset.url)) return null;
+  if (!manifest.assets.every((asset) => {
+    const publishedAsset = publishedAssets.get(asset.name);
+    return publishedAsset?.url === asset.url && publishedAsset.size === asset.sizeBytes;
+  })) return null;
 
   return {
     ...manifest,
@@ -255,7 +263,8 @@ function parseGitHubUrl(value: unknown): URL | null {
   if (typeof value !== 'string') return null;
   try {
     const url = new URL(value);
-    return url.protocol === 'https:' && url.hostname === 'github.com' && !url.username && !url.password ? url : null;
+    return url.protocol === 'https:' && url.hostname === 'github.com' && !url.port &&
+      !url.username && !url.password && !url.search && !url.hash ? url : null;
   } catch {
     return null;
   }
@@ -350,6 +359,7 @@ export async function getLatestDesktopRelease(): Promise<DesktopReleaseManifest 
 }
 
 export function detectDesktopPlatform(userAgent: string): DesktopPlatform | null {
+  if (/ipad|iphone|ipod|android|cros/i.test(userAgent)) return null;
   if (/windows/i.test(userAgent)) return 'windows';
   if (/macintosh|mac os/i.test(userAgent)) return 'macos';
   if (/linux|x11/i.test(userAgent)) return 'linux';
