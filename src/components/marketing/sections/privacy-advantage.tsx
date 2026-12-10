@@ -62,7 +62,7 @@ const PRIVACY_PILLARS = [
 const PLATFORM_TILES = [
   { icon: Monitor, name: 'Windows 10 / 11', status: 'NSIS & Portable' },
   { icon: Laptop, name: 'macOS', status: 'Intel & Apple Silicon' },
-  { icon: Terminal, name: 'Linux', status: 'AppImage & DEB' },
+  { icon: Terminal, name: 'Linux', status: 'AppImage, DEB & RPM' },
   { icon: Mic, name: 'Whisper STT', status: 'Local Transcription' },
   { icon: FileCheck2, name: 'CV & PDF Context', status: 'Local Library' },
   { icon: ShieldCheck, name: 'Desktop Overlay', status: 'User Controlled' },
