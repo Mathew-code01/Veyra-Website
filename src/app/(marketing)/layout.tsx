@@ -1,5 +1,8 @@
 export const metadata = {
-  title: 'VEYRA — Your AI interview copilot',
+  title: {
+    default: 'VEYRA — Your AI interview copilot',
+    template: '%s | VEYRA',
+  },
   description: 'Prepare for interviews, navigate technical assessments, and get intelligent assistance across your computer.',
 };
 
