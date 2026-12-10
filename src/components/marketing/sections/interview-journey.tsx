@@ -2,7 +2,7 @@
 
 import { useRef } from 'react';
 import { Check, FileText, MicOff, Sparkles } from 'lucide-react';
-import { gsap, registerGsap, ScrollTrigger, useGSAP } from '@/lib/gsap-client';
+import { gsap, registerGsap, useGSAP } from '@/lib/gsap-client';
 
 registerGsap();
 
@@ -167,13 +167,30 @@ export function InterviewJourneySection() {
       const root = rootRef.current;
       if (!root) return;
 
-      const mm = ScrollTrigger.matchMedia();
+      const mm = gsap.matchMedia();
       mm.add(
         '(min-width: 900px) and (prefers-reduced-motion: no-preference)',
         () => {
           const stage = root.querySelector<HTMLElement>('.journey-stage');
-          const copy = gsap.utils.toArray<HTMLElement>('.journey-copy');
-          const progress = gsap.utils.toArray<HTMLElement>('.journey-tick');
+          const copies = gsap.utils.toArray<HTMLElement>('.journey-copy');
+          const ticks = gsap.utils.toArray<HTMLElement>('.journey-tick');
+          if (copies.length < SCENES.length || ticks.length < SCENES.length) return;
+          const copy = copies as [
+            HTMLElement,
+            HTMLElement,
+            HTMLElement,
+            HTMLElement,
+            HTMLElement,
+            HTMLElement,
+          ];
+          const progress = ticks as [
+            HTMLElement,
+            HTMLElement,
+            HTMLElement,
+            HTMLElement,
+            HTMLElement,
+            HTMLElement,
+          ];
 
           const tl = gsap.timeline({
             defaults: { ease: 'none' },
@@ -265,7 +282,7 @@ export function InterviewJourneySection() {
             {SCENES.map((scene) => (
               <div
                 key={scene.id}
-                className="journey-copy min-[900px]:absolute min-[900px]:inset-x-0 min-[900px]:top-10"
+                className="journey-copy"
               >
                 <p className="mt-5 font-mono text-[13px] font-semibold tracking-[0.2em] text-[#6B7694]">
                   {scene.num}
