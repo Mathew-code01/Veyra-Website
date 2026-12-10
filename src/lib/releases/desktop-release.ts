@@ -145,11 +145,14 @@ async function fetchGitHubJson(
         return { status: 'invalid' };
       }
     } catch (error) {
-      if (attempt + 1 < attempts) {
+      const timedOut = error instanceof Error && error.name === 'TimeoutError';
+      // A timeout usually means the network path is blocked; retrying only doubles
+      // the wait before the honest unavailable state is shown. Retry other errors.
+      if (!timedOut && attempt + 1 < attempts) {
         await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
         continue;
       }
-      const reason = error instanceof Error && error.name === 'TimeoutError' ? 'timed out' : 'unavailable';
+      const reason = timedOut ? 'timed out' : 'unavailable';
       console.warn(`[desktop-release] GitHub release metadata request ${reason}.`);
     }
   }
