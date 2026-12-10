@@ -1,7 +1,7 @@
 # VEYRA Website — Implementation Log
 
 Milestone: Premium website transformation
-Date: 2026-12-08
+Date: 2026-12-10
 Branch: `feat/website-premium-experience`
 
 ---
@@ -151,6 +151,14 @@ Rebuilt `src/components/layout/header.tsx`:
   marketing template.
 - Mobile menu could overflow short viewports; constrained with
   `max-h-[calc(100vh-84px)]` and internal scrolling.
+- The homepage interview-journey timeline used the removed
+  `ScrollTrigger.matchMedia` helper. Replaced it with `gsap.matchMedia()`, made the
+  scene/tick arrays type-safe, and only takes copy out of document flow when the pinned
+  desktop timeline is active so reduced-motion users do not get overlapping scenes.
+- After rebasing onto the newer download work, `/download` was rendering the light pill
+  over its dark hero. Restored `<Header theme="dark" />`.
+- GitHub release metadata timeouts were retried, doubling the wait before the honest
+  unavailable state. Timeouts now fail once; transient 5xx responses still retry.
 
 ## 9. Deliberately not changed
 
