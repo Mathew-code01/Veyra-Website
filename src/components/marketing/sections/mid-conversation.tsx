@@ -52,7 +52,7 @@ export function MidConversationSection() {
               </div>
 
               <div className="min-[900px]:col-span-7">
-                <div className="overflow-hidden rounded-[14px] border border-white/10 bg-[#070D22] shadow-2xl">
+                <div className="veyra-mask-reveal overflow-hidden rounded-[14px] border border-white/10 bg-[#070D22] shadow-2xl">
                   <Image
                     src="/images/product-concepts/coding-copilot-concept.jpg"
                     alt="Proposed VEYRA Coding and System Design Copilot concept showing syntax-highlighted Python and complexity analysis"

@@ -2,7 +2,14 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { motion, useReducedMotion, type Variants } from 'framer-motion';
+import { useRef } from 'react';
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  type Variants,
+} from 'framer-motion';
 import {
   ArrowRight,
   Cpu,
@@ -15,9 +22,10 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Eyebrow } from '@/components/marketing/section-heading';
-import { StaggerCard, StaggerGrid } from '@/components/marketing/motion-primitives';
+import { ClipLine, StaggerCard, StaggerGrid } from '@/components/marketing/motion-primitives';
+import { MOTION } from '@/lib/motion';
 
-const EASE = [0.22, 1, 0.36, 1] as const;
+const EASE = MOTION.ease.out;
 
 const HERO_PILLS = [
   { icon: Monitor, label: 'Windows · macOS · Linux' },
@@ -48,6 +56,30 @@ const HERO_CARDS = [
 
 export function HeroSection() {
   const reduceMotion = Boolean(useReducedMotion());
+  const stageRef = useRef<HTMLDivElement>(null);
+  const rotateX = useSpring(useMotionValue(0), { stiffness: 140, damping: 24 });
+  const rotateY = useSpring(useMotionValue(0), { stiffness: 140, damping: 24 });
+  const overlayX = useSpring(useMotionValue(0), { stiffness: 120, damping: 20 });
+  const overlayY = useSpring(useMotionValue(0), { stiffness: 120, damping: 20 });
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (reduceMotion || event.pointerType !== 'mouse') return;
+    const rect = stageRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const px = (event.clientX - rect.left) / rect.width - 0.5;
+    const py = (event.clientY - rect.top) / rect.height - 0.5;
+    rotateY.set(px * 7);
+    rotateX.set(py * -5.5);
+    overlayX.set(px * -14);
+    overlayY.set(py * -10);
+  };
+
+  const resetTilt = () => {
+    rotateX.set(0);
+    rotateY.set(0);
+    overlayX.set(0);
+    overlayY.set(0);
+  };
 
   // A staged entrance: copy resolves first, then the captured workspace,
   // then the Live Copilot layer docks in, then the status/context chips land.
@@ -75,11 +107,9 @@ export function HeroSection() {
   });
 
   const dock: Variants = {
-    hidden: { opacity: 0, x: 26, y: 16, scale: 0.97 },
+    hidden: { opacity: 0, scale: 0.96 },
     show: {
       opacity: 1,
-      x: 0,
-      y: 0,
       scale: 1,
       transition: reduceMotion
         ? { duration: 0 }
@@ -116,17 +146,15 @@ export function HeroSection() {
               <Eyebrow>01 / Desktop interview copilot</Eyebrow>
             </motion.div>
 
-            <motion.h1
-              initial="hidden"
-              animate="show"
-              variants={copyRise(0.12)}
-              className="mt-5 text-balance text-[38px] font-bold leading-[1.08] tracking-tight text-veyra-navy min-[700px]:text-[48px] min-[900px]:text-[42px] min-[1024px]:text-[48px] min-[1280px]:text-[54px]"
-            >
-              <span className="block">Your Privacy-First</span>
-              <span className="block bg-gradient-to-r from-[#6B4FE0] to-[#5638C4] bg-clip-text text-transparent">
+            <h1 className="mt-5 text-balance text-[38px] font-bold leading-[1.08] tracking-tight text-veyra-navy min-[700px]:text-[48px] min-[900px]:text-[42px] min-[1024px]:text-[48px] min-[1280px]:text-[54px]">
+              <ClipLine delay={80}>Your Privacy-First</ClipLine>
+              <ClipLine
+                delay={180}
+                className="bg-gradient-to-r from-[#6B4FE0] to-[#5638C4] bg-clip-text text-transparent"
+              >
                 AI Interview Copilot
-              </span>
-            </motion.h1>
+              </ClipLine>
+            </h1>
 
             <motion.p
               initial="hidden"
@@ -180,8 +208,17 @@ export function HeroSection() {
           </div>
 
           {/* Layered, staged product reveal using captured VEYRA Desktop screens. */}
-          <div className="relative mx-auto w-full max-w-[760px]">
-            <motion.div initial="hidden" animate="show" variants={rise(0.48)}>
+          <div
+            ref={stageRef}
+            onPointerMove={handlePointerMove}
+            onPointerLeave={resetTilt}
+            className="relative mx-auto w-full max-w-[760px] [perspective:1600px]"
+          >
+            <motion.div
+              style={{ rotateX, rotateY }}
+              className="relative [transform-style:preserve-3d] will-change-transform"
+            >
+              <motion.div initial="hidden" animate="show" variants={rise(0.48)}>
               <div className="relative rounded-[18px] border border-[#e2def2] bg-white p-2 shadow-[0_28px_70px_rgba(15,27,61,0.14)] min-[900px]:p-3">
                 <div className="flex items-center justify-between px-2 pb-2 pt-1 min-[900px]:px-3">
                   <span aria-hidden="true" className="flex items-center gap-1.5">
@@ -197,8 +234,8 @@ export function HeroSection() {
                   <Image
                     src="/images/desktop/dashboard-overview.png"
                     alt="Captured VEYRA Desktop workspace with dashboard, Live Copilot and Practice Studio controls"
-                    width={1280}
-                    height={900}
+                    width={1440}
+                    height={960}
                     priority
                     unoptimized
                     className="h-auto w-full object-top"
@@ -227,13 +264,14 @@ export function HeroSection() {
               initial="hidden"
               animate="show"
               variants={dock}
+              style={{ x: overlayX, y: overlayY }}
               className="absolute -bottom-7 right-3 w-[42%] overflow-hidden rounded-[12px] border border-white bg-white shadow-[0_18px_44px_rgba(15,27,61,0.22)] min-[560px]:right-5 min-[900px]:-right-5 min-[900px]:bottom-[-28px] min-[900px]:w-[39%]"
             >
               <Image
                 src="/images/desktop/live-copilot-overlay.png"
                 alt="Captured VEYRA Live Copilot overlay showing microphone and screen capture off with manual question input"
                 width={420}
-                height={360}
+                height={480}
                 priority
                 unoptimized
                 className="h-auto w-full"
@@ -249,6 +287,7 @@ export function HeroSection() {
             >
               <MicOff className="h-3.5 w-3.5 text-veyra-indigo" />
               Mic off · Screen off · 00:00
+            </motion.div>
             </motion.div>
           </div>
         </div>

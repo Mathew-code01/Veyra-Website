@@ -12,6 +12,7 @@ import {
 import { Footer } from '@/components/layout/footer';
 import { Header } from '@/components/layout/header';
 import { Button } from '@/components/ui/button';
+import { ChapterLabel } from '@/components/marketing/product/chrome';
 
 export const metadata: Metadata = {
   title: 'AI Configuration | VEYRA',
@@ -189,21 +190,84 @@ export default function AiConfigurationPage() {
     <div className="min-h-screen bg-background text-foreground">
       <Header />
       <main>
-        <section aria-labelledby="ai-configuration-title" className="bg-white py-12 md:py-16">
-          <div className="mx-auto max-w-4xl px-5 text-center lg:px-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-veyra-indigo">
-              AI configuration
-            </p>
-            <h1
-              id="ai-configuration-title"
-              className="mt-3 text-3xl font-bold tracking-tight text-veyra-navy md:text-4xl"
-            >
-              Choose how VEYRA thinks.
-            </h1>
-            <p className="mx-auto mt-4 max-w-3xl text-base leading-7 text-muted-foreground md:text-lg">
-              Compare cloud, bring-your-own-provider, and local or hybrid modes. Availability
-              depends on your account, selected provider, supported model, and device.
-            </p>
+        <section aria-labelledby="ai-configuration-title" className="relative overflow-hidden border-b border-[#E4E7F0] bg-[#FBFAFF] pb-14 pt-12 min-[900px]:pb-20 min-[900px]:pt-16">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              backgroundImage:
+                'linear-gradient(to right, rgba(107,79,224,0.055) 1px, transparent 1px), linear-gradient(to bottom, rgba(107,79,224,0.055) 1px, transparent 1px)',
+              backgroundSize: '72px 72px',
+              WebkitMaskImage:
+                'radial-gradient(ellipse 78% 68% at 50% 0%, #000 10%, transparent 78%)',
+              maskImage: 'radial-gradient(ellipse 78% 68% at 50% 0%, #000 10%, transparent 78%)',
+            }}
+          />
+          <div className="relative mx-auto grid max-w-[1180px] gap-10 px-5 min-[700px]:px-12 min-[1000px]:grid-cols-[1.1fr_0.9fr] min-[1000px]:items-end">
+            <div>
+              <ChapterLabel>AI configuration / Three operating modes</ChapterLabel>
+              <h1
+                id="ai-configuration-title"
+                className="mt-5 max-w-[600px] text-balance text-[40px] font-bold leading-[1.03] tracking-[-0.04em] text-[#0F1B3D] min-[700px]:text-[54px]"
+              >
+                Choose how VEYRA thinks.
+              </h1>
+              <p className="mt-5 max-w-[560px] text-[16px] leading-[1.7] text-[#3B4766]">
+                Compare cloud, bring-your-own-provider and local or hybrid modes. Availability
+                depends on your account, selected provider, supported model and device.
+              </p>
+              <div className="mt-7 flex flex-col gap-3 min-[560px]:flex-row">
+                <Link href="/download" className="w-full min-[560px]:w-auto">
+                  <Button
+                    size="lg"
+                    className="h-12 w-full bg-[#6B4FE0] px-6 text-[15px] font-semibold text-white shadow-[0_12px_28px_rgba(107,79,224,0.24)] hover:bg-[#5638C4] min-[560px]:w-auto"
+                  >
+                    Check Desktop availability <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                  </Button>
+                </Link>
+                <Link href="/pricing" className="w-full min-[560px]:w-auto">
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    className="h-12 w-full border-[#D8DDEA] bg-white px-6 text-[15px] font-semibold text-[#0F1B3D] hover:border-[#6B4FE0] hover:text-[#5638C4] min-[560px]:w-auto"
+                  >
+                    Published pricing
+                  </Button>
+                </Link>
+              </div>
+            </div>
+
+            <aside className="rounded-[18px] border border-[#E4E7F0] bg-white p-6 shadow-[0_22px_54px_rgba(15,27,61,0.09)]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9AA1B8]">
+                Before you choose
+              </p>
+              <ul className="mt-4 space-y-4">
+                {[
+                  {
+                    title: 'Cloud usage',
+                    body: 'Requires an eligible offer and an active Platform entitlement.',
+                  },
+                  {
+                    title: 'Your own provider key',
+                    body: 'Billing and model access follow your provider account; keys are handled by Desktop.',
+                  },
+                  {
+                    title: 'Local models',
+                    body: 'Depend on compatible hardware and the model you install on the device.',
+                  },
+                ].map((item) => (
+                  <li key={item.title} className="flex gap-3">
+                    <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border border-[#D6CBFF] bg-[#F5F2FF] text-[#5638C4]">
+                      <CircleAlert aria-hidden="true" className="h-3 w-3" />
+                    </span>
+                    <span>
+                      <span className="block text-sm font-semibold text-[#0F1B3D]">{item.title}</span>
+                      <span className="mt-0.5 block text-xs leading-5 text-[#596580]">{item.body}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </aside>
           </div>
         </section>
 

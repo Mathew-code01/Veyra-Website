@@ -1,6 +1,7 @@
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { HeroSection } from '@/components/marketing/sections/hero';
+import { InterviewJourneySection } from '@/components/marketing/sections/interview-journey';
 import { LiveSessionStorySection } from '@/components/marketing/sections/live-session-story';
 import { MidConversationSection } from '@/components/marketing/sections/mid-conversation';
 import { PrivacyAdvantageSection } from '@/components/marketing/sections/privacy-advantage';
@@ -17,6 +18,7 @@ export default function HomePage() {
       <Header />
       <main>
         <HeroSection />
+        <InterviewJourneySection />
         <LiveSessionStorySection />
         <MidConversationSection />
         <PrivacyAdvantageSection />
