@@ -6,7 +6,7 @@ import { Footer } from '@/components/layout/footer';
 import { FAQContent } from '@/components/marketing/faq-content';
 
 export const metadata = {
-  title: 'FAQ | VEYRA',
+  title: 'FAQ',
   description: 'Clear answers about VEYRA Desktop, interview practice, AI modes, privacy, capture and setup.',
 };
 
@@ -19,7 +19,7 @@ const topics = [
 export default function FAQPage() {
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Header />
+      <Header theme="dark" />
       <main>
         <section aria-labelledby="faq-title" className="relative isolate overflow-hidden border-b border-border bg-veyra-navy text-white">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 opacity-50">
@@ -85,10 +85,10 @@ export default function FAQPage() {
               </div>
               <div className="mt-8 rounded-xl bg-secondary/50 p-5">
                 <MessageCircle aria-hidden="true" className="h-5 w-5 text-veyra-indigo" />
-                <h3 className="mt-3 text-sm font-semibold text-veyra-navy">Need a hand?</h3>
-                <p className="mt-1 text-sm leading-6 text-muted-foreground">Send the team a question about your setup or account.</p>
+                <h3 className="mt-3 text-sm font-semibold text-veyra-navy">Still stuck?</h3>
+                <p className="mt-1 text-sm leading-6 text-muted-foreground">Check what support is currently verified, including account and desktop availability.</p>
                 <Button asChild variant="outline" size="sm" className="mt-4">
-                  <Link href="/contact">Contact VEYRA <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link>
+                  <Link href="/contact">Support status <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link>
                 </Button>
               </div>
             </aside>
