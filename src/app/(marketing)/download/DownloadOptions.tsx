@@ -398,12 +398,12 @@ export function DownloadOptions({
                               <p className="mt-1 text-[#6B7694]">A matching checksum helps detect file changes. It does not by itself prove who published the file.</p>
                             </details>
                           </div>
-                        ) : (
+                        ) : release ? (
                           <p className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-medium text-[#77819A]">
                             <CircleAlert aria-hidden="true" className="h-3.5 w-3.5" />
-                            {release ? 'Not included in this release' : 'Not published yet'}
+                            Not included in this release
                           </p>
-                        )}
+                        ) : null}
                       </div>
                       {asset ? (
                         <a

@@ -83,10 +83,10 @@ Platform routes: `/api/csrf-token`, `/manifest.webmanifest`, `/robots.txt`,
 - **Pricing content**: layout is final, but plan and credit data require the Platform
   API. Without it the page correctly shows an unavailable/regional-pricing state and a
   credit-package loading state; this is an environment limitation, not mocked data.
-- **Live Copilot and AI Configuration body sections**: content is accurate and honest,
-  but some sections still use the older small-card composition. The heroes and overall
-  page shell were uplifted in this milestone; deeper section retheming remains a polish
-  task, not a correctness gap.
+- **Live Copilot and AI Configuration body sections**: both now use the rebuilt
+  interactive compositions (overlay workbench, execution-path explorer) with explicit
+  "illustrative preview" labelling. Remaining work is live-data verification against a
+  running Platform, not the visual layer.
 - **Dashboard/account/admin visual pass**: authentication, routing and role boundaries
   were preserved and inspected, but these authenticated routes were not exhaustively
   restyled in this milestone. They remain functional existing surfaces.
