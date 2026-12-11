@@ -1,7 +1,7 @@
 # VEYRA Website — Task Handover
 
 Date: 2026-12-10
-Milestone branch: `feat/website-premium-experience`
+Milestone branch: `feat/website-premium-experience` (merged into `main`)
 
 ---
 

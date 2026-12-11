@@ -8,6 +8,8 @@ const { cookieSet, redirectMock } = vi.hoisted(() => ({
 
 vi.mock('next/headers', () => ({ cookies: vi.fn(async () => ({ set: cookieSet })) }));
 vi.mock('next/navigation', () => ({ redirect: (url: string) => redirectMock(url) }));
+// CSRF issuance/validation is covered separately; these tests focus on the OAuth hand-off.
+vi.mock('@/lib/security/csrf', () => ({ consumeCsrfToken: vi.fn(async () => true) }));
 
 import { oauthStartAction } from '@/app/(auth)/actions';
 
