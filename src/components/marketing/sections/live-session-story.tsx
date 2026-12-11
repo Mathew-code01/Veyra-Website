@@ -332,10 +332,10 @@ export function LiveSessionStorySection() {
                       id="live-session-demo"
                       role="region"
                       aria-label={`Live Copilot demonstration: ${current.panelTitle}`}
-                      initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}
-                      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                      initial={reduceMotion ? false : { opacity: 0, x: 18, filter: 'blur(6px)' }}
+                      animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
+                      exit={reduceMotion ? undefined : { opacity: 0, x: -14, filter: 'blur(4px)' }}
+                      transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
                     >
                       <DemoPanel panel={current.panel} />
                     </motion.div>

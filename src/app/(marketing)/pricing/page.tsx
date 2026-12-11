@@ -572,7 +572,7 @@ export default function PricingPage() {
     return (
       <div className="min-h-screen bg-background text-foreground">
         <Header />
-        <main className="mx-auto max-w-5xl px-5 py-16 lg:px-8">
+        <main className="mx-auto max-w-5xl px-5 pb-16 pt-28 lg:px-8">
           <div role="status" className="rounded-2xl border border-border bg-white p-8">
             <span className="sr-only">Loading regional pricing</span>
             <div className="h-3 w-28 animate-pulse rounded bg-secondary" />
@@ -594,31 +594,59 @@ export default function PricingPage() {
     <div className="min-h-screen bg-background text-foreground">
       <Header />
       <main>
-        <section aria-labelledby="pricing-title" className="border-b border-border bg-white py-12 md:py-16">
-          <div className="mx-auto max-w-4xl px-5 text-center lg:px-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-veyra-indigo">Pricing</p>
-            <h1 id="pricing-title" className="mt-3 text-3xl font-bold tracking-tight text-veyra-navy md:text-4xl">
-              Simple plans. Honest limits.
-            </h1>
-            <p className="mx-auto mt-4 max-w-3xl text-base leading-7 text-muted-foreground md:text-lg">
-              Prices, offer details, and availability come from the VEYRA Platform. Only published offers appear below.
-            </p>
-            <div className="mt-7 inline-flex rounded-xl border border-border bg-background p-1" role="group" aria-label="Billing interval">
-              {(['weekly', 'monthly', 'yearly'] as const).map((interval) => (
-                <button
-                  key={interval}
-                  type="button"
-                  aria-pressed={billingInterval === interval}
-                  onClick={() => setBillingInterval(interval)}
-                  className={`min-h-10 rounded-lg px-5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
-                    billingInterval === interval
-                      ? 'bg-white text-veyra-navy shadow-sm'
-                      : 'text-muted-foreground hover:text-veyra-navy'
-                  }`}
+        <section aria-labelledby="pricing-title" className="relative overflow-hidden border-b border-[#E4E7F0] bg-[#FBFAFF] pb-12 pt-24 sm:pt-28 min-[900px]:pb-16 min-[900px]:pt-32">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              backgroundImage:
+                'linear-gradient(to right, rgba(107,79,224,0.055) 1px, transparent 1px), linear-gradient(to bottom, rgba(107,79,224,0.055) 1px, transparent 1px)',
+              backgroundSize: '72px 72px',
+              WebkitMaskImage:
+                'radial-gradient(ellipse 78% 68% at 50% 0%, #000 10%, transparent 78%)',
+              maskImage: 'radial-gradient(ellipse 78% 68% at 50% 0%, #000 10%, transparent 78%)',
+            }}
+          />
+          <div className="relative mx-auto max-w-[1180px] px-5 min-[700px]:px-12">
+            <div className="grid gap-8 min-[1000px]:grid-cols-[1.2fr_0.8fr] min-[1000px]:items-end">
+              <div>
+                <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5638C4]">
+                  <span className="h-px w-6 bg-[#6B4FE0]" aria-hidden="true" />
+                  Pricing / Published by the Platform
+                </p>
+                <h1
+                  id="pricing-title"
+                  className="mt-5 max-w-[560px] text-balance text-[40px] font-bold leading-[1.04] tracking-[-0.04em] text-[#0F1B3D] min-[700px]:text-[54px]"
                 >
-                  {interval === 'weekly' ? 'Weekly' : interval === 'monthly' ? 'Monthly' : 'Annual'}
-                </button>
-              ))}
+                  Simple plans. Honest limits.
+                </h1>
+                <p className="mt-4 max-w-[560px] text-[16px] leading-[1.7] text-[#3B4766]">
+                  Prices, offer details and availability come from the VEYRA Platform. Only published
+                  offers appear below, in the currency checkout actually charges.
+                </p>
+              </div>
+              <div className="min-[1000px]:justify-self-end">
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9AA1B8]">
+                  Billing interval
+                </p>
+                <div className="inline-flex rounded-full border border-[#E4E7F0] bg-white p-1 shadow-sm" role="group" aria-label="Billing interval">
+                  {(['weekly', 'monthly', 'yearly'] as const).map((interval) => (
+                    <button
+                      key={interval}
+                      type="button"
+                      aria-pressed={billingInterval === interval}
+                      onClick={() => setBillingInterval(interval)}
+                      className={`min-h-10 rounded-full px-5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+                        billingInterval === interval
+                          ? 'bg-[#6B4FE0] text-white shadow-sm'
+                          : 'text-[#596580] hover:text-[#0F1B3D]'
+                      }`}
+                    >
+                      {interval === 'weekly' ? 'Weekly' : interval === 'monthly' ? 'Monthly' : 'Annual'}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </section>

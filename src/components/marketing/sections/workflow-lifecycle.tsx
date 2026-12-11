@@ -147,6 +147,20 @@ export function WorkflowLifecycleSection() {
             />
           </ScrollReveal>
 
+          <div className="relative mt-4 hidden h-px lg:block" aria-hidden="true">
+            <svg className="absolute inset-x-8 top-0 h-px w-[calc(100%-4rem)] overflow-visible" preserveAspectRatio="none">
+              <line
+                x1="0"
+                y1="0"
+                x2="100%"
+                y2="0"
+                pathLength={1}
+                className="veyra-lifecycle-line"
+                stroke="#6B4FE0"
+                strokeWidth="2"
+              />
+            </svg>
+          </div>
           <StaggerGrid className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {LIFECYCLE_STEPS.map(({ num, icon: Icon, title, body, previewLabel }) => (
               <StaggerCard key={num}>

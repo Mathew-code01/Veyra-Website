@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowDownToLine,
   ArrowRight,
@@ -9,6 +10,7 @@ import {
   CircleAlert,
   Copy,
 } from 'lucide-react';
+import { MOTION } from '@/lib/motion';
 import {
   detectDesktopPlatform,
   formatReleaseSize,
@@ -140,6 +142,7 @@ export function DownloadOptions({
   const [previewSelected, setPreviewSelected] = useState(false);
   const [copiedHash, setCopiedHash] = useState<string | null>(null);
   const [copyError, setCopyError] = useState(false);
+  const reduceMotion = Boolean(useReducedMotion());
   const release = previewSelected ? lookup.betaRelease ?? lookup.release : lookup.release;
   const isBeta = release?.channel === 'beta';
   const selectedPlatform = platforms.find((item) => item.id === platform);
@@ -294,8 +297,20 @@ export function DownloadOptions({
           </div>
         </fieldset>
 
-        {selectedPlatform && (
-          <div className="mt-7">
+        <AnimatePresence mode="wait">
+          {selectedPlatform && (
+            <motion.div
+              key={selectedPlatform.id}
+              initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}
+              transition={
+                reduceMotion
+                  ? { duration: 0 }
+                  : { duration: MOTION.duration.base, ease: MOTION.ease.out }
+              }
+              className="mt-7"
+            >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-sm font-semibold text-[#202B48]">Architecture</h3>
@@ -383,12 +398,12 @@ export function DownloadOptions({
                               <p className="mt-1 text-[#6B7694]">A matching checksum helps detect file changes. It does not by itself prove who published the file.</p>
                             </details>
                           </div>
-                        ) : (
+                        ) : release ? (
                           <p className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-medium text-[#77819A]">
                             <CircleAlert aria-hidden="true" className="h-3.5 w-3.5" />
-                            {release ? 'Not included in this release' : 'Not published yet'}
+                            Not included in this release
                           </p>
-                        )}
+                        ) : null}
                       </div>
                       {asset ? (
                         <a
@@ -410,8 +425,9 @@ export function DownloadOptions({
             </div>
 
             {copyError && <p role="status" className="mt-3 text-xs text-rose-700">Could not copy the checksum. Select and copy the hash from the published release manifest.</p>}
-          </div>
-        )}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {lookup.status !== 'available' && !release && (
           <div className="mt-7 flex flex-col gap-4 rounded-xl border border-[#E4E7F0] bg-[#F7F8FC] p-5 sm:flex-row sm:items-start">

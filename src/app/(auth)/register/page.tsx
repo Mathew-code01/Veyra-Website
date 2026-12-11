@@ -133,7 +133,9 @@ export default function RegisterPage() {
           </div>
         )}
 
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+        <OAuthButtons redirectTo={redirectTo} />
+
+        <form onSubmit={form.handleSubmit(onSubmit)} className="mt-8 space-y-5">
           <input type="hidden" name="csrfToken" value={csrfToken} />
           <div className="space-y-2">
             <label htmlFor="email" className="text-sm font-medium">
@@ -202,8 +204,6 @@ export default function RegisterPage() {
             Sign in
           </Link>
         </p>
-
-        <OAuthButtons redirectTo={redirectTo} />
       </div>
     </AuthLayout>
   );

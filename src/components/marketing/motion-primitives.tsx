@@ -1,7 +1,8 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { MOTION } from '@/lib/motion';
 
 // These primitives deliberately render the same DOM on the server and the
 // client. `useReducedMotion` only changes the *transition* (which is never
@@ -29,7 +30,7 @@ export function ScrollReveal({
       transition={
         reduceMotion
           ? { duration: 0 }
-          : { duration: 0.4, delay, ease: [0.22, 1, 0.36, 1] }
+          : { duration: MOTION.duration.slow, delay, ease: MOTION.ease.out }
       }
       className={className}
     >
@@ -84,8 +85,8 @@ export function StaggerCard({
           opacity: 1,
           y: 0,
           transition: {
-            duration: reduceMotion ? 0 : 0.38,
-            ease: [0.22, 1, 0.36, 1],
+            duration: reduceMotion ? 0 : MOTION.duration.slow,
+            ease: MOTION.ease.out,
           },
         },
       }}
@@ -96,6 +97,27 @@ export function StaggerCard({
     >
       {children}
     </motion.div>
+  );
+}
+
+export function ClipLine({
+  children,
+  delay = 0,
+  className = '',
+}: {
+  children: ReactNode;
+  delay?: number;
+  className?: string;
+}) {
+  return (
+    <span className="veyra-clip-line">
+      <span
+        className={`veyra-clip-line__inner ${className}`}
+        style={{ animationDelay: `${delay}ms` } as CSSProperties}
+      >
+        {children}
+      </span>
+    </span>
   );
 }
 

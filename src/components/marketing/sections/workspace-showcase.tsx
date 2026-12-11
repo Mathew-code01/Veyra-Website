@@ -27,8 +27,8 @@ export function WorkspaceShowcaseSection() {
           <div className="overflow-hidden rounded-[20px] border border-[#E4E7F0] bg-[#F7F8FC] shadow-[0_10px_30px_rgba(15,27,61,0.05)]">
             <div className="grid items-center gap-8 p-7 min-[900px]:grid-cols-12 min-[900px]:p-10">
               <div className="min-[900px]:col-span-5">
-                <span className="inline-flex rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-[#5638C4] shadow-2xs">
-                  VEYRA Desktop v0.5.6 · Captured UI
+                <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#5638C4]">
+                  VEYRA Desktop v0.5.7 · Captured UI
                 </span>
                 <h3 className="mt-3 text-[26px] font-bold text-[#0F1B3D]">Native Desktop App</h3>
                 <p className="mt-3 text-sm leading-6 text-[#3B4766]">
@@ -47,10 +47,10 @@ export function WorkspaceShowcaseSection() {
               <div className="min-[900px]:col-span-7">
                 <div className="overflow-hidden rounded-[14px] border border-[#E4E7F0] bg-white shadow-[0_16px_40px_rgba(15,27,61,0.10)]">
                   <Image
-                    src="/images/desktop/candidate-profile.png"
-                    alt="Captured VEYRA Desktop candidate profile showing editable work context, stories, education, and document sections"
-                    width={1280}
-                    height={900}
+                    src="/images/desktop/dashboard-overview.png"
+                    alt="Captured VEYRA Desktop dashboard showing workspace readiness, recent sessions, AI provider and local runtime status"
+                    width={1440}
+                    height={960}
                     unoptimized
                     className="h-auto w-full object-cover object-top"
                   />
@@ -104,28 +104,28 @@ export function WorkspaceShowcaseSection() {
                 <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#5638C4]">
                   VEYRA Desktop · Captured UI
                 </span>
-                <h3 className="mt-3 text-[22px] font-bold text-[#0F1B3D]">Practice Studio</h3>
+                <h3 className="mt-3 text-[22px] font-bold text-[#0F1B3D]">Privacy and permissions</h3>
                 <p className="mt-2 text-sm leading-6 text-[#3B4766]">
-                  Choose Behavioural, Technical, Case Study, or Mixed sessions, attach a job description, and review structured feedback.
+                  See exactly which permissions the desktop app has requested, what is available on this device, and where to change it.
                 </p>
                 <div className="mt-5 flex flex-wrap gap-2.5">
-                  <Link href="/features#practice-studio">
+                  <Link href="/privacy">
                     <Button className="h-10 rounded-[10px] bg-[#0B1330] px-4 text-sm font-semibold text-white hover:bg-[#1A264E]">
-                      Explore Practice Studio
+                      Review privacy controls
                     </Button>
                   </Link>
-                  <Link href="/ai-configuration">
+                  <Link href="/features#privacy-controls">
                     <Button variant="outline" className="h-10 rounded-[10px] border-[#E4E7F0] bg-white px-4 text-sm font-semibold text-[#0F1B3D]">
-                      AI configuration <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+                      Capture details <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
                     </Button>
                   </Link>
                 </div>
               </div>
               <div className="mt-6 overflow-hidden rounded-[14px] border border-[#E4E7F0] bg-white shadow-sm">
                 <Image
-                  src="/images/desktop/practice-studio.png"
-                  alt="VEYRA Practice Studio setup screen"
-                  width={1280}
+                  src="/images/desktop/settings-privacy.png"
+                  alt="Captured VEYRA Desktop privacy and permissions settings showing microphone, screen and notification controls"
+                  width={1440}
                   height={960}
                   unoptimized
                   className="h-auto w-full object-cover object-top"

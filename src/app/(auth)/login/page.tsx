@@ -99,7 +99,9 @@ export default function LoginPage() {
           </div>
         )}
 
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+        <OAuthButtons redirectTo={redirectTo} />
+
+        <form onSubmit={form.handleSubmit(onSubmit)} className="mt-8 space-y-5">
           <input type="hidden" name="csrfToken" value={csrfToken} />
           <div className="space-y-2">
             <label htmlFor="email" className="text-sm font-medium">
@@ -129,18 +131,15 @@ export default function LoginPage() {
               id="password"
               {...form.register('password')}
               autoComplete="current-password"
-              placeholder="••••••••"
+              placeholder="Enter your password"
             />
             {form.formState.errors.password && (
               <p className="text-xs text-destructive">{form.formState.errors.password.message}</p>
             )}
           </div>
 
-          <div className="flex items-center justify-between">
-            <label className="text-sm flex items-center gap-2 cursor-pointer select-none">
-              <input type="checkbox" className="rounded border-border" /> Remember me
-            </label>
-            <Link href="/forgot-password" className="text-sm text-veyra-indigo hover:underline font-medium">
+          <div className="flex items-center justify-end">
+            <Link href={`/forgot-password?email=${encodeURIComponent(form.getValues('email') || '')}`} className="text-sm text-veyra-indigo hover:underline font-medium">
               Forgot password?
             </Link>
           </div>
@@ -151,13 +150,11 @@ export default function LoginPage() {
         </form>
 
         <p className="mt-8 text-center text-sm text-muted-foreground">
-          Don't have an account?{' '}
+          Don&apos;t have an account?{' '}
           <Link href={`/register?redirectTo=${encodeURIComponent(redirectTo)}`} className="text-veyra-indigo font-semibold hover:underline">
             Create an account
           </Link>
         </p>
-
-        <OAuthButtons redirectTo={redirectTo} />
       </div>
     </AuthLayout>
   );
