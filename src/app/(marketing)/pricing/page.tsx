@@ -572,7 +572,7 @@ export default function PricingPage() {
     return (
       <div className="min-h-screen bg-background text-foreground">
         <Header />
-        <main className="mx-auto max-w-5xl px-5 py-16 lg:px-8">
+        <main className="mx-auto max-w-5xl px-5 pb-16 pt-28 lg:px-8">
           <div role="status" className="rounded-2xl border border-border bg-white p-8">
             <span className="sr-only">Loading regional pricing</span>
             <div className="h-3 w-28 animate-pulse rounded bg-secondary" />
@@ -594,7 +594,7 @@ export default function PricingPage() {
     <div className="min-h-screen bg-background text-foreground">
       <Header />
       <main>
-        <section aria-labelledby="pricing-title" className="relative overflow-hidden border-b border-[#E4E7F0] bg-[#FBFAFF] pb-12 pt-12 min-[900px]:pb-16 min-[900px]:pt-16">
+        <section aria-labelledby="pricing-title" className="relative overflow-hidden border-b border-[#E4E7F0] bg-[#FBFAFF] pb-12 pt-24 sm:pt-28 min-[900px]:pb-16 min-[900px]:pt-32">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"

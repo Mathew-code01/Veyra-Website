@@ -19,6 +19,7 @@ import {
 import { Footer } from '@/components/layout/footer';
 import { Header } from '@/components/layout/header';
 import { Button } from '@/components/ui/button';
+import { ClipLine, ScrollReveal } from '@/components/marketing/motion-primitives';
 import { ChapterLabel } from '@/components/marketing/product/chrome';
 
 export const metadata: Metadata = {
@@ -126,7 +127,7 @@ export default function UseCasesPage() {
     <div className="min-h-screen bg-white text-[#0F1B3D]">
       <Header />
       <main>
-        <section className="relative overflow-hidden bg-[#FBFAFF] pb-16 pt-12 min-[900px]:pb-24 min-[900px]:pt-16">
+        <section className="relative overflow-hidden bg-[#FBFAFF] pb-16 pt-24 sm:pt-28 min-[900px]:pb-24 min-[900px]:pt-32">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0">
             <div
               className="absolute inset-0"
@@ -148,8 +149,10 @@ export default function UseCasesPage() {
               <div className="min-[1024px]:col-span-6">
                 <ChapterLabel>Use cases / One product, many rounds</ChapterLabel>
                 <h1 className="mt-5 max-w-[590px] text-balance text-[40px] font-bold leading-[1.05] tracking-[-0.04em] text-[#0F1B3D] min-[700px]:text-[52px] min-[1280px]:text-[60px]">
-                  The conversation changes.
-                  <span className="block text-[#6B4FE0]">Your preparation can stay grounded.</span>
+                  <ClipLine delay={0.04}>The conversation changes.</ClipLine>
+                  <ClipLine delay={0.12}>
+                    <span className="text-[#6B4FE0]">Your preparation can stay grounded.</span>
+                  </ClipLine>
                 </h1>
                 <p className="mt-5 max-w-[550px] text-[16px] leading-[1.7] text-[#3B4766] min-[700px]:text-[17px]">
                   VEYRA is built around the interview you are actually facing — not a generic
@@ -262,7 +265,7 @@ export default function UseCasesPage() {
               </p>
             </div>
 
-            <div className="divide-y divide-[#E4E7F0]">
+            <ScrollReveal className="divide-y divide-[#E4E7F0]">
               {interviewModes.map((mode, index) => {
                 const Icon = mode.icon;
                 return (
@@ -303,7 +306,7 @@ export default function UseCasesPage() {
                   </article>
                 );
               })}
-            </div>
+            </ScrollReveal>
 
             <p className="mt-6 text-xs leading-5 text-[#6B7694]">
               Availability is not a guarantee for every build or device. Check the Download page for

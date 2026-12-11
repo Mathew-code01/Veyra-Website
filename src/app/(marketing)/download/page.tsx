@@ -9,12 +9,14 @@ import {
   Download,
   Laptop,
   LockKeyhole,
+  Plus,
   RefreshCw,
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
 import { Footer } from '@/components/layout/footer';
 import { Header } from '@/components/layout/header';
+import { ClipLine, ScrollReveal } from '@/components/marketing/motion-primitives';
 import { DownloadOptions } from './DownloadOptions';
 import { getDesktopReleaseLookup } from '@/lib/releases/desktop-release';
 
@@ -130,15 +132,17 @@ export default async function DownloadPage({
     <div className="min-h-screen bg-white text-[#0F1B3D]">
       <Header theme="dark" />
       <main>
-        <section className="overflow-hidden bg-[#0B1330] text-white">
-          <div className="mx-auto grid max-w-[1440px] gap-12 px-5 pb-16 pt-16 sm:px-8 sm:pb-20 sm:pt-20 lg:grid-cols-[0.86fr_1.14fr] lg:items-center lg:gap-16 lg:px-12 lg:py-24">
+        <section className="veyra-halftone-dark relative overflow-hidden bg-[#0B1330] text-white">
+          <div aria-hidden="true" className="pointer-events-none absolute -top-40 right-[-120px] h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle_at_center,rgba(139,120,241,0.22),transparent_68%)]" />
+          <div className="relative mx-auto grid max-w-[1440px] gap-12 px-5 pb-16 pt-28 sm:px-8 sm:pb-20 sm:pt-32 lg:grid-cols-[0.86fr_1.14fr] lg:items-center lg:gap-16 lg:px-12 lg:pb-24 lg:pt-36">
             <div className="max-w-[600px]">
               <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#C6BDFB]">
                 <span className="h-px w-7 bg-[#9A85F5]" />
                 VEYRA Desktop
               </p>
               <h1 className="mt-6 max-w-[560px] text-balance text-4xl font-semibold leading-[1.05] tracking-[-0.055em] sm:text-5xl lg:text-[64px]">
-                Your next interview starts with VEYRA.
+                <ClipLine delay={0.04}>Your next interview</ClipLine>
+                <ClipLine delay={0.12}>starts with VEYRA.</ClipLine>
               </h1>
               <p className="mt-6 max-w-[510px] text-base leading-7 text-[#D3D8EA] sm:text-lg sm:leading-8">
                 Download VEYRA for your computer and get your AI interview copilot ready in minutes.
@@ -249,8 +253,8 @@ export default async function DownloadPage({
                       <span className="block text-base font-semibold text-[#0B1330]">{guide.title}</span>
                       <span className="mt-1 block text-xs text-[#6B7694]">{guide.lead}</span>
                     </span>
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#E4E7F0] text-[#596580] transition-transform group-open:rotate-45">
-                      <span aria-hidden="true" className="text-xl leading-none">+</span>
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#E4E7F0] text-[#596580] transition-transform duration-200 group-open:rotate-45">
+                      <Plus aria-hidden="true" className="h-4 w-4" />
                     </span>
                   </summary>
                   <div className="pb-2 pt-4">
@@ -272,7 +276,7 @@ export default async function DownloadPage({
               <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">Updates, without starting over.</h2>
               <p className="mt-4 text-sm leading-6 text-[#C5CCDF]">Supported desktop installations can check for updates, download in the background after your approval, then install when you choose a safe restart.</p>
             </div>
-            <div className="mt-9 grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 md:grid-cols-3">
+            <ScrollReveal className="mt-9 grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 md:grid-cols-3">
               <article className="bg-[#111B3B] p-6">
                 <span className="grid h-10 w-10 place-items-center rounded-lg bg-white/5 text-[#B9ACF6]"><RefreshCw aria-hidden="true" className="h-5 w-5" /></span>
                 <h3 className="mt-5 text-sm font-semibold">Check and choose</h3>
@@ -288,7 +292,7 @@ export default async function DownloadPage({
                 <h3 className="mt-5 text-sm font-semibold">Install at a safe point</h3>
                 <p className="mt-2 text-sm leading-6 text-[#C5CCDF]">When installation is ready, approve it and restart when convenient. A configured minimum version can block new sessions, never close an active one.</p>
               </article>
-            </div>
+            </ScrollReveal>
             <p className="mt-5 text-xs leading-5 text-[#AEB7CE]">Automatic updates are available only for supported app installations. Some Windows and Linux packages update manually or through your distribution; Mac updates depend on the app being properly signed and notarized.</p>
           </div>
         </section>
@@ -376,7 +380,7 @@ export default async function DownloadPage({
                 <details key={faq.question} className="group border-b border-[#E4E7F0] py-4">
                   <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-4 text-left text-sm font-semibold text-[#202B48] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B4FE0]">
                     {faq.question}
-                    <span aria-hidden="true" className="shrink-0 text-xl font-normal text-[#6B4FE0] transition-transform group-open:rotate-45">+</span>
+                    <Plus aria-hidden="true" className="h-4 w-4 shrink-0 text-[#6B4FE0] transition-transform duration-200 group-open:rotate-45" />
                   </summary>
                   <p className="pb-3 pr-7 text-sm leading-6 text-[#596580]">{faq.answer}</p>
                 </details>

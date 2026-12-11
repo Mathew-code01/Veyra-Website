@@ -52,7 +52,7 @@ export function HowItWorksHero() {
   });
 
   return (
-    <section className="relative overflow-hidden bg-[#F7F8FC] pb-12 pt-10 min-[900px]:pb-16 min-[900px]:pt-16">
+    <section className="relative overflow-hidden bg-[#F7F8FC] pb-12 pt-24 sm:pt-28 min-[900px]:pb-16 min-[900px]:pt-32">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div
           className="absolute inset-0"

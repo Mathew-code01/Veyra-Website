@@ -65,7 +65,7 @@ export function Footer() {
                   <li key={href}>
                     <Link
                       href={href}
-                      className="transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A85F5] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1330]"
+                      className="veyra-link-underline transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A85F5] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1330]"
                     >
                       {label}
                     </Link>

@@ -6,12 +6,12 @@ import { VeyraLogo } from '@/components/marketing/logo';
 
 export function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <main className="min-h-screen bg-white lg:grid lg:grid-cols-[0.94fr_1.06fr]">
-      <section className="flex min-h-screen items-center justify-center bg-white px-5 py-10 sm:px-8 lg:px-12">
+    <main className="min-h-screen bg-white lg:grid lg:grid-cols-[minmax(430px,0.92fr)_minmax(0,1.08fr)]">
+      <section className="flex items-center justify-center bg-white px-5 py-12 sm:px-8 sm:py-16 lg:min-h-screen lg:px-12">
         {children}
       </section>
 
-      <aside className="relative hidden overflow-hidden border-l border-[#E4E7F0] bg-[#0B1330] p-10 text-white lg:flex lg:items-center lg:justify-center xl:p-14">
+      <aside className="relative flex items-center justify-center overflow-hidden border-t border-[#E4E7F0] bg-[#0B1330] px-5 py-12 text-white sm:px-8 sm:py-14 lg:sticky lg:top-0 lg:min-h-screen lg:border-l lg:border-t-0 lg:p-10 xl:p-14">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
@@ -84,7 +84,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
               />
             </div>
 
-            <div className="absolute -bottom-7 -right-3 w-[126px] overflow-hidden rounded-[12px] border border-white/25 bg-white shadow-[0_18px_40px_rgba(0,0,0,0.45)] sm:w-[142px]">
+            <div className="hidden overflow-hidden rounded-[12px] border border-white/25 bg-white shadow-[0_18px_40px_rgba(0,0,0,0.45)] min-[420px]:block sm:w-[142px] w-[112px] absolute -bottom-5 right-2 sm:-bottom-7 sm:-right-3">
               <Image
                 src="/images/desktop/live-copilot-overlay.png"
                 alt="Captured VEYRA Live Copilot overlay with visible microphone and screen capture controls"

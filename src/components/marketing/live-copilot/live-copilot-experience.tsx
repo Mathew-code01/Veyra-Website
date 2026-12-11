@@ -205,7 +205,7 @@ export function LiveCopilotWorkbench() {
   return (
     <>
       {/* Interactive Hero */}
-      <section className="relative overflow-hidden bg-[#FBFAFF] pb-14 pt-12 min-[900px]:pb-20 min-[900px]:pt-16">
+      <section className="relative overflow-hidden bg-[#FBFAFF] pb-14 pt-24 sm:pt-28 min-[900px]:pb-20 min-[900px]:pt-32">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <div
             className="absolute inset-0"
@@ -275,70 +275,72 @@ export function LiveCopilotWorkbench() {
             <div className="min-[1024px]:col-span-7">
               <div className="rounded-[22px] border border-[#DDE1EE] bg-white/90 p-3 shadow-[0_26px_70px_rgba(15,27,61,0.12)] backdrop-blur-sm min-[700px]:p-4">
                 {/* Control Toolbar */}
-                <div className="mb-3 flex flex-col gap-2.5 border-b border-[#EEF0F6] pb-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div
-                    role="group"
-                    aria-label="Inspect overlay state"
-                    className="flex flex-wrap gap-1.5"
-                  >
-                    {OVERLAY_STATES.map((item) => {
-                      const active = item.id === stateId;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          aria-pressed={active}
-                          onClick={() => setStateId(item.id)}
-                          className={[
-                            'relative rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B4FE0]',
-                            active
-                              ? 'text-white'
-                              : 'border border-[#E4E7F0] bg-[#F7F8FC] text-[#3B4766] hover:border-[#6B4FE0]/40 hover:text-[#0F1B3D]',
-                          ].join(' ')}
-                        >
-                          {active && (
-                            <motion.span
-                              layoutId="lc-hero-state"
-                              transition={
-                                reduceMotion
-                                  ? { duration: 0 }
-                                  : { type: 'spring', stiffness: 420, damping: 32 }
-                              }
-                              className="absolute inset-0 rounded-full bg-[#6B4FE0]"
-                              aria-hidden="true"
-                            />
-                          )}
-                          <span className="relative z-10">{item.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                <div className="mb-3 flex flex-col gap-2 border-b border-[#EEF0F6] pb-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div
+                      role="group"
+                      aria-label="Inspect overlay state"
+                      className="flex flex-wrap items-center gap-1"
+                    >
+                      {OVERLAY_STATES.map((item) => {
+                        const active = item.id === stateId;
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => setStateId(item.id)}
+                            className={[
+                              'relative whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B4FE0]',
+                              active
+                                ? 'text-white'
+                                : 'border border-[#E4E7F0] bg-[#F7F8FC] text-[#3B4766] hover:border-[#6B4FE0]/40 hover:text-[#0F1B3D]',
+                            ].join(' ')}
+                          >
+                            {active && (
+                              <motion.span
+                                layoutId="lc-hero-state"
+                                transition={
+                                  reduceMotion
+                                    ? { duration: 0 }
+                                    : { type: 'spring', stiffness: 420, damping: 32 }
+                                }
+                                className="absolute inset-0 rounded-full bg-[#6B4FE0]"
+                                aria-hidden="true"
+                              />
+                            )}
+                            <span className="relative z-10">{item.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
 
-                  <div
-                    role="group"
-                    aria-label="Desktop background window"
-                    className="flex flex-wrap gap-1"
-                  >
-                    {CONTEXT_TABS.map(({ id, label, icon: Icon }) => {
-                      const active = id === desktopContext;
-                      return (
-                        <button
-                          key={id}
-                          type="button"
-                          aria-pressed={active}
-                          onClick={() => setDesktopContext(id)}
-                          className={[
-                            'inline-flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B4FE0]',
-                            active
-                              ? 'bg-[#F5F2FF] text-[#5638C4]'
-                              : 'text-[#6B7694] hover:bg-[#F7F8FC] hover:text-[#0F1B3D]',
-                          ].join(' ')}
-                        >
-                          <Icon className="h-3 w-3" aria-hidden="true" />
-                          {label}
-                        </button>
-                      );
-                    })}
+                    <div
+                      role="group"
+                      aria-label="Desktop background window"
+                      className="flex flex-wrap items-center gap-1"
+                    >
+                      {CONTEXT_TABS.map(({ id, label, icon: Icon }) => {
+                        const active = id === desktopContext;
+                        return (
+                          <button
+                            key={id}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => setDesktopContext(id)}
+                            className={[
+                              'inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-1 text-[10px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B4FE0]',
+                              active
+                                ? 'bg-[#F5F2FF] text-[#5638C4]'
+                                : 'text-[#6B7694] hover:bg-[#F7F8FC] hover:text-[#0F1B3D]',
+                            ].join(' ')}
+                          >
+                            <Icon className="h-3 w-3" aria-hidden="true" />
+                            {label}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
 

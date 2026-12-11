@@ -163,7 +163,7 @@ export function AiConfigurationExperience() {
   return (
     <>
       {/* Editorial Hero with Architectural Grid */}
-      <section className="relative overflow-hidden bg-[#FBFAFF] pb-14 pt-12 min-[900px]:pb-20 min-[900px]:pt-16">
+      <section className="relative overflow-hidden bg-[#FBFAFF] pb-14 pt-24 sm:pt-28 min-[900px]:pb-20 min-[900px]:pt-32">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <div
             className="absolute inset-0"

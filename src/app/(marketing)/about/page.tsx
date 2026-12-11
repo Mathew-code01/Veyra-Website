@@ -62,7 +62,7 @@ export default function AboutPage() {
     <div className="min-h-screen bg-white text-[#0F1B3D]">
       <Header />
       <main>
-        <section className="relative overflow-hidden border-b border-[#E4E7F0] bg-[#FBFAFF] pb-14 pt-12 min-[900px]:pb-20 min-[900px]:pt-16">
+        <section className="relative overflow-hidden border-b border-[#E4E7F0] bg-[#FBFAFF] pb-14 pt-24 sm:pt-28 min-[900px]:pb-20 min-[900px]:pt-32">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"

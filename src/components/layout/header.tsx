@@ -242,9 +242,9 @@ export function Header({ theme = 'light' }: { theme?: HeaderTheme }) {
   const closeMobileMenu = () => setMobileMenuOpen(false);
 
   return (
-    <div className="sticky top-0 z-50 px-3 pt-3 sm:px-6">
+    <div className="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6">
       <header
-        className={`relative mx-auto max-w-[1320px] rounded-full border backdrop-blur-md transition-[background-color,box-shadow,border-color] duration-300 ${
+        className={`pointer-events-auto relative mx-auto max-w-[1320px] rounded-full border backdrop-blur-md transition-[background-color,box-shadow,border-color] duration-300 ${
           scrolled ? tone.pillScrolled : tone.pill
         }`}
       >

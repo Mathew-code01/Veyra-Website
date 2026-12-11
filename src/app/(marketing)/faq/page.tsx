@@ -27,7 +27,7 @@ export default function FAQPage() {
             <div className="absolute -right-8 -top-24 h-[20rem] w-[20rem] rounded-full border border-white/10" />
             <div className="absolute bottom-0 right-[15%] h-px w-[35rem] rotate-[-24deg] bg-gradient-to-r from-transparent via-white/25 to-transparent" />
           </div>
-          <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 md:py-24 lg:grid-cols-[1.15fr_.85fr] lg:items-end lg:gap-20">
+          <div className="mx-auto grid max-w-7xl gap-12 px-5 pb-16 pt-28 sm:px-8 sm:pt-32 md:pb-24 md:pt-36 lg:grid-cols-[1.15fr_.85fr] lg:items-end lg:gap-20">
             <div>
               <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-indigo-200">
                 <span className="h-px w-7 bg-indigo-300" /> VEYRA guide

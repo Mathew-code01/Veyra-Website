@@ -118,7 +118,7 @@ export function HeroSection() {
   };
 
   return (
-    <section className="relative overflow-hidden bg-[#FBFAFF] pb-16 pt-10 min-[900px]:pb-24 min-[900px]:pt-14">
+    <section className="relative overflow-hidden bg-[#FBFAFF] pb-16 pt-24 sm:pt-28 min-[900px]:pb-24 min-[900px]:pt-32">
       {/* Architectural, token-based ground: hairline grid + restrained indigo glow.
           Decorative only — never intercepts pointer or assistive-tech focus. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
