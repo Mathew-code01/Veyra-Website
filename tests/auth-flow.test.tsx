@@ -1,6 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import * as React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import LoginPage from '@/app/(auth)/login/page';
 import { AuthProvider } from '@/components/auth/auth-provider';
@@ -20,11 +20,27 @@ describe('login flow', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     vi.mocked(loginAction).mockResolvedValue({ error: null } as any);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({
+        json: async () => ({ token: 'test-csrf-token' }),
+      })),
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it('submits email and password to the login action', async () => {
     const user = userEvent.setup();
     renderWithAuth(<LoginPage />);
+
+    // The login form requires the CSRF token issued by /api/csrf-token.
+    await waitFor(() => {
+      const input = document.querySelector('input[name="csrfToken"]') as HTMLInputElement | null;
+      expect(input?.value).toBe('test-csrf-token');
+    });
 
     await user.type(screen.getByLabelText(/email address/i, { selector: 'input' }), 'user@example.com');
     await user.type(screen.getByLabelText(/password/i, { selector: 'input' }), 'password123');

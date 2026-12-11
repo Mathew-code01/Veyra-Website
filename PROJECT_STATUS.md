@@ -1,8 +1,9 @@
 # VEYRA Website — Project Status
 
-Last updated: 2026-12-10
+Last updated: 2026-12-11
 Repository: `C:\Users\MATTHEW\Desktop\veyra-website`
 Branch of record for this milestone: `feat/website-premium-experience`
+(merged into `main`; see `git log` for the merge commit)
 
 This document separates what is implemented, what has been verified in a browser or
 build, what is only partially implemented, and what remains blocked by external
@@ -77,6 +78,9 @@ Platform routes: `/api/csrf-token`, `/manifest.webmanifest`, `/robots.txt`,
 - No broken images on marketing routes; auth console `ERR_CONNECTION_REFUSED` comes
   from the local Platform API not running, not a page defect.
 - Dark navbar theme verified at the top of `/download` and `/faq`.
+- Automated suite: 12 test files / 51 tests passed with
+  `vitest --pool=forks --maxWorkers=1`. The auth tests were aligned with the existing
+  CSRF flow (they predated it), so the suite is green again.
 
 ### Partially implemented
 
@@ -129,6 +133,5 @@ Platform routes: `/api/csrf-token`, `/manifest.webmanifest`, `/robots.txt`,
 ## 5. Known limitations
 
 - Authenticated dashboard/admin pages were preserved rather than fully redesigned.
-- `/live-copilot` and `/ai-configuration` retain some older section styling.
 - Local screenshots were captured against a production build with no Platform API.
 - Supabase OAuth and desktop deep-link configuration must be validated in deployment.

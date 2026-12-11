@@ -128,8 +128,11 @@ Rebuilt `src/components/layout/header.tsx`:
 - `npm run typecheck` — passed.
 - `npm run lint` — passed (`eslint src`, no warnings emitted).
 - `npm run build` — passed; 51 routes generated.
-- `npm test` — 9 files / 33 tests passed. Three Vitest worker-start timeouts were
-  reported under heavy concurrent load (build + browser capture); no assertion failed.
+- `npm test` — 12 files / 51 tests passed with
+  `npx vitest run --pool=forks --maxWorkers=1`. The earlier 9-file run was truncated by
+  worker-start timeouts under load; the full suite now runs serially without timing out.
+  Three auth tests had encoded the pre-CSRF flow and were updated to issue and validate
+  the CSRF token, not to weaken the security check.
 - Playwright production capture (1440×960 and 390×844) across 21 route/viewport
   combinations:
   - no horizontal overflow on any captured route;
@@ -159,6 +162,9 @@ Rebuilt `src/components/layout/header.tsx`:
   over its dark hero. Restored `<Header theme="dark" />`.
 - GitHub release metadata timeouts were retried, doubling the wait before the honest
   unavailable state. Timeouts now fail once; transient 5xx responses still retry.
+- The auth tests still assumed the pre-CSRF login and OAuth flow, so they failed against
+  the shipped security check. The login test now waits for the real `/api/csrf-token`
+  fetch, and the OAuth test isolates CSRF so it still verifies the provider hand-off.
 
 ## 9. Deliberately not changed
 
