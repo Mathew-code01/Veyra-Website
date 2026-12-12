@@ -111,7 +111,7 @@ describe('desktop release manifest', () => {
     expect(screen.getByRole('button', { name: 'Check again' })).toBeInTheDocument();
   });
 
-  it('offers a beta download only after validating a published GitHub prerelease', async () => {
+  it('offers the validated beta download by default when no stable release exists', async () => {
     const beta = betaReleaseFixture();
     vi.stubGlobal('fetch', async (input: RequestInfo | URL) => {
       const url = String(input);
@@ -128,10 +128,66 @@ describe('desktop release manifest', () => {
     render(createElement(DownloadOptions, {
       lookup,
     }));
-    expect(screen.getByText('The desktop app is getting ready')).toBeInTheDocument();
+    expect(screen.getByText('Early Access · Beta')).toBeInTheDocument();
+    expect(screen.getByText(/No stable version is available yet/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Try preview/ })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Windows/ }));
+    expect(await screen.findByRole('link', { name: /Download \.exe/ })).toHaveAttribute(
+      'href',
+      '/download/windows?arch=x64&format=nsis&channel=beta',
+    );
+    expect(screen.queryByText('Coming soon')).not.toBeInTheDocument();
+  });
+
+  it('keeps stable as the default when both channels are available', () => {
+    const beta = betaReleaseFixture();
+    const stableRelease = parseDesktopReleaseManifest(manifest);
+    const betaManifest = parseDesktopReleaseManifest(beta.manifest);
+    if (!stableRelease || !betaManifest) throw new Error('Expected the fixtures to be valid');
+
+    render(createElement(DownloadOptions, {
+      lookup: { status: 'available', release: stableRelease, betaRelease: betaManifest },
+    }));
+
+    expect(screen.getByText('Stable release')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Try preview/ }));
-    expect(screen.getByText('Preview version')).toBeInTheDocument();
-    expect(screen.getByText('Choose your system and package to try this preview version.')).toBeInTheDocument();
+    expect(screen.getByText('Early Access · Beta')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Return to stable version/ })).toBeInTheDocument();
+  });
+
+  it('asks for a Mac processor instead of claiming packages are missing', async () => {
+    const macRelease = parseDesktopReleaseManifest({
+      ...manifest,
+      macOS: {
+        signed: false,
+        notarized: false,
+        architectures: [
+          { arch: 'arm64', signed: false, notarized: false },
+          { arch: 'x64', signed: false, notarized: false },
+        ],
+      },
+      assets: [
+        { platform: 'macos', arch: 'arm64', format: 'dmg', name: 'Veyra-0.5.7-arm64.dmg', url: 'https://github.com/Mathew-code01/Veyra/releases/download/v0.5.7/Veyra-0.5.7-arm64.dmg', sizeBytes: 2_200_000, sha256: 'c'.repeat(64) },
+        { platform: 'macos', arch: 'arm64', format: 'zip', name: 'Veyra-0.5.7-arm64.zip', url: 'https://github.com/Mathew-code01/Veyra/releases/download/v0.5.7/Veyra-0.5.7-arm64.zip', sizeBytes: 2_300_000, sha256: 'd'.repeat(64) },
+      ],
+    });
+    if (!macRelease) throw new Error('Expected the Mac fixture to be valid');
+
+    render(createElement(DownloadOptions, {
+      lookup: { status: 'available', release: macRelease },
+    }));
+    fireEvent.click(screen.getByRole('button', { name: /macOS/ }));
+
+    expect(screen.getAllByText('Choose a processor above to see this package')).toHaveLength(2);
+    expect(screen.getAllByText('Choose processor')).toHaveLength(2);
+    expect(screen.queryByText('Not included in this release')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Apple silicon · ARM64' }));
+    expect(await screen.findByRole('link', { name: 'Download .dmg' })).toHaveAttribute(
+      'href',
+      '/download/macos?arch=arm64&format=dmg&channel=stable',
+    );
   });
 
   it('links an available package directly to its verified release asset', async () => {

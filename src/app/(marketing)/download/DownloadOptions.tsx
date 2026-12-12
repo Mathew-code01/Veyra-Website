@@ -136,14 +136,20 @@ export function DownloadOptions({
   lookup: DesktopReleaseLookup;
   downloadStatus?: string;
 }) {
+  const hasStableRelease = Boolean(lookup.release);
+  const betaOnly = !hasStableRelease && Boolean(lookup.betaRelease);
   const [platform, setPlatform] = useState<DesktopPlatform | null>(null);
   const [detectedPlatform, setDetectedPlatform] = useState<DesktopPlatform | null>(null);
   const [architecture, setArchitecture] = useState<DesktopArchitecture | null>(null);
-  const [previewSelected, setPreviewSelected] = useState(false);
+  const [previewSelected, setPreviewSelected] = useState(betaOnly);
   const [copiedHash, setCopiedHash] = useState<string | null>(null);
   const [copyError, setCopyError] = useState(false);
   const reduceMotion = Boolean(useReducedMotion());
-  const release = previewSelected ? lookup.betaRelease ?? lookup.release : lookup.release;
+  const release = betaOnly
+    ? lookup.betaRelease
+    : previewSelected
+      ? lookup.betaRelease ?? lookup.release
+      : lookup.release;
   const isBeta = release?.channel === 'beta';
   const selectedPlatform = platforms.find((item) => item.id === platform);
 
@@ -174,12 +180,19 @@ export function DownloadOptions({
     ? new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(release.publishedAt))
     : null;
   const releaseLabel = isBeta
-    ? 'Preview version'
+    ? 'Early Access · Beta'
     : release
       ? 'Stable release'
       : lookup.status === 'unavailable'
         ? 'Temporary issue'
         : 'Coming soon';
+  const showDownloadStatus = Boolean(
+    downloadStatus && downloadStatusCopy[downloadStatus] &&
+    !(downloadStatus === 'no-release' && release),
+  );
+  const needsArchitecture = Boolean(
+    selectedPlatform && selectedPlatform.architectures.length > 1 && !architecture,
+  );
 
   async function copyChecksum(checksum: string) {
     try {
@@ -209,11 +222,16 @@ export function DownloadOptions({
           <p className="mt-2 max-w-2xl text-sm leading-6 text-[#596580]">
             {release
               ? isBeta
-                ? 'Choose your system and package to try this preview version.'
+                ? 'Download the Early Access preview for your computer. It is not the stable release and may change.'
                 : 'Choose your system and the right package. Your browser will handle the download.'
               : 'The desktop installer is not available yet. Choose a system to see what VEYRA is being prepared for.'}
           </p>
-          {lookup.betaRelease && (
+          {betaOnly && (
+            <p className="mt-3 max-w-2xl rounded-lg border border-[#C8BDFB] bg-[#F5F2FF] px-3 py-2 text-xs leading-5 text-[#4B3A9E]">
+              No stable version is available yet. This Early Access preview is the current download and may change before the stable release.
+            </p>
+          )}
+          {lookup.betaRelease && lookup.release && (
             <button
               type="button"
               onClick={() => {
@@ -235,7 +253,7 @@ export function DownloadOptions({
       </div>
 
       <div className="p-6 sm:p-8">
-        {downloadStatus && downloadStatusCopy[downloadStatus] && (
+        {showDownloadStatus && downloadStatus && downloadStatusCopy[downloadStatus] && (
           <div role="status" aria-live="polite" className="mb-6 flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h3 className="text-sm font-semibold text-amber-950">{downloadStatusCopy[downloadStatus].title}</h3>
@@ -396,12 +414,17 @@ export function DownloadOptions({
                                 </button>
                               </div>
                               <p className="mt-1 text-[#6B7694]">A matching checksum helps detect file changes. It does not by itself prove who published the file.</p>
+                              <p className="mt-2 text-[#6B7694]">
+                                Check it with <code className="rounded bg-[#F1F2F7] px-1 py-0.5 font-mono text-[11px]">certutil -hashfile &lt;file&gt; SHA256</code> on Windows,{' '}
+                                <code className="rounded bg-[#F1F2F7] px-1 py-0.5 font-mono text-[11px]">shasum -a 256 &lt;file&gt;</code> on macOS, or{' '}
+                                <code className="rounded bg-[#F1F2F7] px-1 py-0.5 font-mono text-[11px]">sha256sum &lt;file&gt;</code> on Linux.
+                              </p>
                             </details>
                           </div>
                         ) : release ? (
                           <p className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-medium text-[#77819A]">
                             <CircleAlert aria-hidden="true" className="h-3.5 w-3.5" />
-                            Not included in this release
+                            {needsArchitecture ? 'Choose a processor above to see this package' : 'Not included in this release'}
                           </p>
                         ) : null}
                       </div>
@@ -415,7 +438,7 @@ export function DownloadOptions({
                         </a>
                       ) : (
                         <span className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg border border-[#E4E7F0] bg-[#F7F8FC] px-3 text-xs font-semibold text-[#77819A]">
-                          {release ? 'Not in this release' : 'Coming soon'}
+                          {release ? (needsArchitecture ? 'Choose processor' : 'Not in this release') : 'Coming soon'}
                         </span>
                       )}
                     </div>

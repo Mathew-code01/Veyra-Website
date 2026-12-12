@@ -34,7 +34,7 @@ const faqs = [
   },
   {
     question: 'Which operating systems are supported?',
-    answer: 'VEYRA Desktop is being prepared for 64-bit Windows PCs, Intel and Apple silicon Macs, and 64-bit Linux computers. Available installers will appear here.',
+    answer: 'VEYRA Desktop is available as an Early Access preview for 64-bit Windows PCs, Intel and Apple silicon Macs, and 64-bit Linux computers. Choose the build that matches your computer.',
   },
   {
     question: 'Which package should I choose?',
@@ -76,11 +76,11 @@ const installationGuides = [
     title: 'Windows',
     lead: 'Windows PC · 64-bit',
     steps: [
-      'Download the Windows installer and open the file from your browser’s downloads area.',
-      'Follow the setup steps, then open VEYRA from the Start menu.',
+      'Download the Windows installer, or choose the portable app or portable ZIP if you prefer not to install. Open the file from your browser’s downloads area.',
+      'For the installer, follow the setup steps and open VEYRA from the Start menu. For a portable package, extract it if needed and run VEYRA.exe.',
       'Sign in or follow the setup steps shown in VEYRA.',
     ],
-    note: 'Windows may show a security warning for an unsigned app. Check the publisher and only continue if you trust the download. Never turn off Windows security protections.',
+    note: 'This preview is unsigned. Windows SmartScreen may warn about an unknown publisher. Check that the file came from this page, verify its SHA-256 value, and inspect the file’s Properties before running it. Never turn off Windows security protections or Microsoft Defender.',
   },
   {
     id: 'macos-install',
@@ -88,19 +88,19 @@ const installationGuides = [
     lead: 'Intel or Apple silicon',
     steps: [
       'Choose Intel or Apple silicon to match your Mac.',
-      'Open the downloaded file. For a disk image, move VEYRA to Applications if prompted; for a ZIP, extract it first.',
-      'Open VEYRA and follow the setup steps.',
+      'Open the downloaded DMG and move VEYRA to Applications, or extract the ZIP and move the app there.',
+      'If macOS blocks the first launch because this preview is unsigned, open System Settings → Privacy & Security and use Open Anyway only after verifying the file came from this page.',
     ],
-    note: 'macOS may show a security notice if an app is not signed and notarized. The download details will say what has been verified; do not bypass a warning if you are unsure.',
+    note: 'This preview is not signed or notarized. macOS will show a security notice. Do not bypass a warning if you are unsure about the file.',
   },
   {
     id: 'linux-install',
     title: 'Linux',
     lead: '64-bit · choose the format for your distribution',
     steps: [
-      'Choose AppImage for a standalone application file, DEB for Debian/Ubuntu, or RPM for Fedora and compatible systems.',
-      'Open the downloaded package or follow the install steps for your Linux distribution.',
-      'For the compressed archive, extract the file before opening VEYRA.',
+      'AppImage: make the file executable with chmod +x Veyra-*.AppImage, then run it.',
+      'Debian/Ubuntu: install with sudo apt install ./Veyra-*.deb. Fedora/RPM: install with sudo dnf install ./Veyra-*.rpm.',
+      'Compressed archive: extract it, keep the files together, and run the VEYRA executable. Use chmod +x if the executable permission was lost.',
     ],
     note: 'Linux packages are not interchangeable. Choose the format for your distribution; VEYRA will not guess for you.',
   },
@@ -154,7 +154,7 @@ export default async function DownloadPage({
                   {release
                     ? `Stable v${release.version}`
                     : lookup.betaRelease
-                      ? 'Preview available · stable version coming soon'
+                      ? `Early Access v${lookup.betaRelease.version} available`
                       : 'Desktop installer coming soon'}
                 </span>
                 <span className="rounded-full border border-white/15 px-3 py-1.5 text-[#D3D8EA]">Windows · Mac · Linux</span>
@@ -165,7 +165,7 @@ export default async function DownloadPage({
                   href="#download-center"
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#8B78F1] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#7660E8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1330]"
                 >
-                  {release ? 'Choose your download' : 'See supported computers'} <ArrowDownToLine aria-hidden="true" className="h-4 w-4" />
+                  {release || lookup.betaRelease ? 'Choose your download' : 'See supported computers'} <ArrowDownToLine aria-hidden="true" className="h-4 w-4" />
                 </a>
                 <a
                   href="#installation"
