@@ -49,23 +49,25 @@ const SCENES = [
 function VideoTiles() {
   const tiles = [
     {
-      label: 'Interviewer',
+      label: 'Alex Morgan',
+      role: 'Interviewer',
       image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=640&q=85',
       alt: 'Illustrative interviewer portrait',
     },
     {
-      label: 'Candidate',
+      label: 'You',
+      role: 'Candidate',
       image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=640&q=85',
       alt: 'Illustrative candidate portrait',
     },
   ];
 
   return (
-    <div className="journey-env grid h-full grid-cols-2 gap-1.5 p-2">
-      {tiles.map((tile) => (
+    <div className="journey-env relative grid h-full grid-cols-2 gap-1.5 p-2">
+      {tiles.map((tile, index) => (
         <div
-          key={tile.label}
-          className="relative overflow-hidden rounded-lg bg-[#1A2140]"
+          key={tile.role}
+          className={`journey-video-tile journey-video-tile--${index === 0 ? 'interviewer' : 'candidate'} relative overflow-hidden rounded-lg bg-[#1A2140]`}
         >
           <Image
             src={tile.image}
@@ -73,14 +75,32 @@ function VideoTiles() {
             fill
             unoptimized
             sizes="(max-width: 700px) 45vw, 320px"
-            className="object-cover"
+            className="journey-video-image object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#080D20]/75 via-transparent to-transparent" />
-          <span className="absolute bottom-2 left-2 text-[10px] font-medium text-white/90">
-            {tile.label}
-          </span>
+          <div className="absolute inset-0 bg-gradient-to-t from-[#080D20]/85 via-transparent to-transparent" />
+          <div className="absolute bottom-2 left-2 right-2 flex items-end justify-between gap-2">
+            <span className="min-w-0">
+              <span className="block text-[8px] font-medium uppercase tracking-[0.13em] text-white/60">{tile.role}</span>
+              <span className="mt-0.5 block truncate text-[10px] font-semibold text-white">{tile.label}</span>
+            </span>
+            <span className="journey-speaking-indicator flex h-5 items-center gap-[2px] rounded-md bg-black/35 px-1.5 backdrop-blur">
+              {[0, 1, 2, 3, 4].map((bar) => <i key={bar} />)}
+            </span>
+          </div>
+          {index === 0 && (
+            <span className="absolute left-2 top-2 rounded-full border border-white/20 bg-black/35 px-2 py-1 text-[8px] font-semibold text-white/90 backdrop-blur">
+              Speaking
+            </span>
+          )}
         </div>
       ))}
+      <div className="journey-subtitle absolute bottom-[3.4rem] left-1/2 z-10 w-[82%] -translate-x-1/2 rounded-lg border border-white/15 bg-[#080D20]/85 px-3 py-2 text-center text-[9px] font-medium leading-4 text-white shadow-xl backdrop-blur">
+        “How did you approach the problem?”
+      </div>
+      <div className="absolute right-3 top-3 z-10 flex items-center gap-1.5 rounded-full border border-white/15 bg-[#080D20]/70 px-2 py-1 text-[8px] font-semibold text-white/85 backdrop-blur">
+        <span className="h-1.5 w-1.5 rounded-full bg-[#83D8B0]" />
+        INTERVIEW PREVIEW
+      </div>
     </div>
   );
 }
