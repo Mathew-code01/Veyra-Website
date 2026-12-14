@@ -119,6 +119,17 @@ export function HomepagePremium() {
       </div>
     </section>
 
+
+    <section className="bg-white py-10 sm:py-14">
+      <div className="mx-auto flex max-w-[1320px] flex-col gap-5 px-5 sm:px-8 lg:flex-row lg:items-center lg:justify-between lg:px-12">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7058D9]">Made for the questions that come up</p>
+          <p className="mt-2 text-[14px] leading-6 text-[#68738B]">Behavioural · Technical · Coding · System design · Case study · Communication</p>
+        </div>
+        <Link href="/features" className="inline-flex items-center gap-2 text-[13px] font-semibold text-[#6548D7] hover:text-[#4E35B6]">Explore all capabilities<ArrowRight className="h-4 w-4" /></Link>
+      </div>
+    </section>
+
     <section className="bg-[#F7F8FB] py-20 sm:py-24 lg:py-28">
       <div className="mx-auto grid max-w-[1320px] items-start gap-12 px-5 sm:px-8 lg:grid-cols-[0.78fr_1.22fr] lg:gap-20 lg:px-12">
         <Reveal><Intro eyebrow="A workflow that makes sense" title={<>From preparation to <span className="text-[#7058D9]">the conversation.</span></>} description="VEYRA is designed around the way candidates prepare: collect your evidence, practise your answers, then keep optional guidance close at hand." />
@@ -161,6 +172,36 @@ export function HomepagePremium() {
           </div></Reveal>)}
         </div>
         <p className="mt-6 text-center text-[11px] leading-5 text-[#9DA8C2]">Availability depends on your plan, provider configuration and device compatibility.</p>
+      </div>
+    </section>
+
+
+    <section className="bg-white py-20 sm:py-24">
+      <div className="mx-auto grid max-w-[1200px] gap-10 px-5 sm:px-8 lg:grid-cols-[0.72fr_1.28fr] lg:gap-20 lg:px-12">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7058D9]">Good to know</p>
+          <h2 className="mt-4 text-[30px] font-semibold leading-[1.12] tracking-[-0.04em] text-[#101936] sm:text-[38px]">A few things worth knowing.</h2>
+          <p className="mt-4 max-w-[360px] text-[14px] leading-7 text-[#68738B]">Clear answers about how VEYRA works, what it can access and how you stay in control.</p>
+          <Link href="/faq" className="mt-6 inline-flex items-center gap-2 text-[13px] font-semibold text-[#6548D7] hover:text-[#4E35B6]">Visit the full FAQ<ArrowRight className="h-4 w-4" /></Link>
+        </div>
+        <div className="divide-y divide-[#E7EAF1] border-y border-[#E7EAF1]">
+          <details className="group py-5" open>
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-semibold text-[#1B2643] marker:hidden">Does VEYRA listen or record automatically?<ChevronRight className="h-4 w-4 shrink-0 text-[#7058D9] transition-transform group-open:rotate-90" /></summary>
+            <p className="mt-3 max-w-[650px] text-[13px] leading-6 text-[#68738B]">No. Microphone and screen capture are off by default. You start and stop capture yourself in VEYRA Desktop, with its status kept visible.</p>
+          </details>
+          <details className="group py-5">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-semibold text-[#1B2643] marker:hidden">Can I use my own CV and project information?<ChevronRight className="h-4 w-4 shrink-0 text-[#7058D9] transition-transform group-open:rotate-90" /></summary>
+            <p className="mt-3 max-w-[650px] text-[13px] leading-6 text-[#68738B]">Yes. You can add candidate documents and choose the context available to a session. Confirmed facts remain separate from generated suggestions.</p>
+          </details>
+          <details className="group py-5">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-semibold text-[#1B2643] marker:hidden">Do I need to configure an AI provider?<ChevronRight className="h-4 w-4 shrink-0 text-[#7058D9] transition-transform group-open:rotate-90" /></summary>
+            <p className="mt-3 max-w-[650px] text-[13px] leading-6 text-[#68738B]">Not necessarily. VEYRA offers a hosted option, with credits, supported provider keys and compatible local models available depending on your plan and setup.</p>
+          </details>
+          <details className="group py-5">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-semibold text-[#1B2643] marker:hidden">Can I use VEYRA on Windows, macOS and Linux?<ChevronRight className="h-4 w-4 shrink-0 text-[#7058D9] transition-transform group-open:rotate-90" /></summary>
+            <p className="mt-3 max-w-[650px] text-[13px] leading-6 text-[#68738B]">VEYRA Desktop provides builds for Windows, macOS and Linux. The available installer depends on your operating system and processor architecture.</p>
+          </details>
+        </div>
       </div>
     </section>
 
