@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowRight,
@@ -14,6 +13,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { HeroLiveStage } from '@/components/marketing/sections/hero-live-stage';
 import { Eyebrow } from '@/components/marketing/section-heading';
 import { StaggerCard, StaggerGrid } from '@/components/marketing/motion-primitives';
 
@@ -116,87 +116,7 @@ export function HeroSection() {
           </div>
         </div>
 
-        <motion.div
-          initial={reduceMotion ? false : { opacity: 0, y: 24, scale: 0.985 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: true, amount: 0.12 }}
-          transition={{ duration: 0.75, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-          className="relative mx-auto mt-14 max-w-[1160px] sm:mt-16"
-        >
-          <div className="absolute -inset-x-8 bottom-8 top-12 rounded-[36px] bg-[radial-gradient(ellipse_at_center,rgba(107,79,224,0.12),transparent_70%)] blur-2xl" />
-
-          <div className="relative rounded-[22px] border border-[#E1E2EF] bg-white p-2.5 shadow-[0_34px_90px_rgba(26,31,67,0.15)] sm:rounded-[26px] sm:p-3.5">
-            <div className="flex h-9 items-center justify-between px-2 sm:px-3">
-              <div className="flex items-center gap-1.5" aria-hidden="true">
-                <span className="h-2 w-2 rounded-full bg-[#F08B83]" />
-                <span className="h-2 w-2 rounded-full bg-[#E9C36A]" />
-                <span className="h-2 w-2 rounded-full bg-[#79C89B]" />
-              </div>
-              <span className="text-[9px] font-semibold uppercase tracking-[0.18em] text-[#98A0B4] sm:text-[10px]">
-                VEYRA DESKTOP · YOUR WORKSPACE
-              </span>
-              <span className="w-8" />
-            </div>
-
-            <div className="relative overflow-hidden rounded-[15px] border border-[#E7E8F0] bg-[#F3F5FA]">
-              <Image
-                src="/images/desktop/dashboard-overview.png"
-                alt="VEYRA Desktop dashboard showing the interview preparation workspace"
-                width={1600}
-                height={1067}
-                priority
-                unoptimized
-                className="h-auto w-full object-cover object-top"
-              />
-            </div>
-          </div>
-
-          <motion.div
-            initial={reduceMotion ? false : { opacity: 0, x: -18, y: 12 }}
-            whileInView={{ opacity: 1, x: 0, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.24 }}
-            className="absolute -bottom-8 left-2 z-20 hidden w-[230px] overflow-hidden rounded-[17px] border-[5px] border-white bg-white shadow-[0_20px_50px_rgba(18,25,55,0.22)] sm:block min-[900px]:-left-10 min-[900px]:w-[260px]"
-          >
-            <div className="relative aspect-[4/5] overflow-hidden bg-[#E8E5F5]">
-              <Image
-                src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=700&q=85"
-                alt="Professional preparing at a laptop in a bright, modern workspace"
-                fill
-                unoptimized
-                sizes="260px"
-                className="object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#101936]/75 via-transparent to-transparent" />
-              <div className="absolute bottom-3 left-3 right-3">
-                <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-white/70">Your next conversation</p>
-                <p className="mt-1 text-[14px] font-semibold leading-5 text-white">Prepared, not scripted.</p>
-              </div>
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={reduceMotion ? false : { opacity: 0, x: 18, y: 12, scale: 0.97 }}
-            whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.32 }}
-            className="absolute -bottom-7 right-3 z-20 w-[42%] max-w-[320px] overflow-hidden rounded-[14px] border-[4px] border-white bg-white shadow-[0_20px_48px_rgba(18,25,55,0.24)] sm:-right-2 min-[900px]:-right-7"
-          >
-            <Image
-              src="/images/desktop/live-copilot-overlay.png"
-              alt="VEYRA Live Copilot compact desktop overlay with visible capture controls"
-              width={640}
-              height={480}
-              unoptimized
-              className="h-auto w-full"
-            />
-          </motion.div>
-
-          <div className="absolute -right-1 top-7 z-20 hidden items-center gap-2 rounded-full border border-[#E6E2F5] bg-white/95 px-3 py-2 text-[10px] font-semibold text-[#35405D] shadow-[0_10px_28px_rgba(18,25,55,0.10)] backdrop-blur sm:inline-flex min-[900px]:-right-4">
-            <span className="h-2 w-2 rounded-full bg-[#2AA879]" />
-            Your context stays in view
-          </div>
-        </motion.div>
+        <HeroLiveStage />
 
         <StaggerGrid className="mx-auto mt-20 grid max-w-[1100px] gap-4 sm:grid-cols-3 sm:gap-5 min-[900px]:mt-24">
           {HERO_CARDS.map(({ icon: Icon, title, body, href }) => (
