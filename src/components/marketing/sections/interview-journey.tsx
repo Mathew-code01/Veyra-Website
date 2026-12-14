@@ -291,7 +291,7 @@ export function InterviewJourneySection() {
         <div className="relative mx-auto grid min-h-[100svh] max-w-[1280px] items-center gap-10 px-5 py-16 min-[700px]:px-12 min-[900px]:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] min-[900px]:py-20">
           <div className="relative min-h-[220px]">
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#9A85F5]">
-              02 / A live session, in sequence
+              07 / A live session, in sequence
             </p>
             <h2 id="interview-journey-heading" className="sr-only">
               How VEYRA assists during a live interview
