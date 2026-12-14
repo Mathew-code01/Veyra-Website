@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
+import Image from 'next/image';
 import { Check, FileText, MicOff, Sparkles } from 'lucide-react';
 import { gsap, registerGsap, useGSAP } from '@/lib/gsap-client';
 
@@ -46,20 +47,36 @@ const SCENES = [
 ] as const;
 
 function VideoTiles() {
+  const tiles = [
+    {
+      label: 'Interviewer',
+      image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=640&q=85',
+      alt: 'Illustrative interviewer portrait',
+    },
+    {
+      label: 'Candidate',
+      image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=640&q=85',
+      alt: 'Illustrative candidate portrait',
+    },
+  ];
+
   return (
     <div className="journey-env grid h-full grid-cols-2 gap-1.5 p-2">
-      {[
-        { initials: 'R', label: 'Interviewer' },
-        { initials: 'You', label: 'Candidate' },
-      ].map((tile) => (
+      {tiles.map((tile) => (
         <div
           key={tile.label}
-          className="relative grid place-items-center overflow-hidden rounded-lg bg-[#1A2140]"
+          className="relative overflow-hidden rounded-lg bg-[#1A2140]"
         >
-          <span className="grid h-12 w-12 place-items-center rounded-full bg-white/10 text-sm font-semibold text-white/80">
-            {tile.initials}
-          </span>
-          <span className="absolute bottom-2 left-2 text-[10px] font-medium text-white/55">
+          <Image
+            src={tile.image}
+            alt={tile.alt}
+            fill
+            unoptimized
+            sizes="(max-width: 700px) 45vw, 320px"
+            className="object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#080D20]/75 via-transparent to-transparent" />
+          <span className="absolute bottom-2 left-2 text-[10px] font-medium text-white/90">
             {tile.label}
           </span>
         </div>
