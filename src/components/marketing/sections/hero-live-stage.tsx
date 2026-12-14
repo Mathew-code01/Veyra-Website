@@ -38,7 +38,7 @@ export function HeroLiveStage() {
               <span className="h-2.5 w-2.5 rounded-full bg-[#79C89B]" />
             </div>
             <div className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.2em] text-[#8790A8] sm:text-[10px]">
-              <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#F0EDFF] text-[#6548D7]">V</span>
+              <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#F0EDFF]"><Image src="/brand/veyra-mark.svg" alt="" width={17} height={17} /></span>
               VEYRA DESKTOP <span className="text-[#C4C8D5]">/</span> SESSION PREVIEW
             </div>
             <span className="w-8" />
