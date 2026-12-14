@@ -13,7 +13,7 @@ export function MidConversationSection() {
       <div className="mx-auto max-w-[1280px] px-5 min-[700px]:px-12">
         <ScrollReveal>
           <SectionHeading
-            eyebrow="03 / Mid-conversation"
+            eyebrow="02 / Core capabilities"
             title={
               <>
                 Everything You Need, <span className="text-veyra-indigo">Mid-Conversation</span>
