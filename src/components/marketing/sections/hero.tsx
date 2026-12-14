@@ -12,7 +12,6 @@ import {
   MicOff,
   Play,
   ShieldCheck,
-  Sparkles,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Eyebrow } from '@/components/marketing/section-heading';
