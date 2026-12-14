@@ -146,7 +146,7 @@ export function PricingOptionsSection() {
       <div className="mx-auto max-w-[1280px] px-5 min-[700px]:px-12">
         <ScrollReveal>
           <SectionHeading
-            eyebrow="07 / Ways to run AI"
+            eyebrow="06 / Ways to run AI"
             title={
               <>
                 <span className="text-veyra-indigo">Flexible</span> AI &amp; Pricing Choices
