@@ -129,7 +129,7 @@
     @apply border-border outline-ring/50;
   }
   html {
-    scroll-behavior: auto;
+    scroll-behavior: smooth;
     @apply font-sans;
   }
   body {
@@ -270,5 +270,53 @@
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* Interview scene: restrained motion that makes the preview feel like a conversation. */
+.journey-video-image {
+  animation: journey-camera-drift 13s ease-in-out infinite alternate;
+  transform-origin: center;
+}
+.journey-video-tile--candidate .journey-video-image {
+  animation-delay: -5s;
+}
+.journey-speaking-indicator i {
+  display: block;
+  width: 2px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.92);
+  animation: journey-speaking 680ms ease-in-out infinite alternate;
+}
+.journey-speaking-indicator i:nth-child(2) { animation-delay: 110ms; }
+.journey-speaking-indicator i:nth-child(3) { animation-delay: 220ms; }
+.journey-speaking-indicator i:nth-child(4) { animation-delay: 330ms; }
+.journey-speaking-indicator i:nth-child(5) { animation-delay: 440ms; }
+.journey-subtitle {
+  animation: journey-caption-in 700ms var(--ease-out) both, journey-caption-breathe 4s ease-in-out 900ms infinite;
+}
+@keyframes journey-camera-drift {
+  from { transform: scale(1.02) translate3d(-.4%, 0, 0); }
+  to { transform: scale(1.09) translate3d(.7%, -1%, 0); }
+}
+@keyframes journey-speaking {
+  from { height: 3px; opacity: .55; }
+  to { height: 12px; opacity: 1; }
+}
+@keyframes journey-caption-in {
+  from { opacity: 0; transform: translate(-50%, 8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+@keyframes journey-caption-breathe {
+  0%, 100% { border-color: rgba(255,255,255,.15); }
+  50% { border-color: rgba(185,169,255,.55); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journey-video-image,
+  .journey-speaking-indicator i,
+  .journey-subtitle {
+    animation: none !important;
   }
 }
