@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -10,7 +11,7 @@ function Reveal({ children, className = '', delay = 0 }: { children: React.React
   return <motion.div initial={reduced ? false : { opacity: 0, y: 16 }} whileInView={reduced ? undefined : { opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={{ duration: 0.48, delay, ease: [0.22, 1, 0.36, 1] }} className={className}>{children}</motion.div>;
 }
 
-function Intro({ eyebrow, title, description, centered = false }: { eyebrow: string; title: React.ReactNode; description: string; centered?: boolean }) {
+function Intro({ eyebrow, title, description, centered = false }: { eyebrow: string; title: ReactNode; description: string; centered?: boolean }) {
   return <div className={centered ? 'mx-auto max-w-[720px] text-center' : 'max-w-[620px]'}>
     <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#7058D9]">{eyebrow}</p>
     <h2 className="mt-4 text-balance text-[30px] font-semibold leading-[1.12] tracking-[-0.045em] text-[#101936] sm:text-[38px] lg:text-[46px]">{title}</h2>
