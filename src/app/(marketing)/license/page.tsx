@@ -112,6 +112,7 @@ const sections = [
       'The current Early Access Windows packages are not code-signed. Windows SmartScreen may therefore warn that the publisher is unrecognised, and the file’s publisher identity is not verified. The release manifest records whether the Windows packages were signed.',
       'macOS and Linux packages may also be unsigned or unnotarised, depending on the release. macOS Gatekeeper may block first launch, and Linux packages may require you to mark an AppImage as executable.',
       'Do not disable SmartScreen, Gatekeeper or other operating-system protections to force an install. Verify the SHA-256 checksum against the published manifest and only install a package you obtained from the official release page. If you are unsure about a file, do not run it.',
+      'This page states the signing status of the build honestly. It is not a code-signing certificate, it does not make an unsigned package trusted, and it does not verify the publisher identity of any file you download. Only the operating system’s own signature check can do that, and it reports these builds as unsigned.',
     ],
   },
   {
