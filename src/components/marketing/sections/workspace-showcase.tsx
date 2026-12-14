@@ -28,7 +28,7 @@ export function WorkspaceShowcaseSection() {
             <div className="grid items-center gap-8 p-7 min-[900px]:grid-cols-12 min-[900px]:p-10">
               <div className="min-[900px]:col-span-5">
                 <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#5638C4]">
-                  VEYRA Desktop v0.5.7 · Captured UI
+                  VEYRA Desktop · Captured UI
                 </span>
                 <h3 className="mt-3 text-[26px] font-bold text-[#0F1B3D]">Native Desktop App</h3>
                 <p className="mt-3 text-sm leading-6 text-[#3B4766]">

@@ -19,6 +19,7 @@ export default function robots(): MetadataRoute.Robots {
           '/contact',
           '/terms',
           '/privacy',
+          '/license',
           '/ai-configuration',
           '/live-copilot',
         ],

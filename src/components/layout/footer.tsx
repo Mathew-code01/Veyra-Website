@@ -33,6 +33,7 @@ const FOOTER_GROUPS = [
     links: [
       { href: '/terms', label: 'Terms of service' },
       { href: '/privacy', label: 'Privacy policy' },
+      { href: '/license', label: 'Licence & notices' },
     ],
   },
 ];
