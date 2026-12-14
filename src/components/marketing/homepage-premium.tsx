@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, AudioLines, BookOpenCheck, Check, ChevronRight, CircleOff, Cpu, FileText, Fingerprint, Laptop, LockKeyhole, MessageSquareText, Monitor, ShieldCheck, Sparkles, Workflow } from 'lucide-react';
 
-function Reveal({ children, className = '', delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
+function Reveal({ children, className = '', delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
   const reduced = useReducedMotion();
   return <motion.div initial={reduced ? false : { opacity: 0, y: 16 }} whileInView={reduced ? undefined : { opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={{ duration: 0.48, delay, ease: [0.22, 1, 0.36, 1] }} className={className}>{children}</motion.div>;
 }
