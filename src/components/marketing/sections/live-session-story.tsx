@@ -284,7 +284,7 @@ export function LiveSessionStorySection() {
     <section id="live-session" className="border-y border-border bg-[#F7F8FC] py-16 min-[900px]:py-24">
       <div className="mx-auto max-w-[1280px] px-5 min-[700px]:px-12">
         <SectionHeading
-          eyebrow="03 / Inside VEYRA Desktop"
+          eyebrow="04 / Inside VEYRA Desktop"
           title={
             <>
               One session, <span className="text-veyra-indigo">four deliberate moments</span>
