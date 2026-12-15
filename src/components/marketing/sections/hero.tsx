@@ -29,7 +29,7 @@ const EASE = MOTION.ease.out;
 const HERO_PILLS = [
   { icon: Cpu, label: 'Cloud · BYOK · Local AI' },
   { icon: MicOff, label: 'Capture off by default' },
-  { icon: ShieldCheck, label: 'Your context stays yours' },
+  { icon: ShieldCheck, label: 'Context you choose' },
 ];
 
 const HERO_CARDS = [
@@ -132,7 +132,7 @@ export function HeroSection() {
           >
             Your Privacy-First
             <span className="mt-1 block bg-gradient-to-r from-[#8069EC] via-[#6548D7] to-[#4932AE] bg-clip-text pb-1 text-transparent">
-              AI Interview Copilot.
+              AI Interview Copilot
             </span>
           </motion.h1>
 
