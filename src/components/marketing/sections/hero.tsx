@@ -11,6 +11,7 @@ import {
   type Variants,
 } from 'framer-motion';
 import {
+  ArrowDown,
   ArrowRight,
   Cpu,
   FileText,
@@ -265,7 +266,17 @@ export function HeroSection() {
           </motion.div>
         </motion.div>
 
-        <StaggerGrid className="mx-auto mt-16 grid max-w-[1100px] gap-4 sm:grid-cols-3 sm:gap-5 min-[900px]:mt-20">
+        <div className="mt-10 flex justify-center">
+          <Link
+            href="#interview-journey"
+            className="group inline-flex items-center gap-2 rounded-full border border-[#E7E3F3] bg-white/80 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#707A92] shadow-[0_6px_18px_rgba(15,27,61,0.04)] transition-all hover:-translate-y-0.5 hover:border-[#CFC7F2] hover:text-[#6548D7]"
+          >
+            See the Copilot in context
+            <ArrowDown aria-hidden="true" className="h-3.5 w-3.5 transition-transform group-hover:translate-y-0.5" />
+          </Link>
+        </div>
+
+        <StaggerGrid className="mx-auto mt-14 grid max-w-[1100px] gap-4 sm:grid-cols-3 sm:gap-5 min-[900px]:mt-20">
           {HERO_CARDS.map(({ icon: Icon, title, body, href }) => (
             <StaggerCard key={title}>
               <Link
