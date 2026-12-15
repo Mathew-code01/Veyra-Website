@@ -18,6 +18,9 @@ export default defineConfig({
     testTimeout: 60000,
     // Increase hook timeout for long async hooks
     hookTimeout: 30000,
+    // Keep worker startup predictable on developer machines with 2–4 CPU threads.
+    maxWorkers: 2,
+    minWorkers: 1,
   },
 
 });
