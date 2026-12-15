@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { Check, FileText, MicOff, Sparkles } from 'lucide-react';
-import { useReducedMotion } from 'framer-motion';
+import { useInView, useReducedMotion } from 'framer-motion';
 import { gsap, registerGsap, useGSAP } from '@/lib/gsap-client';
 
 registerGsap();
@@ -51,6 +51,8 @@ function VideoTiles() {
   const [activeSpeaker, setActiveSpeaker] = useState(0);
   const [captionIndex, setCaptionIndex] = useState(0);
   const reduceMotion = useReducedMotion();
+  const previewRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(previewRef, { amount: 0.2 });
   const captions = [
     '“Tell me about a time you handled a difficult production incident.”',
     '“I started by isolating the impact and communicating the rollback plan.”',
@@ -72,7 +74,7 @@ function VideoTiles() {
   ];
 
   useEffect(() => {
-    if (reduceMotion) return;
+    if (reduceMotion || !inView) return;
     const speakerTimer = window.setInterval(() => {
       setActiveSpeaker((current) => (current === 0 ? 1 : 0));
     }, 4200);
@@ -83,10 +85,10 @@ function VideoTiles() {
       window.clearInterval(speakerTimer);
       window.clearInterval(captionTimer);
     };
-  }, [captions.length, reduceMotion]);
+  }, [captions.length, inView, reduceMotion]);
 
   return (
-    <div className="journey-env relative flex h-full flex-col bg-[#080E22] p-2.5 sm:p-3">
+    <div ref={previewRef} className="journey-env relative flex h-full flex-col bg-[#080E22] p-2.5 sm:p-3">
       <div className="mb-2.5 flex items-center justify-between px-1">
         <div className="flex items-center gap-2">
           <span className="flex h-6 w-6 items-center justify-center rounded-md bg-white/10 text-[9px] font-bold text-white">V</span>
