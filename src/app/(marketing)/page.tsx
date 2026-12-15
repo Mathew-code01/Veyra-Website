@@ -18,12 +18,12 @@ export default function HomePage() {
       <Header />
       <main>
         <HeroSection />
+        <InterviewJourneySection />
         <MidConversationSection />
         <LiveSessionStorySection />
         <PrivacyAdvantageSection />
         <WorkspaceShowcaseSection />
         <PricingOptionsSection />
-        <InterviewJourneySection />
         <WorkflowLifecycleSection />
         <FaqSplitSection />
         <ResponsibleUseSection />
