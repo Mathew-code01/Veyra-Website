@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { Check, FileText, MicOff, Sparkles } from 'lucide-react';
+import { useReducedMotion } from 'framer-motion';
 import { gsap, registerGsap, useGSAP } from '@/lib/gsap-client';
 
 registerGsap();
@@ -49,6 +50,7 @@ const SCENES = [
 function VideoTiles() {
   const [activeSpeaker, setActiveSpeaker] = useState(0);
   const [captionIndex, setCaptionIndex] = useState(0);
+  const reduceMotion = useReducedMotion();
   const captions = [
     '“Tell me about a time you handled a difficult production incident.”',
     '“I started by isolating the impact and communicating the rollback plan.”',
@@ -70,6 +72,7 @@ function VideoTiles() {
   ];
 
   useEffect(() => {
+    if (reduceMotion) return;
     const speakerTimer = window.setInterval(() => {
       setActiveSpeaker((current) => (current === 0 ? 1 : 0));
     }, 4200);
@@ -80,7 +83,7 @@ function VideoTiles() {
       window.clearInterval(speakerTimer);
       window.clearInterval(captionTimer);
     };
-  }, [captions.length]);
+  }, [captions.length, reduceMotion]);
 
   return (
     <div className="journey-env relative flex h-full flex-col bg-[#080E22] p-2.5 sm:p-3">
@@ -214,7 +217,7 @@ function EvidenceStack() {
 
 function GuidanceCard() {
   return (
-    <div className="journey-guidance absolute bottom-4 right-4 w-[min(100%,280px)] rounded-xl border border-[#6B4FE0]/35 bg-[#16122C] p-3.5 shadow-[0_16px_40px_rgba(0,0,0,0.35)] min-[700px]:bottom-5 min-[700px]:right-5">
+    <div className="journey-guidance absolute right-4 top-[8.5rem] w-[min(100%,280px)] rounded-xl border border-[#6B4FE0]/35 bg-[#16122C] p-3.5 shadow-[0_16px_40px_rgba(0,0,0,0.35)] min-[700px]:right-5">
       <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#B9A9FF]">
         <Sparkles aria-hidden="true" className="h-3 w-3" />
         AI suggestion · labelled
