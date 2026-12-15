@@ -80,7 +80,7 @@ export function PrivacyAdvantageSection() {
         <div className="mx-auto max-w-[1280px] px-5 min-[700px]:px-12">
           <ScrollReveal>
             <SectionHeading
-              eyebrow="04 / Privacy by design"
+              eyebrow="05 / Privacy by design"
               light
               align="center"
               className="mx-auto max-w-[700px]"
