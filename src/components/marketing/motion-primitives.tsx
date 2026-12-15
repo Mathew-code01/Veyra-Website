@@ -80,10 +80,11 @@ export function StaggerCard({
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0.92, y: 12 },
+        hidden: { opacity: 0, y: 22, scale: 0.985 },
         visible: {
           opacity: 1,
           y: 0,
+          scale: 1,
           transition: {
             duration: reduceMotion ? 0 : MOTION.duration.slow,
             ease: MOTION.ease.out,
@@ -94,10 +95,10 @@ export function StaggerCard({
         reduceMotion
           ? undefined
           : {
-              y: -6,
-              rotateX: 2,
+              y: -5,
+              rotateX: 1.5,
               rotateY: -1.25,
-              scale: 1.008,
+              scale: 1.006,
               transition: { type: 'spring', stiffness: 280, damping: 22 },
             }
       }
