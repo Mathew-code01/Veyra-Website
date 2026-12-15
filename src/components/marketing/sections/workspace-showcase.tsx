@@ -11,7 +11,7 @@ export function WorkspaceShowcaseSection() {
       <div className="mx-auto max-w-[1280px] px-5 min-[700px]:px-12">
         <ScrollReveal>
           <SectionHeading
-            eyebrow="05 / The workspace"
+            eyebrow="06 / The workspace"
             align="center"
             title={
               <>
