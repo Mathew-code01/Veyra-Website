@@ -17,14 +17,16 @@ export function Eyebrow({
   return (
     <p
       className={[
-        'inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.18em]',
-        light ? 'text-[#B9A9FF]' : 'text-veyra-indigo',
+        'inline-flex items-center gap-2.5 rounded-full border px-3.5 py-2 text-[10px] font-bold uppercase tracking-[0.17em] shadow-[0_5px_18px_rgba(15,27,61,0.035)]',
+        light
+          ? 'border-white/15 bg-white/[0.045] text-[#C9BEFF]'
+          : 'border-[#E8E3F8] bg-white text-veyra-indigo',
         className,
       ]
         .filter(Boolean)
         .join(' ')}
     >
-      <span aria-hidden="true" className="h-px w-6 shrink-0 bg-current opacity-70" />
+      <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-current shadow-[0_0_0_3px_currentColor] opacity-70" />
       {children}
     </p>
   );
@@ -64,7 +66,7 @@ export function SectionHeading({
       <h2
         id={id}
         className={[
-          'text-balance mt-4 text-[30px] font-bold leading-[1.12] tracking-tight min-[900px]:text-[42px]',
+          'text-balance mt-5 text-[30px] font-bold leading-[1.08] tracking-[-0.045em] min-[900px]:text-[44px]',
           light ? 'text-white' : 'text-veyra-navy',
         ].join(' ')}
       >
@@ -73,7 +75,7 @@ export function SectionHeading({
       {description ? (
         <p
           className={[
-            'mt-3 text-[16px] leading-[1.6]',
+            'mx-auto mt-4 max-w-[680px] text-[15px] leading-[1.75] sm:text-[16px]',
             light ? 'text-slate-300' : 'text-[#3B4766]',
           ].join(' ')}
         >
