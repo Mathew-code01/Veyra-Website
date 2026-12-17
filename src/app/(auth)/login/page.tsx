@@ -19,9 +19,33 @@ const LoginSchema = z.object({
   csrfToken: z.string().min(1, 'Security token is required'),
 });
 
+const FRIENDLY_AUTH_ERRORS: Record<string, string> = {
+  invalid_oauth_response:
+    'That sign-in response was invalid or expired. Please try signing in again.',
+  oauth_callback_failed:
+    'We could not complete sign-in with that provider. Please try again or use email and password.',
+  access_denied:
+    'Sign-in was cancelled. You can try again whenever you are ready.',
+  invalid_desktop_request:
+    'That desktop sign-in request was invalid. Return to VEYRA Desktop and start again.',
+  provider_not_configured:
+    'That sign-in provider is not configured yet. Please use email and password.',
+};
+
+function getFriendlyAuthError(code: string | null): string | null {
+  if (!code) return null;
+  const trimmed = code.trim();
+  if (!trimmed) return null;
+  return (
+    FRIENDLY_AUTH_ERRORS[trimmed.toLowerCase()] ??
+    'We could not complete sign-in. Please try again or use email and password.'
+  );
+}
+
 export default function LoginPage() {
   const [redirectTo, setRedirectTo] = useState('/dashboard');
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [csrfToken, setCsrfToken] = useState<string>('');
 
   const form = useForm<z.infer<typeof LoginSchema>>({
@@ -35,6 +59,13 @@ export default function LoginPage() {
     const emailParam = params.get('email');
     if (emailParam) {
       form.setValue('email', emailParam);
+    }
+    const friendlyError = getFriendlyAuthError(params.get('error'));
+    if (friendlyError) {
+      setError(friendlyError);
+    }
+    if (params.get('verified') === '1') {
+      setNotice('Your email address is verified. You can sign in now.');
     }
     // Fetch CSRF token
     fetch('/api/csrf-token')
@@ -74,6 +105,12 @@ export default function LoginPage() {
         <p className="text-muted-foreground text-sm mb-8">
           Sign in to your VEYRA account.
         </p>
+
+        {notice && !error && (
+          <div role="status" className="mb-6 flex gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+            <p className="leading-snug">{notice}</p>
+          </div>
+        )}
 
         {error && (
           <div role="alert" className="mb-6 flex gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">

@@ -287,13 +287,14 @@ export function Header({ theme = 'light' }: { theme?: HeaderTheme }) {
             {!isLoading &&
               (isAuthenticated ? (
                 <>
-                  <Link href="/download">
+                  <Link href="/dashboard">
                     <Button
-                      variant="outline"
                       size="sm"
-                      className={`h-9 rounded-full px-3.5 text-[13px] font-medium ${tone.outline}`}
+                      className={`h-9 rounded-full px-4 text-[13px] font-semibold text-white ${
+                        isDark ? 'bg-[#8B78F1] hover:bg-[#7660E8]' : 'bg-[#6B4FE0] hover:bg-[#5638C4]'
+                      }`}
                     >
-                      Download
+                      Open VEYRA
                     </Button>
                   </Link>
                   <div className="relative" ref={accountRef}>
@@ -305,7 +306,11 @@ export function Header({ theme = 'light' }: { theme?: HeaderTheme }) {
                           ? 'border-white/20 bg-white/10 hover:bg-white/[0.15]'
                           : 'border-[#E4E7F0] bg-white hover:bg-[#F7F8FC]'
                       }`}
-                      aria-label="Open account menu"
+                      aria-label={
+                        session?.user?.email
+                          ? `Open account menu for ${session.user.email}`
+                          : 'Open account menu'
+                      }
                       aria-expanded={accountMenuOpen}
                       aria-controls="account-navigation"
                     >
@@ -462,6 +467,18 @@ export function Header({ theme = 'light' }: { theme?: HeaderTheme }) {
                 <div className={`mt-3 space-y-2 border-t pt-3 ${tone.menuDivider}`}>
                   {isAuthenticated ? (
                     <>
+                      <Link
+                        href="/dashboard"
+                        onClick={closeMobileMenu}
+                        className={`block rounded-full px-3 py-2.5 text-center text-sm font-semibold text-white ${
+                          isDark ? 'bg-[#8B78F1] hover:bg-[#7660E8]' : 'bg-[#6B4FE0] hover:bg-[#5638C4]'
+                        }`}
+                      >
+                        Open VEYRA
+                      </Link>
+                      <p className="px-3 pt-2 text-xs text-muted-foreground break-all">
+                        Signed in as {session?.user?.email || 'your account'}
+                      </p>
                       <Link
                         href="/dashboard"
                         onClick={closeMobileMenu}

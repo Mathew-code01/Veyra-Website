@@ -3,8 +3,15 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { VeyraPlatformClient } from '@/services/platform/client';
-import { apiBaseUrl } from '@/lib/env';
-import { clearOAuthStateCookie, clearTokenCookies, writeOAuthStateCookie, writeOAuthRedirectCookie, writeTokenCookies } from '@/services/platform/auth';
+import { apiBaseUrl, appUrl } from '@/lib/env';
+import {
+  clearOAuthStateCookie,
+  clearTokenCookies,
+  writeOAuthStateCookie,
+  writeOAuthRedirectCookie,
+  writeOAuthVerifierCookie,
+  writeTokenCookies,
+} from '@/services/platform/auth';
 import { isTrustedRedirect } from '@/lib/security/redirects';
 import { userFriendlyMessage, normalizeError } from '@/services/platform/errors';
 import { consumeCsrfToken } from '@/lib/security/csrf';
@@ -148,18 +155,27 @@ export async function refreshSessionAction() {
 export async function passwordRecoveryAction(formData: FormData) {
   const csrfToken = formData.get('csrfToken') as string | null;
   if (!(await consumeCsrfToken(csrfToken))) {
-    return { success: true, message: 'If an account exists, a recovery link has been sent.' };
+    return {
+      success: false,
+      error: 'Your request expired. Refresh the page and try again.',
+    };
   }
 
-  const email = formData.get('email') as string;
+  const email = (formData.get('email') as string | null)?.trim() ?? '';
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { success: false, error: 'Enter a valid email address.' };
+  }
+
   const client = getClient();
   try {
     await client.passwordRecovery(email);
-    return { success: true, message: 'If an account exists, a recovery link has been sent.' };
-  } catch (err: any) {
+  } catch {
     // Always return success to prevent account enumeration
-    return { success: true, message: 'If an account exists, a recovery link has been sent.' };
   }
+  return {
+    success: true,
+    message: 'If an account exists, a recovery link has been sent.',
+  };
 }
 
 export async function oauthStartAction(formData: FormData) {
@@ -176,17 +192,28 @@ export async function oauthStartAction(formData: FormData) {
   const redirectValue = String(formData.get('redirectTo') ?? '/dashboard');
   const safeRedirect = isTrustedRedirect(redirectValue) ? redirectValue : '/dashboard';
   const client = getClient();
-  // Platform's authorization schema accepts only absolute redirect URLs and
-  // currently routes OAuth through the Website callback configured in Supabase.
-  // The local post-login destination is handled by that callback, not Platform.
+  // Platform builds the Supabase-hosted OAuth URL and appends its signed
+  // state to the allowlisted Website callback. The local post-login
+  // destination remains handled by that callback, not Platform.
   let result: Awaited<ReturnType<VeyraPlatformClient['oauthAuthorize']>>;
   try {
-    result = await client.oauthAuthorize({ provider });
+    result = await client.oauthAuthorize({
+      provider,
+      redirectTo: `${appUrl.replace(/\/$/, '')}/callback`,
+    });
   } catch (error) {
     const normalized = normalizeError(error, 'Unable to start provider sign-in.');
     return { error: userFriendlyMessage(normalized), code: normalized.code };
   }
-  writeOAuthStateCookie(await cookies(), result.state);
-  writeOAuthRedirectCookie(await cookies(), safeRedirect);
+  if (!result.codeVerifier) {
+    return {
+      error: 'Provider sign-in is not available right now. Please use email and password or try again later.',
+      code: 'OAUTH_CONFIGURATION_ERROR',
+    };
+  }
+  const cookieStore = await cookies();
+  writeOAuthStateCookie(cookieStore, result.state);
+  writeOAuthVerifierCookie(cookieStore, result.codeVerifier);
+  writeOAuthRedirectCookie(cookieStore, safeRedirect);
   redirect(result.authorizationUrl);
 }

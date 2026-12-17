@@ -1,34 +1,61 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { passwordRecoveryAction } from '@/app/(auth)/actions';
-import { Mail, CheckCircle2 } from 'lucide-react';
+import { Mail, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { VeyraLogo } from '@/components/marketing/logo';
 import { AuthLayout } from '@/components/auth/AuthLayout';
 
 const ForgotSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
+  csrfToken: z.string().min(1, 'Security token is required'),
 });
 
 export default function ForgotPasswordPage() {
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [csrfToken, setCsrfToken] = useState('');
   const form = useForm<z.infer<typeof ForgotSchema>>({
     resolver: zodResolver(ForgotSchema),
-    defaultValues: { email: '' },
+    defaultValues: { email: '', csrfToken: '' },
   });
+
+  useEffect(() => {
+    const emailParam = new URLSearchParams(window.location.search).get('email');
+    if (emailParam) {
+      form.setValue('email', emailParam);
+    }
+    fetch('/api/csrf-token', { cache: 'no-store' })
+      .then((res) => res.json())
+      .then((data: { token?: string }) => {
+        if (data.token) {
+          setCsrfToken(data.token);
+          form.setValue('csrfToken', data.token);
+        }
+      })
+      .catch(() => {
+        // Surfaced when the user submits: the token field validates as missing.
+      });
+  }, [form]);
 
   const onSubmit = async (data: z.infer<typeof ForgotSchema>) => {
     setSubmitting(true);
+    setError(null);
     const fd = new FormData();
     fd.append('email', data.email);
+    fd.append('csrfToken', data.csrfToken);
     const result = await passwordRecoveryAction(fd);
     setSubmitting(false);
+    if (result && 'error' in result && result.error) {
+      setError(result.error);
+      return;
+    }
     setMessage(result?.message ?? 'If an account exists with that email, a password reset link has been sent.');
   };
 
@@ -54,8 +81,16 @@ export default function ForgotPasswordPage() {
           </div>
         )}
 
+        {error && (
+          <div role="alert" className="mb-6 flex gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+            <AlertCircle className="h-5 w-5 shrink-0 text-rose-600 mt-0.5" />
+            <div className="leading-snug">{error}</div>
+          </div>
+        )}
+
         {!message && (
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+            <input type="hidden" name="csrfToken" value={csrfToken} />
             <div className="space-y-2">
               <label htmlFor="email" className="text-sm font-medium">
                 Email address

@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   clearOAuthStateCookie,
+  clearOAuthVerifierCookie,
   clearTokenCookies,
   writeOAuthStateCookie,
+  writeOAuthVerifierCookie,
   writeTokenCookies,
 } from '@/services/platform/auth';
 
@@ -48,6 +50,26 @@ describe('auth cookie options', () => {
       maxAge: 0,
       secure: false,
       sameSite: 'strict',
+      httpOnly: true,
+    });
+  });
+
+  it('binds OAuth verifier to a short-lived callback-only HttpOnly cookie', () => {
+    const cookieStore = { set: vi.fn() };
+    writeOAuthVerifierCookie(cookieStore, 'verifier');
+    clearOAuthVerifierCookie(cookieStore);
+    expect(cookieStore.set).toHaveBeenNthCalledWith(1, 'veyra_oauth_verifier', 'verifier', {
+      path: '/callback',
+      maxAge: 600,
+      secure: false,
+      sameSite: 'lax',
+      httpOnly: true,
+    });
+    expect(cookieStore.set).toHaveBeenNthCalledWith(2, 'veyra_oauth_verifier', '', {
+      path: '/callback',
+      maxAge: 0,
+      secure: false,
+      sameSite: 'lax',
       httpOnly: true,
     });
   });
