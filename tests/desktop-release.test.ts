@@ -9,6 +9,7 @@ import {
   parseDesktopReleaseManifest,
 } from '../src/lib/releases/desktop-release';
 import { DownloadOptions } from '../src/app/(marketing)/download/DownloadOptions';
+import { InstallGuide, SafetyGuide } from '../src/app/(marketing)/download/SafetyGuide';
 
 const manifest = {
   schemaVersion: 1,
@@ -89,6 +90,30 @@ afterEach(() => {
 });
 
 describe('desktop release manifest', () => {
+  it('only describes install packages present in the selected release and warns against bypassing security notices', () => {
+    const release = parseDesktopReleaseManifest(manifest);
+    if (!release) throw new Error('Expected the manifest fixture to be valid');
+
+    render(createElement('div', null,
+      createElement(SafetyGuide, { release }),
+      createElement(InstallGuide, { release }),
+    ));
+
+    expect(screen.getByText('Windows installer · x64')).toBeInTheDocument();
+    expect(screen.getByText('Windows portable ZIP · x64')).toBeInTheDocument();
+    expect(screen.queryByText(/AppImage|Debian package|RPM package/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Windows as unsigned/)).toBeInTheDocument();
+    expect(screen.queryByText(/Run anyway|Open Anyway/)).not.toBeInTheDocument();
+    expect(screen.getByText(/matching checksum does not prove/)).toBeInTheDocument();
+  });
+
+  it('does not present install steps when no verified release is available', () => {
+    render(createElement(InstallGuide, { release: null }));
+
+    expect(screen.getByText(/No package is available to install right now/)).toBeInTheDocument();
+    expect(screen.queryByText('Windows installer')).not.toBeInTheDocument();
+  });
+
   it('shows package formats as unavailable without creating broken installer links', async () => {
     render(createElement(DownloadOptions, {
       lookup: { status: 'not-found', release: null },
