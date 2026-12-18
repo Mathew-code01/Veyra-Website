@@ -108,7 +108,7 @@ describe('desktop release manifest', () => {
     }));
 
     expect(screen.getByText('Downloads are taking a moment')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Check again' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
   });
 
   it('offers the validated beta download by default when no stable release exists', async () => {
@@ -128,9 +128,9 @@ describe('desktop release manifest', () => {
     render(createElement(DownloadOptions, {
       lookup,
     }));
-    expect(screen.getByText('Early Access · Beta')).toBeInTheDocument();
-    expect(screen.getByText(/No stable version is available yet/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Try preview/ })).not.toBeInTheDocument();
+    expect(screen.getByText('Early Access')).toBeInTheDocument();
+    expect(screen.getByText(/no stable version/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Try the preview/ })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Windows/ }));
     expect(await screen.findByRole('link', { name: /Download \.exe/ })).toHaveAttribute(
@@ -151,9 +151,9 @@ describe('desktop release manifest', () => {
     }));
 
     expect(screen.getByText('Stable release')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Try preview/ }));
-    expect(screen.getByText('Early Access · Beta')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Return to stable version/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Try the preview/ }));
+    expect(screen.getByText('Early Access')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Back to the stable version/ })).toBeInTheDocument();
   });
 
   it('asks for a Mac processor instead of claiming packages are missing', async () => {
@@ -177,13 +177,13 @@ describe('desktop release manifest', () => {
     render(createElement(DownloadOptions, {
       lookup: { status: 'available', release: macRelease },
     }));
-    fireEvent.click(screen.getByRole('button', { name: /macOS/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Mac/ }));
 
-    expect(screen.getAllByText('Choose a processor above to see this package')).toHaveLength(2);
-    expect(screen.getAllByText('Choose processor')).toHaveLength(2);
+    expect(screen.getAllByText('Choose your Mac type above to see this package')).toHaveLength(2);
+    expect(screen.getAllByText('Choose your Mac type')).toHaveLength(2);
     expect(screen.queryByText('Not included in this release')).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Apple silicon · ARM64' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Apple silicon/ }));
     expect(await screen.findByRole('link', { name: 'Download .dmg' })).toHaveAttribute(
       'href',
       '/download/macos?arch=arm64&format=dmg&channel=stable',
@@ -213,10 +213,10 @@ describe('desktop release manifest', () => {
     const portableZipCard = screen.getByText('Portable ZIP').closest('article');
     if (!installerCard || !portableZipCard) throw new Error('Expected Windows installer and portable ZIP cards');
 
-    fireEvent.click(within(installerCard).getByText('Advanced: verify this file'));
+    fireEvent.click(within(installerCard).getByText('Check this file'));
     expect(screen.getByText(`SHA-256: ${'a'.repeat(64)}`)).toBeInTheDocument();
     expect(screen.getByText('1.2 MB')).toBeInTheDocument();
-    fireEvent.click(within(portableZipCard).getByText('Advanced: verify this file'));
+    fireEvent.click(within(portableZipCard).getByText('Check this file'));
     expect(screen.getByText(`SHA-256: ${'b'.repeat(64)}`)).toBeInTheDocument();
   });
 
