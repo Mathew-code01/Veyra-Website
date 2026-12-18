@@ -62,11 +62,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(() => {
     updateSession(null);
-    void logoutAction().catch(() => {
-      if (typeof window !== 'undefined') {
-        window.location.assign('/login');
+    void (async () => {
+      try {
+        // CSRF tokens are single-use and were consumed at sign-in, so request
+        // a fresh one before asking the server to clear the session cookies.
+        const tokenResponse = await fetch('/api/csrf-token', { cache: 'no-store' });
+        const payload = tokenResponse.ok
+          ? ((await tokenResponse.json()) as { token?: string })
+          : {};
+        const formData = new FormData();
+        if (payload.token) formData.set('csrfToken', payload.token);
+        const result = await logoutAction(formData);
+        if (result && 'error' in result) {
+          if (typeof window !== 'undefined') window.location.assign('/login');
+        }
+      } catch {
+        if (typeof window !== 'undefined') {
+          window.location.assign('/login');
+        }
       }
-    });
+    })();
   }, [updateSession]);
 
   const refreshSession = useCallback(async () => {

@@ -23,6 +23,8 @@ describe('login flow', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => ({
+        ok: true,
+        status: 200,
         json: async () => ({ token: 'test-csrf-token' }),
       })),
     );

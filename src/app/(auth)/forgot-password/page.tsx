@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -26,23 +26,27 @@ export default function ForgotPasswordPage() {
     defaultValues: { email: '', csrfToken: '' },
   });
 
+  const refreshCsrfToken = useCallback(async () => {
+    try {
+      const res = await fetch('/api/csrf-token', { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = (await res.json()) as { token?: string };
+      if (data.token) {
+        setCsrfToken(data.token);
+        form.setValue('csrfToken', data.token);
+      }
+    } catch {
+      // Surfaced when the user submits: the token field validates as missing.
+    }
+  }, [form]);
+
   useEffect(() => {
     const emailParam = new URLSearchParams(window.location.search).get('email');
     if (emailParam) {
       form.setValue('email', emailParam);
     }
-    fetch('/api/csrf-token', { cache: 'no-store' })
-      .then((res) => res.json())
-      .then((data: { token?: string }) => {
-        if (data.token) {
-          setCsrfToken(data.token);
-          form.setValue('csrfToken', data.token);
-        }
-      })
-      .catch(() => {
-        // Surfaced when the user submits: the token field validates as missing.
-      });
-  }, [form]);
+    void refreshCsrfToken();
+  }, [form, refreshCsrfToken]);
 
   const onSubmit = async (data: z.infer<typeof ForgotSchema>) => {
     setSubmitting(true);
@@ -54,6 +58,8 @@ export default function ForgotPasswordPage() {
     setSubmitting(false);
     if (result && 'error' in result && result.error) {
       setError(result.error);
+      // Tokens are single-use; issue a fresh one so the user can retry.
+      await refreshCsrfToken();
       return;
     }
     setMessage(result?.message ?? 'If an account exists with that email, a password reset link has been sent.');

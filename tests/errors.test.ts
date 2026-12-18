@@ -48,6 +48,25 @@ describe('error normalization', () => {
     );
   });
 
+  it('reports unconfirmed email before generic credentials and never leaks raw server messages', () => {
+    expect(
+      userFriendlyMessage({
+        code: 'EMAIL_NOT_CONFIRMED',
+        message: 'Invalid login credentials',
+        status: 401,
+        requestId: 'x',
+      }),
+    ).toMatch(/confirm your email/i);
+    const leaked = userFriendlyMessage({
+      code: 'SOMETHING_NEW',
+      message: 'relation "auth.users" does not exist at pg.ts:42',
+      status: 400,
+      requestId: 'x',
+    });
+    expect(leaked).not.toMatch(/relation|pg\.ts/i);
+    expect(leaked).toBe('Something went wrong. Please try again.');
+  });
+
   it('classifies auth errors', () => {
     expect(isAuthError({ code: 'UNAUTHORIZED', message: '', status: 401, requestId: 'x' })).toBe(true);
     expect(isAuthError({ code: 'REFRESH_FAILED', message: '', status: 401, requestId: 'x' })).toBe(true);

@@ -195,6 +195,36 @@ describe('production auth flows', () => {
 
     expect(await screen.findByText('Email verified')).toBeInTheDocument();
     expect(exchangeCodeForSession).toHaveBeenCalledWith('verify-code');
+    expect(screen.getByRole('link', { name: /Continue to sign in/i })).toHaveAttribute('href', '/login?verified=1');
+  });
+
+  it('shows a distinct expired state for an expired verification link', async () => {
+    mocks.getSupabase.mockReturnValue({
+      auth: { exchangeCodeForSession: vi.fn(), getSession: vi.fn() },
+    });
+    window.history.replaceState({}, '', '/auth/verify-email?error_code=otp_expired');
+
+    render(<VerifyEmailPage />);
+
+    expect(await screen.findByText('This verification link has expired')).toBeInTheDocument();
+  });
+
+  it('does not mark an unrelated existing session as a verified email', async () => {
+    mocks.getSupabase.mockReturnValue({
+      auth: {
+        exchangeCodeForSession: vi.fn(),
+        getSession: vi.fn(async () => ({
+          data: { session: { user: { id: 'other', email_confirmed_at: null } } },
+          error: null,
+        })),
+      },
+    });
+    window.history.replaceState({}, '', '/auth/verify-email');
+
+    render(<VerifyEmailPage />);
+
+    expect(await screen.findByText('This verification link is not valid')).toBeInTheDocument();
+    expect(screen.queryByText('Email verified')).not.toBeInTheDocument();
   });
 
   it('shows authenticated desktop navigation and account context', () => {

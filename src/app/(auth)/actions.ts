@@ -102,8 +102,8 @@ export async function registerAction(formData: FormData) {
   redirect(safeRedirect);
 }
 
-export async function logoutAction() {
-  const csrfToken = (await cookies()).get('veyra_csrf_token')?.value;
+export async function logoutAction(formData?: FormData) {
+  const csrfToken = (formData?.get('csrfToken') as string | null) ?? null;
   if (!(await consumeCsrfToken(csrfToken))) {
     return { error: 'Invalid or expired security token. Please refresh the page and try again.' };
   }
