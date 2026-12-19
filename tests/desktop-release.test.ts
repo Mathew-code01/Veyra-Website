@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { createElement } from 'react';
 import {
@@ -82,6 +82,24 @@ function betaReleaseFixture() {
     },
   };
 }
+
+beforeEach(() => {
+  // Rendering must not depend on the host OS: DownloadOptions auto-selects a
+  // platform from navigator.userAgent, which differs between Windows, macOS
+  // and Linux CI runners and changes the tab transition timing under test.
+  Object.defineProperty(window.navigator, 'userAgent', {
+    value: 'VeyraTest/1.0',
+    configurable: true,
+  });
+  Object.defineProperty(window.navigator, 'platform', {
+    value: 'VeyraTest',
+    configurable: true,
+  });
+  Object.defineProperty(window.navigator, 'maxTouchPoints', {
+    value: 0,
+    configurable: true,
+  });
+});
 
 afterEach(() => {
   vi.restoreAllMocks();
