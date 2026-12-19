@@ -18,6 +18,9 @@ export default defineConfig({
     testTimeout: 60000,
     // Increase hook timeout for long async hooks
     hookTimeout: 30000,
+    // Keep worker startup predictable on developer machines with 2–4 CPU threads.
+    // Vitest 4 only supports maxWorkers; minWorkers is not a valid InlineConfig option.
+    maxWorkers: 2,
   },
 
 });

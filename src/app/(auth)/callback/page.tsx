@@ -2,7 +2,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { VeyraPlatformClient } from '@/services/platform/client';
 import { apiBaseUrl } from '@/lib/env';
-import { clearOAuthRedirectCookie, clearOAuthStateCookie, writeTokenCookies } from '@/services/platform/auth';
+import { clearOAuthRedirectCookie, clearOAuthStateCookie, clearTokenCookies, readOAuthVerifierCookie, clearOAuthVerifierCookie, writeTokenCookies } from '@/services/platform/auth';
 import { isTrustedRedirect } from '@/lib/security/redirects';
 
 export const metadata = {
@@ -25,6 +25,7 @@ export default async function OAuthCallbackPage({
 
   if (error) {
     clearOAuthStateCookie(cookieStore);
+    clearOAuthVerifierCookie(cookieStore);
     clearOAuthRedirectCookie(cookieStore);
     redirect(`/login?error=${encodeURIComponent(errorDescription || error)}`);
   }
@@ -32,14 +33,17 @@ export default async function OAuthCallbackPage({
   const expectedState = cookieStore.get('veyra_oauth_state')?.value;
   const requestedRedirect = cookieStore.get('veyra_oauth_redirect')?.value;
   const destination = isTrustedRedirect(requestedRedirect) ? requestedRedirect! : '/dashboard';
+  const codeVerifier = readOAuthVerifierCookie(cookieStore);
   clearOAuthStateCookie(cookieStore);
+  clearOAuthVerifierCookie(cookieStore);
   clearOAuthRedirectCookie(cookieStore);
   if (
     (provider !== 'google' && provider !== 'github') ||
     !code ||
     !state ||
     !expectedState ||
-    state !== expectedState
+    state !== expectedState ||
+    !codeVerifier
   ) {
     redirect('/login?error=invalid_oauth_response');
   }
@@ -55,6 +59,7 @@ export default async function OAuthCallbackPage({
       provider: provider as 'google' | 'github',
       code,
       state,
+      codeVerifier,
     });
   } catch {
     redirect('/login?error=oauth_callback_failed');

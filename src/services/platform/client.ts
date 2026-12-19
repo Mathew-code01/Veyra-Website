@@ -156,7 +156,7 @@ export class VeyraPlatformClient {
       refreshToken: string;
       expiresIn: number;
       user: { id: string; email: string; emailConfirmed: boolean };
-    }>('POST', API_PATHS.authRegister, { email, password }, { auth: false });
+    }>('POST', API_PATHS.authRegister, { email, password }, { auth: false, headers: { Origin: appUrl } });
   }
 
   async login(email: string, password: string) {
@@ -201,6 +201,7 @@ export class VeyraPlatformClient {
       profile: {
         id: string;
         email: string;
+        emailConfirmed?: boolean;
         displayName: string | undefined;
         locale: string;
         status: string;
@@ -243,6 +244,7 @@ export class VeyraPlatformClient {
       provider: 'google' | 'github';
       authorizationUrl: string;
       state: string;
+      codeVerifier?: string;
     }>('POST', API_PATHS.authOAuthAuthorize, body, { auth: false });
   }
 
@@ -267,6 +269,7 @@ export class VeyraPlatformClient {
     code: string;
     state: string;
     redirectTo?: string;
+    codeVerifier?: string;
   }) {
     return this.request<{
       ok: boolean;

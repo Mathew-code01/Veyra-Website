@@ -96,7 +96,7 @@ export function WorkflowLifecycleSection() {
         <div className="mx-auto max-w-[1280px] px-5 min-[700px]:px-12">
           <ScrollReveal>
             <SectionHeading
-              eyebrow="05 / Use cases"
+              eyebrow="08 / Use cases"
               align="center"
               title={
                 <>
@@ -136,7 +136,7 @@ export function WorkflowLifecycleSection() {
         <div className="mx-auto max-w-[1280px] px-5 min-[700px]:px-12">
           <ScrollReveal>
             <SectionHeading
-              eyebrow="06 / The lifecycle"
+              eyebrow="09 / The lifecycle"
               align="center"
               title={
                 <>

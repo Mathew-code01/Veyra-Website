@@ -11,7 +11,7 @@ export function WorkspaceShowcaseSection() {
       <div className="mx-auto max-w-[1280px] px-5 min-[700px]:px-12">
         <ScrollReveal>
           <SectionHeading
-            eyebrow="08 / The workspace"
+            eyebrow="06 / The workspace"
             align="center"
             title={
               <>
@@ -60,35 +60,26 @@ export function WorkspaceShowcaseSection() {
           </div>
         </ScrollReveal>
 
-        {/* Bottom 2-column Bento cards showing captured, verified desktop screens */}
-        <StaggerGrid className="mt-5 grid gap-5 min-[860px]:grid-cols-2">
+        {/* Product screens: real captured Desktop views, not generic mockups. */}
+        <StaggerGrid className="mt-5 grid gap-5 min-[860px]:grid-cols-2 lg:grid-cols-3">
           <StaggerCard>
-            <div className="flex h-full flex-col justify-between overflow-hidden rounded-[20px] border border-[#E4E7F0] bg-[#F7F8FC] p-7 transition-shadow hover:shadow-[0_14px_34px_rgba(15,27,61,0.08)] min-[900px]:p-8">
+            <div className="flex h-full flex-col justify-between overflow-hidden rounded-[20px] border border-[#E4E7F0] bg-[#F7F8FC] p-6 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_18px_42px_rgba(15,27,61,0.09)] min-[900px]:p-7">
               <div>
-                <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#5638C4]">
+                <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#5638C4]">
                   VEYRA Desktop · Captured UI
                 </span>
-                <h3 className="mt-3 text-[22px] font-bold text-[#0F1B3D]">Live Interview Copilot</h3>
-                <p className="mt-2 text-sm leading-6 text-[#3B4766]">
-                  Open a user-controlled overlay, review capture status, and enter a question manually. Capture options remain under your control.
+                <h3 className="mt-3 text-[21px] font-bold tracking-tight text-[#0F1B3D]">Live Interview Copilot</h3>
+                <p className="mt-2 text-[13px] leading-6 text-[#3B4766]">
+                  Keep the compact companion close, review session state and enter a question manually when you need to.
                 </p>
-                <div className="mt-5 flex flex-wrap gap-2.5">
-                  <Link href="/live-copilot">
-                    <Button className="h-10 rounded-[10px] bg-[#0B1330] px-4 text-sm font-semibold text-white hover:bg-[#1A264E]">
-                      Explore Live Copilot
-                    </Button>
-                  </Link>
-                  <Link href="/privacy">
-                    <Button variant="outline" className="h-10 rounded-[10px] border-[#E4E7F0] bg-white px-4 text-sm font-semibold text-[#0F1B3D]">
-                      Capture controls <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
-                    </Button>
-                  </Link>
-                </div>
+                <Link href="/live-copilot" className="mt-4 inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#6548D7] hover:text-[#4E35B6]">
+                  Explore Live Copilot <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+                </Link>
               </div>
-              <div className="mt-6 overflow-hidden rounded-[14px] border border-[#E4E7F0] bg-white shadow-sm">
+              <div className="mt-6 overflow-hidden rounded-[13px] border border-[#E4E7F0] bg-white shadow-sm">
                 <Image
                   src="/images/desktop/live-copilot-overlay.png"
-                  alt="Captured VEYRA Live Copilot overlay with microphone and screen capture off and a manual question field"
+                  alt="VEYRA Live Copilot overlay with visible microphone and screen capture controls"
                   width={1280}
                   height={720}
                   unoptimized
@@ -99,32 +90,50 @@ export function WorkspaceShowcaseSection() {
           </StaggerCard>
 
           <StaggerCard>
-            <div className="flex h-full flex-col justify-between overflow-hidden rounded-[20px] border border-[#E4E7F0] bg-[#F7F8FC] p-7 transition-shadow hover:shadow-[0_14px_34px_rgba(15,27,61,0.08)] min-[900px]:p-8">
+            <div className="flex h-full flex-col justify-between overflow-hidden rounded-[20px] border border-[#E4E7F0] bg-[#F7F8FC] p-6 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_18px_42px_rgba(15,27,61,0.09)] min-[900px]:p-7">
               <div>
-                <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#5638C4]">
+                <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#5638C4]">
                   VEYRA Desktop · Captured UI
                 </span>
-                <h3 className="mt-3 text-[22px] font-bold text-[#0F1B3D]">Privacy and permissions</h3>
-                <p className="mt-2 text-sm leading-6 text-[#3B4766]">
-                  See exactly which permissions the desktop app has requested, what is available on this device, and where to change it.
+                <h3 className="mt-3 text-[21px] font-bold tracking-tight text-[#0F1B3D]">Practice Studio</h3>
+                <p className="mt-2 text-[13px] leading-6 text-[#3B4766]">
+                  Rehearse structured interview rounds, work through follow-up questions and review where your answers can improve.
                 </p>
-                <div className="mt-5 flex flex-wrap gap-2.5">
-                  <Link href="/privacy">
-                    <Button className="h-10 rounded-[10px] bg-[#0B1330] px-4 text-sm font-semibold text-white hover:bg-[#1A264E]">
-                      Review privacy controls
-                    </Button>
-                  </Link>
-                  <Link href="/features#privacy-controls">
-                    <Button variant="outline" className="h-10 rounded-[10px] border-[#E4E7F0] bg-white px-4 text-sm font-semibold text-[#0F1B3D]">
-                      Capture details <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
-                    </Button>
-                  </Link>
-                </div>
+                <Link href="/features#practice-studio" className="mt-4 inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#6548D7] hover:text-[#4E35B6]">
+                  Explore Practice Studio <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+                </Link>
               </div>
-              <div className="mt-6 overflow-hidden rounded-[14px] border border-[#E4E7F0] bg-white shadow-sm">
+              <div className="mt-6 overflow-hidden rounded-[13px] border border-[#E4E7F0] bg-white shadow-sm">
                 <Image
-                  src="/images/desktop/settings-privacy.png"
-                  alt="Captured VEYRA Desktop privacy and permissions settings showing microphone, screen and notification controls"
+                  src="/images/desktop/practice-studio.png"
+                  alt="VEYRA Desktop Practice Studio interface"
+                  width={1440}
+                  height={960}
+                  unoptimized
+                  className="h-auto w-full object-cover object-top"
+                />
+              </div>
+            </div>
+          </StaggerCard>
+
+          <StaggerCard>
+            <div className="flex h-full flex-col justify-between overflow-hidden rounded-[20px] border border-[#E4E7F0] bg-[#F7F8FC] p-6 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_18px_42px_rgba(15,27,61,0.09)] min-[900px]:p-7">
+              <div>
+                <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#5638C4]">
+                  VEYRA Desktop · Captured UI
+                </span>
+                <h3 className="mt-3 text-[21px] font-bold tracking-tight text-[#0F1B3D]">Documents Library</h3>
+                <p className="mt-2 text-[13px] leading-6 text-[#3B4766]">
+                  Keep your CV, project evidence and role notes organised, then choose the material available to a session.
+                </p>
+                <Link href="/features#privacy-controls" className="mt-4 inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#6548D7] hover:text-[#4E35B6]">
+                  Explore candidate context <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+              <div className="mt-6 overflow-hidden rounded-[13px] border border-[#E4E7F0] bg-white shadow-sm">
+                <Image
+                  src="/images/desktop/documents-library.png"
+                  alt="VEYRA Desktop Documents Library interface"
                   width={1440}
                   height={960}
                   unoptimized

@@ -86,6 +86,15 @@ export function userFriendlyMessage(err: VeyraApiError): string {
   // Map known codes and messages to safe user messages.
   const rawLower = (err.message || '').toLowerCase();
 
+  // An unconfirmed address must never be reported as a wrong password.
+  if (
+    err.code === 'EMAIL_NOT_CONFIRMED' ||
+    rawLower.includes('email not confirmed') ||
+    rawLower.includes('email_not_confirmed')
+  ) {
+    return 'Please confirm your email address before signing in. Check your inbox for the confirmation link.';
+  }
+
   // Check for email enumeration or raw Supabase strings
   if (
     rawLower.includes('email not found') ||
@@ -98,10 +107,6 @@ export function userFriendlyMessage(err: VeyraApiError): string {
 
   if (rawLower.includes('user already registered') || rawLower.includes('already exists')) {
     return 'An account with this email address already exists. Try signing in instead.';
-  }
-
-  if (rawLower.includes('email not confirmed') || rawLower.includes('email_not_confirmed')) {
-    return 'Please confirm your email address before signing in. Check your inbox for the confirmation link.';
   }
 
   if (rawLower.includes('failed to fetch') || rawLower.includes('networkerror') || rawLower.includes('econnrefused')) {
@@ -160,8 +165,9 @@ export function userFriendlyMessage(err: VeyraApiError): string {
       if (err.status >= 500) {
         return 'VEYRA is temporarily unavailable. Please try again shortly.';
       }
-      return err.message && !err.message.includes('Internal')
-        ? err.message
-        : 'An unexpected error occurred. Please try again.';
+      // Never surface raw provider/server messages: they can contain SQL,
+      // stack traces or other implementation details. Known cases are mapped
+      // above; everything else gets a safe, actionable fallback.
+      return 'Something went wrong. Please try again.';
   }
 }

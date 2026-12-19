@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { createElement } from 'react';
 import {
@@ -83,6 +83,24 @@ function betaReleaseFixture() {
   };
 }
 
+beforeEach(() => {
+  // Rendering must not depend on the host OS: DownloadOptions auto-selects a
+  // platform from navigator.userAgent, which differs between Windows, macOS
+  // and Linux CI runners and changes the tab transition timing under test.
+  Object.defineProperty(window.navigator, 'userAgent', {
+    value: 'VeyraTest/1.0',
+    configurable: true,
+  });
+  Object.defineProperty(window.navigator, 'platform', {
+    value: 'VeyraTest',
+    configurable: true,
+  });
+  Object.defineProperty(window.navigator, 'maxTouchPoints', {
+    value: 0,
+    configurable: true,
+  });
+});
+
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -108,7 +126,77 @@ describe('desktop release manifest', () => {
     }));
 
     expect(screen.getByText('Downloads are taking a moment')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Check again' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+  });
+
+  it('never claims a download is coming soon when release verification is temporarily unavailable', async () => {
+    render(createElement(DownloadOptions, {
+      lookup: { status: 'invalid', release: null },
+    }));
+
+    expect(screen.getByText('Download details are temporarily unavailable')).toBeInTheDocument();
+    expect(screen.getByText('Temporary issue')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    expect(screen.queryByText('Coming soon')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Windows/ }));
+    expect(await screen.findAllByText('Unavailable')).toHaveLength(3);
+    expect(screen.queryByText('Coming soon')).not.toBeInTheDocument();
+  });
+
+  it('reports temporary unavailability instead of no release when the beta lookup fails', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    vi.stubGlobal('fetch', async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes('/releases/latest')) return jsonResponse({}, 404);
+      if (url.includes('/releases?per_page=10')) return jsonResponse({}, 503);
+      return jsonResponse({}, 404);
+    });
+
+    const lookup = await getDesktopReleaseLookup();
+
+    expect(lookup.status).toBe('unavailable');
+    expect(lookup.release).toBeNull();
+    expect(lookup.betaRelease).toBeUndefined();
+  });
+
+  it('reports invalid metadata instead of no release when the beta manifest cannot be verified', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const beta = betaReleaseFixture();
+    vi.stubGlobal('fetch', async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes('/releases/latest')) return jsonResponse({}, 404);
+      if (url.includes('/releases?per_page=10')) return jsonResponse([beta.release]);
+      return jsonResponse({ ...beta.manifest, assets: [] });
+    });
+
+    const lookup = await getDesktopReleaseLookup();
+
+    expect(lookup.status).toBe('invalid');
+    expect(lookup.release).toBeNull();
+    expect(lookup.betaRelease).toBeUndefined();
+  });
+
+  it('sends an optional server token only to the GitHub API host', async () => {
+    const originalToken = process.env.GITHUB_TOKEN;
+    process.env.GITHUB_TOKEN = 'server-test-token';
+    const release = stableRelease();
+    const seen: Array<{ host: string; authorization: string | null }> = [];
+    vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = new URL(String(input));
+      seen.push({ host: url.hostname, authorization: new Headers(init?.headers).get('authorization') });
+      return jsonResponse(String(input).includes('/releases/latest') ? release : manifest);
+    });
+
+    try {
+      const result = await getDesktopReleaseLookup();
+      expect(result.status).toBe('available');
+      expect(seen.filter((entry) => entry.host === 'api.github.com').every((entry) => entry.authorization === 'Bearer server-test-token')).toBe(true);
+      expect(seen.filter((entry) => entry.host === 'github.com').every((entry) => entry.authorization === null)).toBe(true);
+    } finally {
+      if (originalToken === undefined) delete process.env.GITHUB_TOKEN;
+      else process.env.GITHUB_TOKEN = originalToken;
+    }
   });
 
   it('offers the validated beta download by default when no stable release exists', async () => {
@@ -128,9 +216,9 @@ describe('desktop release manifest', () => {
     render(createElement(DownloadOptions, {
       lookup,
     }));
-    expect(screen.getByText('Early Access · Beta')).toBeInTheDocument();
-    expect(screen.getByText(/No stable version is available yet/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Try preview/ })).not.toBeInTheDocument();
+    expect(screen.getByText('Early Access')).toBeInTheDocument();
+    expect(screen.getByText(/no stable version/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Try the preview/ })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Windows/ }));
     expect(await screen.findByRole('link', { name: /Download \.exe/ })).toHaveAttribute(
@@ -151,9 +239,9 @@ describe('desktop release manifest', () => {
     }));
 
     expect(screen.getByText('Stable release')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Try preview/ }));
-    expect(screen.getByText('Early Access · Beta')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Return to stable version/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Try the preview/ }));
+    expect(screen.getByText('Early Access')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Back to the stable version/ })).toBeInTheDocument();
   });
 
   it('asks for a Mac processor instead of claiming packages are missing', async () => {
@@ -177,13 +265,13 @@ describe('desktop release manifest', () => {
     render(createElement(DownloadOptions, {
       lookup: { status: 'available', release: macRelease },
     }));
-    fireEvent.click(screen.getByRole('button', { name: /macOS/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Mac/ }));
 
-    expect(screen.getAllByText('Choose a processor above to see this package')).toHaveLength(2);
-    expect(screen.getAllByText('Choose processor')).toHaveLength(2);
+    expect(screen.getAllByText('Choose your Mac type above to see this package')).toHaveLength(2);
+    expect(screen.getAllByText('Choose your Mac type')).toHaveLength(2);
     expect(screen.queryByText('Not included in this release')).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Apple silicon · ARM64' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Apple silicon/ }));
     expect(await screen.findByRole('link', { name: 'Download .dmg' })).toHaveAttribute(
       'href',
       '/download/macos?arch=arm64&format=dmg&channel=stable',
@@ -213,10 +301,10 @@ describe('desktop release manifest', () => {
     const portableZipCard = screen.getByText('Portable ZIP').closest('article');
     if (!installerCard || !portableZipCard) throw new Error('Expected Windows installer and portable ZIP cards');
 
-    fireEvent.click(within(installerCard).getByText('Advanced: verify this file'));
+    fireEvent.click(within(installerCard).getByText('Check this file'));
     expect(screen.getByText(`SHA-256: ${'a'.repeat(64)}`)).toBeInTheDocument();
     expect(screen.getByText('1.2 MB')).toBeInTheDocument();
-    fireEvent.click(within(portableZipCard).getByText('Advanced: verify this file'));
+    fireEvent.click(within(portableZipCard).getByText('Check this file'));
     expect(screen.getByText(`SHA-256: ${'b'.repeat(64)}`)).toBeInTheDocument();
   });
 
@@ -303,8 +391,12 @@ describe('desktop release manifest', () => {
       expect(result.release?.version).toBe('0.5.7');
       expect(result.release?.publishedAt).toBe(release.published_at);
 
-      vi.stubGlobal('fetch', async (input: RequestInfo | URL) =>
-        jsonResponse(String(input).includes('/releases/latest') ? { ...release, prerelease: true } : manifest));
+      vi.stubGlobal('fetch', async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes('/releases/latest')) return jsonResponse({ ...release, prerelease: true });
+        if (url.includes('/releases?per_page=10')) return jsonResponse([]);
+        return jsonResponse(manifest);
+      });
       expect((await getDesktopReleaseLookup()).status).toBe('not-found');
 
       vi.stubGlobal('fetch', async (input: RequestInfo | URL) =>

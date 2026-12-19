@@ -32,20 +32,87 @@ export default function ResetPasswordPage() {
 
   useEffect(() => {
     let active = true;
+    let client: ReturnType<typeof getSupabase>;
     try {
-      void getSupabase().auth.getSession().then(({ data, error: sessionError }) => {
-        if (!active) return;
-        if (sessionError || !data.session) {
-          setError('This password reset link is invalid or expired. Request a new link to continue.');
+      client = getSupabase();
+    } catch {
+      setError('Password reset is not configured right now. Please try again later.');
+      return () => { active = false; };
+    }
+
+    const fail = (message: string) => {
+      if (active) setError(message);
+    };
+
+    const verifyRecoverySession = async () => {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const code = params.get('code');
+        if (code) {
+          const { data: exchanged, error: exchangeError } =
+            await client.auth.exchangeCodeForSession(code);
+          if (exchangeError || !exchanged.session) {
+            fail('This password reset link is invalid or expired. Request a new link to continue.');
+            return;
+          }
+          if (!active) return;
+          setRecoveryReady(true);
           return;
         }
+
+        const tokenHash = params.get('token_hash');
+        if (tokenHash) {
+          const { data: verified, error: verifyError } = await client.auth.verifyOtp({
+            token_hash: tokenHash,
+            type: 'recovery',
+          });
+          if (verifyError || !verified.session) {
+            fail('This password reset link is invalid or expired. Request a new link to continue.');
+            return;
+          }
+          if (!active) return;
+          setRecoveryReady(true);
+          return;
+        }
+
+        // Supabase's default implicit recovery link carries tokens in the
+        // fragment. Set the session explicitly instead of racing the
+        // browser client's async URL detection.
+        const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+        const hashError = hashParams.get('error_description') || hashParams.get('error');
+        if (hashError) {
+          fail('This password reset link is invalid or expired. Request a new link to continue.');
+          return;
+        }
+        const accessToken = hashParams.get('access_token');
+        const refreshToken = hashParams.get('refresh_token');
+        if (accessToken && refreshToken) {
+          const { data: restored, error: restoreError } = await client.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken,
+          });
+          if (restoreError || !restored.session) {
+            fail('This password reset link is invalid or expired. Request a new link to continue.');
+            return;
+          }
+          if (!active) return;
+          setRecoveryReady(true);
+          return;
+        }
+
+        const { data, error: sessionError } = await client.auth.getSession();
+        if (sessionError || !data.session) {
+          fail('This password reset link is invalid or expired. Request a new link to continue.');
+          return;
+        }
+        if (!active) return;
         setRecoveryReady(true);
-      }).catch(() => {
-        if (active) setError('Unable to verify this reset link. Request a new link to continue.');
-      });
-    } catch {
-      setError('Password reset is not configured. Please contact support.');
-    }
+      } catch {
+        fail('Unable to verify this reset link. Request a new link to continue.');
+      }
+    };
+
+    void verifyRecoverySession();
     return () => { active = false; };
   }, []);
 
@@ -57,7 +124,14 @@ export default function ResetPasswordPage() {
       if (supabaseError) throw supabaseError;
       setDone(true);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Unable to reset password. Please try again.');
+      const message = err instanceof Error ? err.message : '';
+      if (/expired|invalid|jwt|session/i.test(message)) {
+        setError('This password reset link is invalid or expired. Request a new link to continue.');
+      } else if (/password/i.test(message)) {
+        setError('Choose a stronger password (at least 8 characters) and try again.');
+      } else {
+        setError('Unable to reset your password right now. Please try again.');
+      }
     } finally {
       setSubmitting(false);
     }

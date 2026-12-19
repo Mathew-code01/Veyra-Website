@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -39,19 +39,23 @@ export default function RegisterPage() {
     defaultValues: { email: '', password: '', confirmPassword: '', csrfToken: '' },
   });
 
-  useEffect(() => {
-    fetch('/api/csrf-token')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.token) {
-          setCsrfToken(data.token);
-          form.setValue('csrfToken', data.token);
-        }
-      })
-      .catch(() => {
-        // CSRF token fetch failed silently
-      });
+  const refreshCsrfToken = useCallback(async () => {
+    try {
+      const res = await fetch('/api/csrf-token', { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = (await res.json()) as { token?: string };
+      if (data.token) {
+        setCsrfToken(data.token);
+        form.setValue('csrfToken', data.token);
+      }
+    } catch {
+      // The form will surface the expired-token error if a token is required.
+    }
   }, [form]);
+
+  useEffect(() => {
+    void refreshCsrfToken();
+  }, [refreshCsrfToken]);
 
   const onSubmit = async (data: z.infer<typeof RegisterSchema>) => {
     setError(null);
@@ -69,6 +73,8 @@ export default function RegisterPage() {
       if (result.code === 'USER_ALREADY_EXISTS') {
         setSubmittedEmail(data.email);
       }
+      // Tokens are single-use; issue a fresh one so the user can retry.
+      await refreshCsrfToken();
     } else if (result?.success && result?.message) {
       setSuccessMessage(result.message);
     }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -19,15 +19,53 @@ const LoginSchema = z.object({
   csrfToken: z.string().min(1, 'Security token is required'),
 });
 
+const FRIENDLY_AUTH_ERRORS: Record<string, string> = {
+  invalid_oauth_response:
+    'That sign-in response was invalid or expired. Please try signing in again.',
+  oauth_callback_failed:
+    'We could not complete sign-in with that provider. Please try again or use email and password.',
+  access_denied:
+    'Sign-in was cancelled. You can try again whenever you are ready.',
+  invalid_desktop_request:
+    'That desktop sign-in request was invalid. Return to VEYRA Desktop and start again.',
+  provider_not_configured:
+    'That sign-in provider is not configured yet. Please use email and password.',
+};
+
+function getFriendlyAuthError(code: string | null): string | null {
+  if (!code) return null;
+  const trimmed = code.trim();
+  if (!trimmed) return null;
+  return (
+    FRIENDLY_AUTH_ERRORS[trimmed.toLowerCase()] ??
+    'We could not complete sign-in. Please try again or use email and password.'
+  );
+}
+
 export default function LoginPage() {
   const [redirectTo, setRedirectTo] = useState('/dashboard');
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [csrfToken, setCsrfToken] = useState<string>('');
 
   const form = useForm<z.infer<typeof LoginSchema>>({
     resolver: zodResolver(LoginSchema),
     defaultValues: { email: '', password: '', csrfToken: '' },
   });
+
+  const refreshCsrfToken = useCallback(async () => {
+    try {
+      const res = await fetch('/api/csrf-token', { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = (await res.json()) as { token?: string };
+      if (data.token) {
+        setCsrfToken(data.token);
+        form.setValue('csrfToken', data.token);
+      }
+    } catch {
+      // The form will surface the expired-token error if a token is required.
+    }
+  }, [form]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -36,19 +74,15 @@ export default function LoginPage() {
     if (emailParam) {
       form.setValue('email', emailParam);
     }
-    // Fetch CSRF token
-    fetch('/api/csrf-token')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.token) {
-          setCsrfToken(data.token);
-          form.setValue('csrfToken', data.token);
-        }
-      })
-      .catch(() => {
-        // CSRF token fetch failed silently
-      });
-  }, [form]);
+    const friendlyError = getFriendlyAuthError(params.get('error'));
+    if (friendlyError) {
+      setError(friendlyError);
+    }
+    if (params.get('verified') === '1') {
+      setNotice('Your email address is verified. You can sign in now.');
+    }
+    void refreshCsrfToken();
+  }, [form, refreshCsrfToken]);
 
   const onSubmit = async (data: z.infer<typeof LoginSchema>) => {
     setError(null);
@@ -60,6 +94,8 @@ export default function LoginPage() {
     const result = await loginAction(fd);
     if (result?.error) {
       setError(result.error);
+      // Tokens are single-use; issue a fresh one so the user can retry.
+      await refreshCsrfToken();
     }
   };
 
@@ -74,6 +110,12 @@ export default function LoginPage() {
         <p className="text-muted-foreground text-sm mb-8">
           Sign in to your VEYRA account.
         </p>
+
+        {notice && !error && (
+          <div role="status" className="mb-6 flex gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+            <p className="leading-snug">{notice}</p>
+          </div>
+        )}
 
         {error && (
           <div role="alert" className="mb-6 flex gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
@@ -94,6 +136,14 @@ export default function LoginPage() {
                 >
                   Create an account
                 </Link>
+                {/confirm your email/i.test(error) && (
+                  <Link
+                    href="/auth/verify-email"
+                    className="font-semibold text-veyra-indigo underline hover:text-veyra-navy"
+                  >
+                    Resend verification email
+                  </Link>
+                )}
               </div>
             </div>
           </div>

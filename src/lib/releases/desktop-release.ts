@@ -106,11 +106,21 @@ async function fetchGitHubJson(
   retryTransient: boolean,
 ): Promise<{ status: 'ok'; value: unknown } | { status: 'not-found' | 'unavailable' | 'invalid' }> {
   const attempts = retryTransient ? 2 : 1;
+  const headers: Record<string, string> = {
+    Accept: 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28',
+  };
+  // Optional server-only token avoids the shared unauthenticated GitHub API
+  // limit. Never send it to github.com release asset downloads.
+  const token = process.env.GITHUB_TOKEN?.trim();
+  if (token && new URL(url).hostname === 'api.github.com') {
+    headers.Authorization = `Bearer ${token}`;
+  }
 
   for (let attempt = 0; attempt < attempts; attempt += 1) {
     try {
       const response = await fetch(url, {
-        headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
+        headers,
         signal: AbortSignal.timeout(GITHUB_REQUEST_TIMEOUT_MS),
         next: { revalidate: 300 },
       });
@@ -235,12 +245,19 @@ async function verifyReleaseRecord(
   };
 }
 
-async function getLatestBetaRelease(repository: GitHubRepository): Promise<DesktopReleaseManifest | null> {
+type BetaReleaseLookup =
+  | { status: 'ok'; release: DesktopReleaseManifest | null }
+  | { status: 'unavailable' | 'invalid'; release: null };
+
+async function getLatestBetaRelease(repository: GitHubRepository): Promise<BetaReleaseLookup> {
   const response = await fetchGitHubJson(
     `https://api.github.com/repos/${repository.owner}/${repository.name}/releases?per_page=10`,
     false,
   );
-  if (response.status !== 'ok' || !Array.isArray(response.value)) return null;
+  if (response.status !== 'ok') {
+    return { status: response.status === 'not-found' ? 'ok' : response.status, release: null };
+  }
+  if (!Array.isArray(response.value)) return { status: 'invalid', release: null };
 
   const candidates = response.value.filter((value): value is GitHubReleaseRecord => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
@@ -252,14 +269,21 @@ async function getLatestBetaRelease(repository: GitHubRepository): Promise<Deskt
   });
   candidates.sort((left, right) => compareReleaseVersions(right.tag_name!.slice(1), left.tag_name!.slice(1)));
   const latestBeta = candidates[0];
-  if (!latestBeta) return null;
+  if (!latestBeta) return { status: 'ok', release: null };
 
   try {
-    return await verifyReleaseRecord(latestBeta, repository, 'beta');
+    const release = await verifyReleaseRecord(latestBeta, repository, 'beta');
+    return release ? { status: 'ok', release } : { status: 'invalid', release: null };
   } catch {
     console.warn('[desktop-release] Published beta release metadata did not match the expected repository and asset structure.');
-    return null;
+    return { status: 'invalid', release: null };
   }
+}
+
+async function getBetaFallbackLookup(repository: GitHubRepository): Promise<DesktopReleaseLookup> {
+  const beta = await getLatestBetaRelease(repository);
+  if (beta.status !== 'ok') return { status: beta.status, release: null };
+  return { status: 'not-found', release: null, betaRelease: beta.release };
 }
 
 function parseGitHubUrl(value: unknown): URL | null {
@@ -325,11 +349,7 @@ export async function getDesktopReleaseLookup(): Promise<DesktopReleaseLookup> {
     true,
   );
   if (releaseResponse.status === 'not-found') {
-    return {
-      status: 'not-found',
-      release: null,
-      betaRelease: await getLatestBetaRelease(repository),
-    };
+    return getBetaFallbackLookup(repository);
   }
   if (releaseResponse.status !== 'ok') return { status: releaseResponse.status, release: null };
   const release = releaseResponse.value as GitHubReleaseRecord | null;
@@ -339,11 +359,7 @@ export async function getDesktopReleaseLookup(): Promise<DesktopReleaseLookup> {
       return { status: 'invalid', release: null };
     }
     if (release.draft || release.prerelease) {
-      return {
-        status: 'not-found',
-        release: null,
-        betaRelease: await getLatestBetaRelease(repository),
-      };
+      return getBetaFallbackLookup(repository);
     }
     const manifest = await verifyReleaseRecord(release, repository, 'stable');
     if (!manifest) return { status: 'invalid', release: null };

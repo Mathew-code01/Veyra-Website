@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowRight,
@@ -79,7 +80,7 @@ export function PrivacyAdvantageSection() {
         <div className="mx-auto max-w-[1280px] px-5 min-[700px]:px-12">
           <ScrollReveal>
             <SectionHeading
-              eyebrow="04 / Privacy by design"
+              eyebrow="05 / Privacy by design"
               light
               align="center"
               className="mx-auto max-w-[700px]"
@@ -90,6 +91,39 @@ export function PrivacyAdvantageSection() {
               }
               description="Built for low-distraction desktop assistance where you control capture, credentials, and where your data is processed."
             />
+          </ScrollReveal>
+
+          <ScrollReveal delay={0.06} className="mt-10">
+            <div className="grid overflow-hidden rounded-[20px] border border-white/10 bg-[#111A3D] lg:grid-cols-[0.78fr_1.22fr]">
+              <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-10">
+                <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#CFC5FF]">
+                  <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5" />
+                  In VEYRA Desktop
+                </span>
+                <h3 className="mt-5 max-w-[420px] text-[26px] font-semibold leading-[1.12] tracking-[-0.035em] text-white sm:text-[32px]">
+                  Privacy is visible, not just promised.
+                </h3>
+                <p className="mt-4 max-w-[440px] text-[13px] leading-6 text-slate-300 sm:text-sm">
+                  Review permissions, capture state and device access in the desktop workspace.
+                  The controls are part of the product experience, not hidden in fine print.
+                </p>
+                <Link href="/privacy" className="mt-6 inline-flex w-fit items-center gap-2 text-[13px] font-semibold text-[#CFC5FF] transition-colors hover:text-white">
+                  Explore privacy controls <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                </Link>
+              </div>
+              <div className="flex items-center bg-[#080E23] p-3 sm:p-5">
+                <div className="overflow-hidden rounded-[13px] border border-white/10 bg-[#0A1026] shadow-[0_22px_60px_rgba(0,0,0,0.28)]">
+                  <Image
+                    src="/images/desktop/settings-privacy.png"
+                    alt="VEYRA Desktop privacy settings showing permission and capture controls"
+                    width={1440}
+                    height={960}
+                    unoptimized
+                    className="h-auto w-full object-cover object-top"
+                  />
+                </div>
+              </div>
+            </div>
           </ScrollReveal>
 
           <StaggerGrid className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">

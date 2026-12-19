@@ -36,6 +36,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const sessionRef = useRef<Session | null>(null);
   const refreshPromiseRef = useRef<Promise<boolean> | null>(null);
+  const profileFetchTokenRef = useRef<string | null>(null);
 
   const updateSession = useCallback((nextSession: Session | null) => {
     sessionRef.current = nextSession;
@@ -61,11 +62,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(() => {
     updateSession(null);
-    void logoutAction().catch(() => {
-      if (typeof window !== 'undefined') {
-        window.location.assign('/login');
+    void (async () => {
+      try {
+        // CSRF tokens are single-use and were consumed at sign-in, so request
+        // a fresh one before asking the server to clear the session cookies.
+        const tokenResponse = await fetch('/api/csrf-token', { cache: 'no-store' });
+        const payload = tokenResponse.ok
+          ? ((await tokenResponse.json()) as { token?: string })
+          : {};
+        const formData = new FormData();
+        if (payload.token) formData.set('csrfToken', payload.token);
+        const result = await logoutAction(formData);
+        if (result && 'error' in result) {
+          if (typeof window !== 'undefined') window.location.assign('/login');
+        }
+      } catch {
+        if (typeof window !== 'undefined') {
+          window.location.assign('/login');
+        }
       }
-    });
+    })();
   }, [updateSession]);
 
   const refreshSession = useCallback(async () => {
@@ -107,6 +123,40 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }),
     [logout, refreshSession],
   );
+
+  // Cookies restore the access token after a redirect, but not the user
+  // profile. Hydrate the profile so navigation shows the real account state.
+  useEffect(() => {
+    const token = sessionRef.current?.accessToken;
+    if (!token || sessionRef.current?.user) return;
+    if (profileFetchTokenRef.current === token) return;
+    profileFetchTokenRef.current = token;
+    let active = true;
+
+    void client
+      .getProfile()
+      .then((result) => {
+        if (!active) return;
+        const current = sessionRef.current;
+        if (!current || current.accessToken !== token) return;
+        updateSession({
+          ...current,
+          user: {
+            id: result.profile.id,
+            email: result.profile.email,
+            emailConfirmed: result.profile.emailConfirmed ?? true,
+            provider: null,
+          },
+        });
+      })
+      .catch(() => {
+        // The UI remains usable; a future refresh/login can hydrate the profile.
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [client, session, updateSession]);
 
   return (
     <AuthContext.Provider value={{ session, client, isLoading, setSession, login, logout, refreshSession: async () => { await refreshSession(); } }}>

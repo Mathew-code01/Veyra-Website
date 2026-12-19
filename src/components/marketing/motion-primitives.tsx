@@ -24,8 +24,8 @@ export function ScrollReveal({
 
   return (
     <motion.div
-      initial={{ opacity: 0.92, y }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y, filter: 'blur(8px)', scale: 0.985 }}
+      whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)', scale: 1 }}
       viewport={{ once: true, amount: 0.05 }}
       transition={
         reduceMotion
@@ -80,10 +80,11 @@ export function StaggerCard({
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0.92, y: 12 },
+        hidden: { opacity: 0, y: 22, scale: 0.985 },
         visible: {
           opacity: 1,
           y: 0,
+          scale: 1,
           transition: {
             duration: reduceMotion ? 0 : MOTION.duration.slow,
             ease: MOTION.ease.out,
@@ -91,8 +92,18 @@ export function StaggerCard({
         },
       }}
       whileHover={
-        reduceMotion ? undefined : { y: -3, transition: { duration: 0.18 } }
+        reduceMotion
+          ? undefined
+          : {
+              y: -5,
+              rotateX: 1.5,
+              rotateY: -1.25,
+              scale: 1.006,
+              transition: { type: 'spring', stiffness: 280, damping: 22 },
+            }
       }
+      whileTap={reduceMotion ? undefined : { scale: 0.995 }}
+      style={{ transformPerspective: 900, transformStyle: 'preserve-3d' }}
       className={className}
     >
       {children}

@@ -9,6 +9,7 @@ import { getSafeRedirect } from '@/lib/security/redirects';
 const ACCESS_TOKEN_COOKIE = 'veyra_access_token';
 const REFRESH_TOKEN_COOKIE = 'veyra_refresh_token';
 const OAUTH_STATE_COOKIE = 'veyra_oauth_state';
+const OAUTH_VERIFIER_COOKIE = 'veyra_oauth_verifier';
 const OAUTH_REDIRECT_COOKIE = 'veyra_oauth_redirect';
 const REFRESH_TOKEN_MAX_AGE = 60 * 60 * 24 * 7;
 
@@ -137,6 +138,32 @@ export function writeOAuthStateCookie(cookieStore: AuthCookieStore, state: strin
   cookieStore.set(OAUTH_STATE_COOKIE, state, {
     path: '/callback',
     maxAge: 10 * 60,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    httpOnly: true,
+  });
+}
+
+export function writeOAuthVerifierCookie(cookieStore: AuthCookieStore, verifier: string): void {
+  cookieStore.set(OAUTH_VERIFIER_COOKIE, verifier, {
+    path: '/callback',
+    maxAge: 10 * 60,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    httpOnly: true,
+  });
+}
+
+export function readOAuthVerifierCookie(
+  cookieStore: { get(name: string): { value?: string } | undefined },
+): string | null {
+  return cookieStore.get(OAUTH_VERIFIER_COOKIE)?.value ?? null;
+}
+
+export function clearOAuthVerifierCookie(cookieStore: AuthCookieStore): void {
+  cookieStore.set(OAUTH_VERIFIER_COOKIE, '', {
+    path: '/callback',
+    maxAge: 0,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
     httpOnly: true,

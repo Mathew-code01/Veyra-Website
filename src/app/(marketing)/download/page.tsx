@@ -4,11 +4,12 @@ import Link from 'next/link';
 import {
   ArrowDownToLine,
   ArrowRight,
-  Check,
   CircleHelp,
+  Cpu,
   Download,
   Laptop,
   LockKeyhole,
+  Mic,
   Plus,
   RefreshCw,
   ShieldCheck,
@@ -16,13 +17,17 @@ import {
 } from 'lucide-react';
 import { Footer } from '@/components/layout/footer';
 import { Header } from '@/components/layout/header';
-import { ClipLine, ScrollReveal } from '@/components/marketing/motion-primitives';
+import { ClipLine, ScrollReveal, StaggerCard, StaggerGrid } from '@/components/marketing/motion-primitives';
+import type { DesktopPackageFormat, DesktopPlatform } from '@/lib/releases/desktop-release';
 import { DownloadOptions } from './DownloadOptions';
+import { HeroScene } from './HeroScene';
+import { InstallGuide, SafetyGuide } from './SafetyGuide';
+import { Aurora, Marquee, SpotlightCard } from './download-motion';
 import { getDesktopReleaseLookup } from '@/lib/releases/desktop-release';
 
 export const metadata: Metadata = {
   title: 'Download VEYRA Desktop',
-  description: 'Download VEYRA for Windows, macOS or Linux and get your AI interview copilot ready in minutes.',
+  description: 'Download VEYRA for Windows, Mac or Linux and get your AI interview copilot ready in minutes.',
 };
 
 export const revalidate = 300;
@@ -30,80 +35,80 @@ export const revalidate = 300;
 const faqs = [
   {
     question: 'Is VEYRA free to download?',
-    answer: 'The desktop application is free to download. AI usage may depend on the local model you choose, your own provider credentials, or an eligible VEYRA cloud plan.',
+    answer: 'Yes, the desktop app is free to download. Using AI inside it depends on what you choose: a model that runs on your computer, your own provider key, or an eligible VEYRA cloud plan.',
   },
   {
-    question: 'Which operating systems are supported?',
-    answer: 'VEYRA Desktop is available as an Early Access preview for 64-bit Windows PCs, Intel and Apple silicon Macs, and 64-bit Linux computers. Choose the build that matches your computer.',
+    question: 'Is it safe to install?',
+    answer: 'Download VEYRA only from this page, and check the file’s fingerprint (SHA-256) against the one shown under “Check this file” before you open it. If they match, the file is exactly what we published. Windows and Mac may still show a caution screen the first time, because VEYRA is not registered with Microsoft and Apple yet. We explain that screen above.',
+  },
+  {
+    question: 'Why does my computer show a warning?',
+    answer: 'Apple and Microsoft charge publishers a yearly fee to be registered, and they warn about apps from publishers they do not know yet. VEYRA Desktop is new and is not registered yet, so you may see a notice the first time you open it. That notice is about publisher recognition, not a virus scan result. If your antivirus reports malware, do not continue.',
+  },
+  {
+    question: 'Which computers does VEYRA work on?',
+    answer: 'VEYRA is built for 64-bit Windows PCs, Intel and Apple silicon Macs, and 64-bit Linux computers. This page only offers a package for a computer type when that package is present in the published release, so check the list under “Works on”.',
   },
   {
     question: 'Which package should I choose?',
-    answer: 'Choose the Windows installer for a guided setup. On Mac, first select Intel or Apple silicon. On Linux, choose the package format that matches your distribution.',
+    answer: 'On Windows, pick the installer. On a Mac, first choose Intel or Apple silicon, then the disk image. On Linux, the AppImage works on most systems, or pick the format your system uses.',
   },
   {
-    question: 'How do I install VEYRA?',
-    answer: 'Download the package for your system, open it and follow the platform-specific steps below. Sign in or complete onboarding when VEYRA starts.',
+    question: 'Will VEYRA update itself?',
+    answer: 'Supported installs can check for updates and install them once you say yes. Some packages are updated by downloading a new copy, or through your Linux package manager.',
   },
   {
-    question: 'Will VEYRA update automatically?',
-    answer: 'Supported builds can check for updates and install them after you approve. Some packages update through the app; others need a fresh download or your Linux package manager.',
-  },
-  {
-    question: 'Can I change update channels?',
-    answer: 'The regular version is recommended. Preview versions may be offered separately and are not the same as a finished release.',
+    question: 'Can I choose which updates I get?',
+    answer: 'The regular version is recommended. Preview versions may be offered separately, and they are not the same as a finished release.',
   },
   {
     question: 'What if a download fails?',
-    answer: 'Use your browser’s downloads area to retry or cancel. If the download did not start, return here and choose the package again. You can also contact VEYRA support.',
+    answer: 'Check your browser’s downloads area to retry or cancel. If nothing started, come back to this page and choose the package again. You can also contact VEYRA support.',
   },
   {
-    question: 'How can I verify a download?',
-    answer: 'Open “Advanced: verify this file” beside a package to see its optional SHA-256 value. A matching value helps detect file changes, but does not by itself prove who published it.',
+    question: 'How can I check that my download is genuine?',
+    answer: 'Open “Check this file” next to a download to see its fingerprint (a SHA-256 code). Compare it with the code on your computer. If they match, the file is exactly the one published here; a matching fingerprint detects changes, but does not by itself prove who published the file.',
   },
   {
-    question: 'What if my operating system or architecture is unsupported?',
-    answer: 'Do not install a different platform’s package. Check the release notes and contact VEYRA support to ask about future targets.',
+    question: 'My computer type is not listed. What now?',
+    answer: 'Please do not install a package made for another system. Check the release notes and contact VEYRA support to ask about future support.',
   },
   {
-    question: 'Where can I report an installation issue?',
-    answer: 'Contact VEYRA support and include your operating system, architecture, package format and release version. Do not send private interview material or credentials.',
+    question: 'Where do I report a problem with installing?',
+    answer: 'Contact VEYRA support and tell us your operating system, processor type, package and version. Please do not send private interview material or passwords.',
   },
 ];
 
-const installationGuides = [
+const features = [
   {
-    id: 'windows-install',
-    title: 'Windows',
-    lead: 'Windows PC · 64-bit',
-    steps: [
-      'Download the Windows installer, or choose the portable app or portable ZIP if you prefer not to install. Open the file from your browser’s downloads area.',
-      'For the installer, follow the setup steps and open VEYRA from the Start menu. For a portable package, extract it if needed and run VEYRA.exe.',
-      'Sign in or follow the setup steps shown in VEYRA.',
-    ],
-    note: 'This preview is unsigned. Windows SmartScreen may warn about an unknown publisher. Check that the file came from this page, verify its SHA-256 value, and inspect the file’s Properties before running it. Never turn off Windows security protections or Microsoft Defender.',
+    icon: Mic,
+    title: 'Live Copilot',
+    text: 'Get suggestions during a real conversation. It only starts when you say so.',
   },
   {
-    id: 'macos-install',
-    title: 'macOS',
-    lead: 'Intel or Apple silicon',
-    steps: [
-      'Choose Intel or Apple silicon to match your Mac.',
-      'Open the downloaded DMG and move VEYRA to Applications, or extract the ZIP and move the app there.',
-      'If macOS blocks the first launch because this preview is unsigned, open System Settings → Privacy & Security and use Open Anyway only after verifying the file came from this page.',
-    ],
-    note: 'This preview is not signed or notarized. macOS will show a security notice. Do not bypass a warning if you are unsure about the file.',
+    icon: Sparkles,
+    title: 'Practice Studio',
+    text: 'Rehearse your answers out loud before the interview that counts.',
   },
   {
-    id: 'linux-install',
-    title: 'Linux',
-    lead: '64-bit · choose the format for your distribution',
-    steps: [
-      'AppImage: make the file executable with chmod +x Veyra-*.AppImage, then run it.',
-      'Debian/Ubuntu: install with sudo apt install ./Veyra-*.deb. Fedora/RPM: install with sudo dnf install ./Veyra-*.rpm.',
-      'Compressed archive: extract it, keep the files together, and run the VEYRA executable. Use chmod +x if the executable permission was lost.',
-    ],
-    note: 'Linux packages are not interchangeable. Choose the format for your distribution; VEYRA will not guess for you.',
+    icon: Cpu,
+    title: 'Your choice of AI',
+    text: 'Run a model on your own computer, use your own provider key, or choose a VEYRA cloud plan.',
   },
+  {
+    icon: LockKeyhole,
+    title: 'Private by default',
+    text: 'Capture is off until you turn it on, and your own background stays separate from AI suggestions.',
+  },
+];
+
+const tickerItems = [
+  'Live Copilot',
+  'Practice Studio',
+  'Windows, Mac and Linux',
+  'Capture is off by default',
+  'Run AI on your computer or in the cloud',
+  'Updates when you are ready',
 ];
 
 const downloadStatuses = new Set([
@@ -116,6 +121,12 @@ const downloadStatuses = new Set([
   'invalid-selection',
 ]);
 
+function formatDate(value: string | null | undefined) {
+  return value
+    ? new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(value))
+    : 'Publication date not provided';
+}
+
 export default async function DownloadPage({
   searchParams,
 }: {
@@ -127,16 +138,44 @@ export default async function DownloadPage({
   const downloadStatus = params?.downloadStatus && downloadStatuses.has(params.downloadStatus)
     ? params.downloadStatus
     : undefined;
+  const displayRelease = release ?? lookup.betaRelease ?? null;
+  const hasDownload = Boolean(displayRelease);
+  const platformDetails: Record<DesktopPlatform, { label: string; icon: string }> = {
+    windows: { label: 'Windows', icon: '/brand/platforms/windows.svg' },
+    macos: { label: 'Mac', icon: '/brand/platforms/apple.svg' },
+    linux: { label: 'Linux', icon: '/brand/platforms/linux.svg' },
+  };
+  const packageLabels: Record<DesktopPackageFormat, string> = {
+    nsis: 'Windows installer',
+    portable: 'Windows portable app',
+    'portable-zip': 'Windows portable ZIP',
+    dmg: 'Mac disk image',
+    zip: 'ZIP archive',
+    appimage: 'AppImage',
+    deb: 'Debian package',
+    rpm: 'RPM package',
+    'tar.gz': 'Compressed archive',
+  };
+  const availablePlatforms = (Object.keys(platformDetails) as DesktopPlatform[])
+    .map((id) => ({
+      id,
+      ...platformDetails[id],
+      assets: displayRelease?.assets.filter((asset) => asset.platform === id) ?? [],
+    }))
+    .filter((platform) => platform.assets.length > 0);
 
   return (
     <div className="min-h-screen bg-white text-[#0F1B3D]">
       <Header theme="dark" />
       <main>
+        {/* ------------------------------------------------------------ */}
+        {/* Hero                                                         */}
+        {/* ------------------------------------------------------------ */}
         <section className="veyra-halftone-dark relative overflow-hidden bg-[#0B1330] text-white">
-          <div aria-hidden="true" className="pointer-events-none absolute -top-40 right-[-120px] h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle_at_center,rgba(139,120,241,0.22),transparent_68%)]" />
-          <div className="relative mx-auto grid max-w-[1440px] gap-12 px-5 pb-16 pt-28 sm:px-8 sm:pb-20 sm:pt-32 lg:grid-cols-[0.86fr_1.14fr] lg:items-center lg:gap-16 lg:px-12 lg:pb-24 lg:pt-36">
+          <Aurora />
+          <div className="relative mx-auto grid max-w-[1440px] gap-16 px-5 pb-24 pt-28 sm:px-8 sm:pb-28 sm:pt-32 lg:grid-cols-[0.86fr_1.14fr] lg:items-center lg:gap-16 lg:px-12 lg:pb-32 lg:pt-36">
             <div className="max-w-[600px]">
-              <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#C6BDFB]">
+              <p className="inline-flex items-center gap-2 text-sm font-semibold text-[#C6BDFB]">
                 <span className="h-px w-7 bg-[#9A85F5]" />
                 VEYRA Desktop
               </p>
@@ -145,262 +184,337 @@ export default async function DownloadPage({
                 <ClipLine delay={0.12}>starts with VEYRA.</ClipLine>
               </h1>
               <p className="mt-6 max-w-[510px] text-base leading-7 text-[#D3D8EA] sm:text-lg sm:leading-8">
-                Download VEYRA for your computer and get your AI interview copilot ready in minutes.
+                Download VEYRA for your computer and have your AI interview copilot ready in minutes.
               </p>
 
-              <div className="mt-7 flex flex-wrap items-center gap-2 text-xs font-medium">
-                <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 ${release ? 'border-emerald-300/30 bg-emerald-300/10 text-emerald-100' : 'border-white/15 bg-white/5 text-[#D3D8EA]'}`}>
-                  <span className={`h-1.5 w-1.5 rounded-full ${release ? 'bg-emerald-300' : 'bg-[#AAB2C8]'}`} />
+              <div className="mt-7 flex flex-wrap items-center gap-2.5 text-xs font-medium">
+                <span className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 ${release ? 'border-emerald-300/30 bg-emerald-300/10 text-emerald-100' : 'border-white/15 bg-white/5 text-[#D3D8EA]'}`}>
+                  <span className="relative flex h-1.5 w-1.5">
+                    {hasDownload && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300/70 motion-reduce:animate-none" />}
+                    <span className={`relative inline-flex h-1.5 w-1.5 rounded-full ${hasDownload ? 'bg-emerald-300' : 'bg-[#AAB2C8]'}`} />
+                  </span>
                   {release
-                    ? `Stable v${release.version}`
+                    ? `Version ${release.version}`
                     : lookup.betaRelease
-                      ? `Early Access v${lookup.betaRelease.version} available`
-                      : 'Desktop installer coming soon'}
+                      ? `Early Access ${lookup.betaRelease.version} is ready`
+                      : lookup.status !== 'not-found'
+                        ? 'Download details temporarily unavailable'
+                        : 'Desktop installer coming soon'}
                 </span>
-                <span className="rounded-full border border-white/15 px-3 py-1.5 text-[#D3D8EA]">Windows · Mac · Linux</span>
+                <span className="inline-flex items-center gap-2.5 rounded-full border border-white/15 px-3.5 py-1.5 text-[#D3D8EA]">
+                  {availablePlatforms.length > 0 ? (
+                    availablePlatforms.map((platform) => (
+                      <Image key={platform.id} src={platform.icon} alt="" aria-hidden="true" width={16} height={16} className="h-3.5 w-3.5 object-contain brightness-0 invert" />
+                    ))
+                  ) : (
+                    ['windows', 'apple', 'linux'].map((brand) => (
+                      <Image key={brand} src={`/brand/platforms/${brand}.svg`} alt="" aria-hidden="true" width={16} height={16} className="h-3.5 w-3.5 object-contain brightness-0 invert" />
+                    ))
+                  )}
+                  {availablePlatforms.length > 0
+                    ? `Available: ${availablePlatforms.map((platform) => platform.label).join(' · ')}`
+                    : 'Windows, Mac and Linux'}
+                </span>
               </div>
 
               <div className="mt-8 flex flex-col gap-3 min-[480px]:flex-row">
                 <a
                   href="#download-center"
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#8B78F1] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#7660E8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1330]"
+                  className="group relative inline-flex min-h-12 items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#8B78F1] px-6 text-sm font-semibold text-white shadow-[0_12px_34px_rgba(139,120,241,0.45)] transition-all hover:bg-[#7660E8] hover:shadow-[0_16px_44px_rgba(139,120,241,0.6)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1330]"
                 >
-                  {release || lookup.betaRelease ? 'Choose your download' : 'See supported computers'} <ArrowDownToLine aria-hidden="true" className="h-4 w-4" />
+                  <span aria-hidden="true" className="absolute inset-y-0 -left-full w-1/2 -skew-x-12 bg-white/25 transition-transform duration-700 group-hover:translate-x-[400%]" />
+                  <span className="relative">{hasDownload ? 'Choose your download' : 'See supported computers'}</span>
+                  <ArrowDownToLine aria-hidden="true" className="relative h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5" />
                 </a>
                 <a
                   href="#installation"
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-white/20 px-5 text-sm font-semibold text-white transition-colors hover:border-white/50 hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1330]"
+                  className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/20 px-6 text-sm font-semibold text-white transition-colors hover:border-white/50 hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1330]"
                 >
-                  Installation guide <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                  How to install <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </a>
               </div>
 
               <div className="mt-10 flex flex-wrap gap-x-6 gap-y-3 border-t border-white/10 pt-5 text-xs text-[#BCC4D9]">
-                <span className="inline-flex items-center gap-2"><ShieldCheck aria-hidden="true" className="h-4 w-4 text-[#B9ACF6]" /> You choose when to start a live session</span>
+                <span className="inline-flex items-center gap-2"><ShieldCheck aria-hidden="true" className="h-4 w-4 text-[#B9ACF6]" /> You choose when a live session starts</span>
                 <span className="inline-flex items-center gap-2"><RefreshCw aria-hidden="true" className="h-4 w-4 text-[#B9ACF6]" /> Update when you are ready</span>
               </div>
             </div>
 
-            <div className="relative mx-auto w-full max-w-[720px]">
-              <div className="absolute -inset-4 rounded-[30px] border border-white/10 sm:-inset-6" />
-              <div className="relative overflow-hidden rounded-2xl border border-white/15 bg-[#F7F8FC] p-2 shadow-[0_32px_100px_rgba(0,0,0,0.38)] sm:rounded-[20px] sm:p-3">
-                <div className="flex items-center justify-between border-b border-[#E4E7F0] px-3 pb-2.5 pt-1 sm:px-4">
-                  <div className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-[#6B4FE0]" />
-                    <span className="text-[11px] font-semibold text-[#202B48]">VEYRA · Desktop workspace</span>
-                  </div>
-                  <span className="rounded-full border border-[#E4E7F0] bg-white px-2.5 py-1 text-[10px] font-medium text-[#596580]">Product preview</span>
-                </div>
-                <Image
-                  src="/images/desktop/dashboard-overview.png"
-                  alt="VEYRA Desktop workspace showing the overview, practice setup and user-controlled Live Copilot"
-                  width={1280}
-                  height={900}
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 55vw"
-                  className="h-auto w-full rounded-b-lg"
-                />
-              </div>
-              <div className="absolute -bottom-5 left-5 right-5 flex items-center gap-3 rounded-xl border border-white/15 bg-[#151F40] p-3.5 shadow-xl sm:left-auto sm:right-6 sm:max-w-[310px]">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#6B4FE0] text-white">
-                  <LockKeyhole aria-hidden="true" className="h-4 w-4" />
-                </span>
-                <span>
-                  <span className="block text-xs font-semibold text-white">You stay in control</span>
-                  <span className="mt-0.5 block text-[11px] leading-4 text-[#C5CCDF]">Capture starts only when you choose.</span>
-                </span>
-              </div>
-            </div>
+            <HeroScene />
           </div>
         </section>
 
-        <section className="border-b border-[#E4E7F0] bg-white">
-          <div className="mx-auto grid max-w-[1440px] gap-4 px-5 py-5 text-xs text-[#596580] sm:grid-cols-3 sm:px-8 lg:px-12">
-            <p className="flex items-center gap-2"><Laptop aria-hidden="true" className="h-4 w-4 text-[#6B4FE0]" /> Windows PCs · Intel and Apple silicon Macs · Linux</p>
-            <p className="flex items-center gap-2"><ShieldCheck aria-hidden="true" className="h-4 w-4 text-[#6B4FE0]" /> Download details checked before links appear</p>
-            <p className="flex items-center gap-2"><RefreshCw aria-hidden="true" className="h-4 w-4 text-[#6B4FE0]" /> Updates available for supported installs</p>
-          </div>
+        {/* ticker */}
+        <section aria-label="Highlights" className="border-y border-white/5 bg-[#0B1330] py-5">
+          <Marquee items={tickerItems} />
         </section>
 
-        <section id="download-center" className="scroll-mt-24 bg-[#F7F8FC] px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
+        {/* ------------------------------------------------------------ */}
+        {/* Download center                                              */}
+        {/* ------------------------------------------------------------ */}
+        <section id="download-center" className="relative scroll-mt-24 bg-[#F7F8FC] px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
           <div className="mx-auto max-w-[1120px]">
-            <div className="mb-8 grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6B4FE0]">Downloads</p>
-                <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-[#0B1330] sm:text-4xl">One clear choice for your system.</h2>
-                <p className="mt-3 max-w-2xl text-sm leading-6 text-[#596580]">We will recommend the right computer type when we can identify it. You can always choose a different system below.</p>
-              </div>
-            </div>
+            <ScrollReveal className="mb-9 max-w-2xl">
+              <p className="text-sm font-semibold text-[#6B4FE0]">Downloads</p>
+              <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-[#0B1330] sm:text-4xl">Pick your computer, then download.</h2>
+              <p className="mt-3 text-sm leading-6 text-[#596580]">We try to spot your computer for you. If we guess wrong, just choose a different one below.</p>
+            </ScrollReveal>
             <DownloadOptions lookup={lookup} downloadStatus={downloadStatus} />
           </div>
         </section>
 
+        {/* quick trust strip */}
+        <section className="border-b border-[#E4E7F0] bg-white">
+          <div className="mx-auto grid max-w-[1440px] gap-4 px-5 py-5 text-xs text-[#596580] sm:grid-cols-3 sm:px-8 lg:px-12">
+            <p className="flex items-center gap-2"><Laptop aria-hidden="true" className="h-4 w-4 text-[#6B4FE0]" /> Windows PCs, Intel and Apple silicon Macs, and Linux</p>
+            <p className="flex items-center gap-2"><ShieldCheck aria-hidden="true" className="h-4 w-4 text-[#6B4FE0]" /> Every download is checked before it appears</p>
+            <p className="flex items-center gap-2"><RefreshCw aria-hidden="true" className="h-4 w-4 text-[#6B4FE0]" /> Updates for supported installs</p>
+          </div>
+        </section>
+
+        {/* ------------------------------------------------------------ */}
+        {/* Safety                                                       */}
+        {/* ------------------------------------------------------------ */}
+        <section id="safe" className="relative scroll-mt-24 overflow-hidden bg-[#0B1330] px-5 py-16 text-white sm:px-8 sm:py-20 lg:px-12 lg:py-24">
+          <Aurora />
+          <div className="relative mx-auto max-w-[1120px]">
+            <ScrollReveal className="mb-10 max-w-2xl">
+              <p className="inline-flex items-center gap-2 text-sm font-semibold text-[#C6BDFB]"><ShieldCheck aria-hidden="true" className="h-4 w-4" /> Good to know before you install</p>
+              <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">Seeing a security notice? That is expected.</h2>
+              <p className="mt-4 text-sm leading-6 text-[#C5CCDF] sm:text-base sm:leading-7">
+                VEYRA Desktop is new, and it is not registered with Apple and Microsoft yet. Until it is, your computer may ask you to confirm once before it opens. Here is exactly what to click.
+              </p>
+            </ScrollReveal>
+            <SafetyGuide />
+          </div>
+        </section>
+
+        {/* ------------------------------------------------------------ */}
+        {/* Install                                                      */}
+        {/* ------------------------------------------------------------ */}
         <section id="installation" className="scroll-mt-24 bg-white px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
           <div className="mx-auto grid max-w-[1120px] gap-10 lg:grid-cols-[0.72fr_1.28fr] lg:gap-16">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6B4FE0]">Start here</p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-[#0B1330] sm:text-4xl">Install with confidence.</h2>
-              <p className="mt-4 text-sm leading-6 text-[#596580]">Use the steps for the package you selected. Keep your existing installation in place when updating; a supported update should not require an uninstall.</p>
+            <ScrollReveal>
+              <p className="text-sm font-semibold text-[#6B4FE0]">Start here</p>
+              <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-[#0B1330] sm:text-4xl">Installing takes about a minute.</h2>
+              <p className="mt-4 text-sm leading-6 text-[#596580]">Follow the steps for your computer. Updating later? Keep your current install in place. You do not need to uninstall first.</p>
               <a href="#updates" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#5638C4] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B4FE0]">
                 How updates work <ArrowRight aria-hidden="true" className="h-4 w-4" />
               </a>
-            </div>
-            <div className="divide-y divide-[#E4E7F0] border-y border-[#E4E7F0]">
-              {installationGuides.map((guide, index) => (
-                <details key={guide.id} open={index === 0} className="group py-5">
-                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-5 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B4FE0] [&::-webkit-details-marker]:hidden">
-                    <span>
-                      <span className="block text-base font-semibold text-[#0B1330]">{guide.title}</span>
-                      <span className="mt-1 block text-xs text-[#6B7694]">{guide.lead}</span>
-                    </span>
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#E4E7F0] text-[#596580] transition-transform duration-200 group-open:rotate-45">
-                      <Plus aria-hidden="true" className="h-4 w-4" />
-                    </span>
-                  </summary>
-                  <div className="pb-2 pt-4">
-                    <ol className="space-y-3">
-                      {guide.steps.map((step) => <li key={step} className="flex gap-3 text-sm leading-6 text-[#596580]"><span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#F0ECFF] text-[10px] font-bold text-[#5638C4]"><Check aria-hidden="true" className="h-3 w-3" /></span>{step}</li>)}
-                    </ol>
-                    <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-950">{guide.note}</p>
-                  </div>
-                </details>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="updates" className="scroll-mt-24 bg-[#0B1330] px-5 py-16 text-white sm:px-8 sm:py-20 lg:px-12 lg:py-24">
-          <div className="mx-auto max-w-[1120px]">
-            <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#C6BDFB]">Built to move forward</p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">Updates, without starting over.</h2>
-              <p className="mt-4 text-sm leading-6 text-[#C5CCDF]">Supported desktop installations can check for updates, download in the background after your approval, then install when you choose a safe restart.</p>
-            </div>
-            <ScrollReveal className="mt-9 grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 md:grid-cols-3">
-              <article className="bg-[#111B3B] p-6">
-                <span className="grid h-10 w-10 place-items-center rounded-lg bg-white/5 text-[#B9ACF6]"><RefreshCw aria-hidden="true" className="h-5 w-5" /></span>
-                <h3 className="mt-5 text-sm font-semibold">Check and choose</h3>
-                <p className="mt-2 text-sm leading-6 text-[#C5CCDF]">Automatic checks follow your update preference. You can also check manually in Desktop Settings. Stable is the default; beta is opt-in.</p>
-              </article>
-              <article className="bg-[#111B3B] p-6">
-                <span className="grid h-10 w-10 place-items-center rounded-lg bg-white/5 text-[#B9ACF6]"><Download aria-hidden="true" className="h-5 w-5" /></span>
-                <h3 className="mt-5 text-sm font-semibold">Download in the background</h3>
-                <p className="mt-2 text-sm leading-6 text-[#C5CCDF]">VEYRA shows progress and errors. It will not silently install an update or interrupt an active interview session.</p>
-              </article>
-              <article className="bg-[#111B3B] p-6">
-                <span className="grid h-10 w-10 place-items-center rounded-lg bg-white/5 text-[#B9ACF6]"><ShieldCheck aria-hidden="true" className="h-5 w-5" /></span>
-                <h3 className="mt-5 text-sm font-semibold">Install at a safe point</h3>
-                <p className="mt-2 text-sm leading-6 text-[#C5CCDF]">When installation is ready, approve it and restart when convenient. A configured minimum version can block new sessions, never close an active one.</p>
-              </article>
             </ScrollReveal>
-            <p className="mt-5 text-xs leading-5 text-[#AEB7CE]">Automatic updates are available only for supported app installations. Some Windows and Linux packages update manually or through your distribution; Mac updates depend on the app being properly signed and notarized.</p>
+            <ScrollReveal delay={0.06}>
+              <InstallGuide />
+            </ScrollReveal>
           </div>
         </section>
 
-        <section className="bg-white px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
-          <div className="mx-auto grid max-w-[1120px] gap-8 md:grid-cols-[0.7fr_1.3fr] md:items-start">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6B4FE0]">Compatibility</p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-[#0B1330]">Made for your computer.</h2>
-              <p className="mt-4 text-sm leading-6 text-[#596580]">We are preparing VEYRA for these computer types. A download will appear only when a compatible installer is ready.</p>
-            </div>
-            <div className="divide-y divide-[#E4E7F0] border-y border-[#E4E7F0]">
-              {[
-                ['Windows PC', '64-bit', 'Guided installer · Portable app'],
-                ['Mac', 'Intel · Apple silicon', 'Disk image · ZIP file'],
-                ['Linux', '64-bit', 'AppImage · Debian · Fedora · Archive'],
-              ].map(([system, architecture, packages]) => (
-                <div key={system} className="grid gap-1 py-4 sm:grid-cols-[120px_140px_1fr] sm:items-center sm:gap-4">
-                  <span className="text-sm font-semibold text-[#0B1330]">{system}</span>
-                  <span className="text-xs font-medium text-[#5638C4]">{architecture}</span>
-                  <span className="text-xs leading-5 text-[#596580]">{packages}</span>
-                </div>
+        {/* ------------------------------------------------------------ */}
+        {/* What you get                                                 */}
+        {/* ------------------------------------------------------------ */}
+        <section className="bg-[#F7F8FC] px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
+          <div className="mx-auto max-w-[1120px]">
+            <ScrollReveal className="max-w-2xl">
+              <p className="text-sm font-semibold text-[#6B4FE0]">Inside VEYRA Desktop</p>
+              <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-[#0B1330] sm:text-4xl">Everything you need, on your own computer.</h2>
+            </ScrollReveal>
+            <StaggerGrid className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {features.map(({ icon: Icon, title, text }) => (
+                <StaggerCard key={title}>
+                  <SpotlightCard className="h-full rounded-2xl border border-[#E4E7F0] bg-white p-6">
+                    <span className="grid h-12 w-12 place-items-center rounded-xl bg-gradient-to-br from-[#8B78F1] to-[#5638C4] text-white shadow-[0_10px_24px_rgba(107,79,224,0.35)] transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">
+                      <Icon aria-hidden="true" className="h-5 w-5" />
+                    </span>
+                    <h3 className="mt-5 text-base font-semibold text-[#0B1330]">{title}</h3>
+                    <p className="mt-2 text-sm leading-6 text-[#596580]">{text}</p>
+                  </SpotlightCard>
+                </StaggerCard>
               ))}
-            </div>
-          </div>
-          <p className="mx-auto mt-5 max-w-[1120px] text-xs leading-5 text-[#6B7694]">The available version and file size will be shown beside each download when an installer is ready.</p>
-        </section>
-
-        <section className="bg-[#F7F8FC] px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
-          <div className="mx-auto grid max-w-[1120px] gap-8 md:grid-cols-[0.7fr_1.3fr] md:items-start">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6B4FE0]">Your choice</p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-[#0B1330]">Permissions stay in your hands.</h2>
-            </div>
-            <div className="divide-y divide-[#E4E7F0] border-y border-[#E4E7F0]">
-              <p className="py-4 text-sm leading-6 text-[#596580]">VEYRA may ask for microphone access when you choose a live session or voice practice. You can decide whether to allow it.</p>
-              <p className="py-4 text-sm leading-6 text-[#596580]">Model files are downloaded only when you choose a model to install. Your browser also uses the network for sign-in and any online services you choose.</p>
-            </div>
+            </StaggerGrid>
           </div>
         </section>
 
+        {/* ------------------------------------------------------------ */}
+        {/* Updates                                                      */}
+        {/* ------------------------------------------------------------ */}
+        <section id="updates" className="relative scroll-mt-24 overflow-hidden bg-[#0B1330] px-5 py-16 text-white sm:px-8 sm:py-20 lg:px-12 lg:py-24">
+          <Aurora />
+          <div className="relative mx-auto max-w-[1120px]">
+            <ScrollReveal className="max-w-2xl">
+              <p className="text-sm font-semibold text-[#C6BDFB]">Built to keep up with you</p>
+              <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">Updates, without starting over.</h2>
+              <p className="mt-4 text-sm leading-6 text-[#C5CCDF]">Supported installs can look for updates, download them in the background once you agree, and install them when you choose to restart.</p>
+            </ScrollReveal>
+            <StaggerGrid className="mt-10 grid gap-4 md:grid-cols-3">
+              {[
+                { icon: RefreshCw, title: 'It checks, you decide', text: 'VEYRA looks for updates on its own, or you can check by hand in Desktop Settings. The regular version is the default. Previews are opt-in.' },
+                { icon: Download, title: 'It downloads quietly', text: 'You see progress and any problems. VEYRA never installs an update silently, and never interrupts a live interview session.' },
+                { icon: ShieldCheck, title: 'It installs when you are ready', text: 'Approve the update and restart when it suits you. An update can stop a new session from starting, but it will never close one that is running.' },
+              ].map(({ icon: Icon, title, text }) => (
+                <StaggerCard key={title}>
+                  <SpotlightCard className="h-full rounded-2xl border border-white/10 bg-white/[0.04] p-6">
+                    <span className="grid h-11 w-11 place-items-center rounded-xl bg-white/10 text-[#C6BDFB]"><Icon aria-hidden="true" className="h-5 w-5" /></span>
+                    <h3 className="mt-5 text-base font-semibold">{title}</h3>
+                    <p className="mt-2 text-sm leading-6 text-[#C5CCDF]">{text}</p>
+                  </SpotlightCard>
+                </StaggerCard>
+              ))}
+            </StaggerGrid>
+            <p className="mt-6 text-xs leading-5 text-[#AEB7CE]">Automatic updates only work for supported installs. Some Windows and Linux packages are updated by downloading a new copy, or through your Linux package manager. Mac updates depend on the app being registered with Apple.</p>
+          </div>
+        </section>
+
+        {/* ------------------------------------------------------------ */}
+        {/* Compatibility + permissions                                  */}
+        {/* ------------------------------------------------------------ */}
+        <section className="bg-white px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
+          <div className="mx-auto grid max-w-[1120px] gap-14 lg:grid-cols-2 lg:gap-16">
+            <ScrollReveal>
+              <p className="text-sm font-semibold text-[#6B4FE0]">Works on</p>
+              <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-[#0B1330]">Made for your computer.</h2>
+              <p className="mt-4 text-sm leading-6 text-[#596580]">
+                {displayRelease
+                  ? `These are the platforms and package types in version ${displayRelease.version}.${displayRelease.channel === 'beta' ? ' This is an Early Access release.' : ''}`
+                  : 'A download only appears when there is a ready-to-use installer for that computer type.'}
+              </p>
+              <div className="mt-6 divide-y divide-[#E4E7F0] border-y border-[#E4E7F0]">
+                {availablePlatforms.length > 0 ? (
+                  availablePlatforms.map(({ id, label, icon, assets }) => {
+                    const architectures = [...new Set(assets.map((asset) => asset.arch))];
+                    const formats = [...new Set(assets.map((asset) => asset.format))];
+                    return (
+                      <div key={id} className="flex items-center gap-4 py-4">
+                        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#F1F2F7]">
+                          <Image src={icon} alt="" aria-hidden="true" width={24} height={24} className="h-5 w-5 object-contain brightness-0 opacity-70" />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-sm font-semibold text-[#0B1330]">
+                            {label}
+                            <span className="ml-1 text-xs font-medium text-[#5638C4]">{architectures.join(' · ')}</span>
+                          </span>
+                          <span className="mt-0.5 block text-xs text-[#596580]">
+                            {formats.map((format) => packageLabels[format]).join(' · ')}
+                          </span>
+                        </span>
+                      </div>
+                    );
+                  })
+                ) : (
+                  <p className="py-4 text-sm leading-6 text-[#596580]">
+                    No verified release packages are available right now. Check back later rather than installing a package from another source.
+                  </p>
+                )}
+              </div>
+            </ScrollReveal>
+            <ScrollReveal delay={0.06}>
+              <p className="text-sm font-semibold text-[#6B4FE0]">Your choice</p>
+              <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-[#0B1330]">You stay in control.</h2>
+              <div className="mt-6 space-y-4">
+                {[
+                  { icon: Mic, text: 'VEYRA asks for microphone access only when you start a live session or voice practice. You decide whether to allow it.' },
+                  { icon: Cpu, text: 'AI model files are downloaded only when you choose to install one. VEYRA also uses the internet for signing in and for any online services you pick.' },
+                  { icon: LockKeyhole, text: 'Capture is off until you turn it on.' },
+                ].map(({ icon: Icon, text }) => (
+                  <div key={text} className="flex gap-4 rounded-2xl border border-[#E4E7F0] bg-[#FBFAFF] p-4">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#F0ECFF] text-[#6B4FE0]"><Icon aria-hidden="true" className="h-5 w-5" /></span>
+                    <p className="text-sm leading-6 text-[#596580]">{text}</p>
+                  </div>
+                ))}
+              </div>
+            </ScrollReveal>
+          </div>
+        </section>
+
+        {/* ------------------------------------------------------------ */}
+        {/* Latest version                                               */}
+        {/* ------------------------------------------------------------ */}
         <section className="bg-[#F7F8FC] px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
           <div className="mx-auto grid max-w-[1120px] gap-8 lg:grid-cols-[0.72fr_1.28fr] lg:gap-16">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6B4FE0]">Latest version</p>
+            <ScrollReveal>
+              <p className="text-sm font-semibold text-[#6B4FE0]">Latest version</p>
               <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-[#0B1330]">Stay up to date.</h2>
-              <p className="mt-4 text-sm leading-6 text-[#596580]">This page shows the current stable version only when its downloads are ready.</p>
-            </div>
-            {release ? (
-              <article className="rounded-2xl border border-[#E4E7F0] bg-white p-6 sm:p-8">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-emerald-800">Stable</span>
-                  <span className="text-xs text-[#6B7694]">{release.publishedAt ? new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(release.publishedAt)) : 'Publication date not provided'}</span>
+              <p className="mt-4 text-sm leading-6 text-[#596580]">The version shown here is the one you will get when you download.</p>
+            </ScrollReveal>
+            <ScrollReveal delay={0.06}>
+              {release ? (
+                <article className="rounded-2xl border border-[#E4E7F0] bg-white p-6 sm:p-8">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">Stable</span>
+                    <span className="text-xs text-[#6B7694]">{formatDate(release.publishedAt)}</span>
+                  </div>
+                  <h3 className="mt-4 text-2xl font-semibold tracking-tight text-[#0B1330]">VEYRA Desktop {release.version}</h3>
+                  <p className="mt-2 text-sm leading-6 text-[#596580]">The current stable version is ready for the computers listed above.</p>
+                </article>
+              ) : lookup.betaRelease ? (
+                <article className="rounded-2xl border border-[#E4E7F0] bg-white p-6 sm:p-8">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900">Early Access</span>
+                    <span className="text-xs text-[#6B7694]">{formatDate(lookup.betaRelease.publishedAt)}</span>
+                  </div>
+                  <h3 className="mt-4 text-2xl font-semibold tracking-tight text-[#0B1330]">VEYRA Desktop {lookup.betaRelease.version}</h3>
+                  <p className="mt-2 text-sm leading-6 text-[#596580]">This early version is separate from the recommended stable release and may change before launch.</p>
+                </article>
+              ) : lookup.status === 'not-found' ? (
+                <div className="rounded-2xl border border-[#E4E7F0] bg-white p-6 sm:p-8">
+                  <span className="grid h-10 w-10 place-items-center rounded-lg bg-[#F0ECFF] text-[#6B4FE0]"><Sparkles aria-hidden="true" className="h-5 w-5" /></span>
+                  <h3 className="mt-4 text-lg font-semibold text-[#0B1330]">The first desktop version is on its way.</h3>
+                  <p className="mt-2 text-sm leading-6 text-[#596580]">We will show its version and downloads here as soon as they are ready.</p>
                 </div>
-                <h3 className="mt-4 text-2xl font-semibold tracking-tight text-[#0B1330]">VEYRA Desktop v{release.version}</h3>
-                <p className="mt-2 text-sm leading-6 text-[#596580]">The current stable version is ready for the compatible systems listed above.</p>
-              </article>
-            ) : lookup.betaRelease ? (
-              <article className="rounded-2xl border border-[#E4E7F0] bg-white p-6 sm:p-8">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-amber-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-amber-900">Preview version</span>
-                  <span className="text-xs text-[#6B7694]">{lookup.betaRelease.publishedAt ? new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(lookup.betaRelease.publishedAt)) : 'Publication date not provided'}</span>
+              ) : (
+                <div className="rounded-2xl border border-[#E4E7F0] bg-white p-6 sm:p-8">
+                  <span className="grid h-10 w-10 place-items-center rounded-lg bg-[#F0ECFF] text-[#6B4FE0]"><Sparkles aria-hidden="true" className="h-5 w-5" /></span>
+                  <h3 className="mt-4 text-lg font-semibold text-[#0B1330]">We could not check the latest version just now.</h3>
+                  <p className="mt-2 text-sm leading-6 text-[#596580]">No download has started. Please try again in a little while.</p>
                 </div>
-                <h3 className="mt-4 text-2xl font-semibold tracking-tight text-[#0B1330]">VEYRA Desktop v{lookup.betaRelease.version}</h3>
-                <p className="mt-2 text-sm leading-6 text-[#596580]">This early preview is separate from the recommended stable version and may change.</p>
-              </article>
-            ) : (
-              <div className="rounded-2xl border border-[#E4E7F0] bg-white p-6 sm:p-8">
-                <span className="grid h-10 w-10 place-items-center rounded-lg bg-[#F0ECFF] text-[#6B4FE0]"><Sparkles aria-hidden="true" className="h-5 w-5" /></span>
-                <h3 className="mt-4 text-lg font-semibold text-[#0B1330]">The first desktop version is on its way.</h3>
-                <p className="mt-2 text-sm leading-6 text-[#596580]">We will add its version and compatible downloads here as soon as they are ready.</p>
-              </div>
-            )}
+              )}
+            </ScrollReveal>
           </div>
         </section>
 
+        {/* ------------------------------------------------------------ */}
+        {/* FAQ                                                          */}
+        {/* ------------------------------------------------------------ */}
         <section className="bg-white px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
           <div className="mx-auto max-w-[1120px]">
-            <div className="max-w-2xl">
-              <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#6B4FE0]"><CircleHelp aria-hidden="true" className="h-4 w-4" /> Good to know</p>
+            <ScrollReveal className="max-w-2xl">
+              <p className="inline-flex items-center gap-2 text-sm font-semibold text-[#6B4FE0]"><CircleHelp aria-hidden="true" className="h-4 w-4" /> Questions</p>
               <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-[#0B1330] sm:text-4xl">Download questions, answered.</h2>
-            </div>
+            </ScrollReveal>
             <div className="mt-8 grid gap-x-12 md:grid-cols-2">
               {faqs.map((faq) => (
                 <details key={faq.question} className="group border-b border-[#E4E7F0] py-4">
-                  <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-4 text-left text-sm font-semibold text-[#202B48] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B4FE0]">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 rounded-md text-left text-sm font-semibold text-[#202B48] transition-colors hover:text-[#5638C4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B4FE0] [&::-webkit-details-marker]:hidden">
                     {faq.question}
-                    <Plus aria-hidden="true" className="h-4 w-4 shrink-0 text-[#6B4FE0] transition-transform duration-200 group-open:rotate-45" />
+                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#F0ECFF] text-[#6B4FE0] transition-transform duration-300 group-open:rotate-45">
+                      <Plus aria-hidden="true" className="h-4 w-4" />
+                    </span>
                   </summary>
-                  <p className="pb-3 pr-7 text-sm leading-6 text-[#596580]">{faq.answer}</p>
+                  <p className="pb-3 pr-9 pt-2 text-sm leading-6 text-[#596580]">{faq.answer}</p>
                 </details>
               ))}
             </div>
           </div>
         </section>
 
-        <section className="bg-[#F7F8FC] px-5 py-12 sm:px-8 lg:px-12">
-          <div className="mx-auto flex max-w-[1120px] flex-col gap-5 rounded-2xl border border-[#E4E7F0] bg-white p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
-            <div className="max-w-2xl">
-              <p className="text-sm font-semibold text-[#0B1330]">Need help choosing a download?</p>
-              <p className="mt-1 text-sm leading-6 text-[#596580]">Tell us which computer you use and we’ll help you find the right option.</p>
+        {/* ------------------------------------------------------------ */}
+        {/* Closing call to action                                       */}
+        {/* ------------------------------------------------------------ */}
+        <section className="bg-white px-5 pb-16 sm:px-8 sm:pb-20 lg:px-12">
+          <ScrollReveal className="relative mx-auto max-w-[1120px] overflow-hidden rounded-[28px] bg-[#0B1330] px-6 py-12 text-white sm:px-12 sm:py-16">
+            <Aurora />
+            <div className="relative grid gap-8 md:grid-cols-[1fr_auto] md:items-center">
+              <div className="max-w-xl">
+                <h2 className="text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">Ready when you are.</h2>
+                <p className="mt-3 text-sm leading-6 text-[#C5CCDF] sm:text-base sm:leading-7">Download VEYRA, sign in and run your first practice session today.</p>
+                <p className="mt-4 text-xs text-[#AEB7CE]">Need a hand choosing a download? <Link href="/contact" className="font-semibold text-white underline underline-offset-2">Contact support</Link></p>
+              </div>
+              <a
+                href="#download-center"
+                className="group relative inline-flex min-h-12 items-center justify-center gap-2 overflow-hidden rounded-xl bg-white px-6 text-sm font-semibold text-[#0B1330] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1330]"
+              >
+                Download VEYRA <ArrowDownToLine aria-hidden="true" className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5" />
+              </a>
             </div>
-            <div className="flex flex-wrap gap-3">
-              <Link href="/contact" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#D8DCE8] px-4 text-sm font-semibold text-[#202B48] transition-colors hover:border-[#6B4FE0] hover:text-[#5638C4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B4FE0] focus-visible:ring-offset-2">
-                Contact support <ArrowRight aria-hidden="true" className="h-4 w-4" />
-              </Link>
-            </div>
-          </div>
+          </ScrollReveal>
         </section>
       </main>
       <Footer />

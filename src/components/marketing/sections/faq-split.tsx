@@ -96,7 +96,7 @@ export function FaqSplitSection() {
           {/* Left sticky column */}
           <ScrollReveal className="lg:col-span-5">
             <div className="lg:sticky lg:top-24">
-              <Eyebrow>09 / Questions</Eyebrow>
+              <Eyebrow>10 / Questions</Eyebrow>
               <h2 className="mt-4 text-[32px] font-bold leading-[1.15] tracking-tight text-[#0F1B3D] min-[900px]:text-[40px]">
                 Frequently Asked{' '}
                 <span className="block text-[#6B4FE0]">Questions</span>

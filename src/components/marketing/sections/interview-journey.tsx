@@ -1,7 +1,9 @@
 'use client';
 
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import { Check, FileText, MicOff, Sparkles } from 'lucide-react';
+import { useInView, useReducedMotion } from 'framer-motion';
 import { gsap, registerGsap, useGSAP } from '@/lib/gsap-client';
 
 registerGsap();
@@ -46,24 +48,115 @@ const SCENES = [
 ] as const;
 
 function VideoTiles() {
+  const [activeSpeaker, setActiveSpeaker] = useState(0);
+  const [captionIndex, setCaptionIndex] = useState(0);
+  const reduceMotion = useReducedMotion();
+  const previewRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(previewRef, { amount: 0.2 });
+  const captions = [
+    '“Tell me about a time you handled a difficult production incident.”',
+    '“I started by isolating the impact and communicating the rollback plan.”',
+    '“What did you change afterwards to prevent it happening again?”',
+  ];
+  const tiles = [
+    {
+      label: 'Alex Morgan',
+      role: 'Interviewer',
+      image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=1000&q=88',
+      alt: 'Illustrative interviewer video frame',
+    },
+    {
+      label: 'Candidate',
+      role: 'You',
+      image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1000&q=88',
+      alt: 'Illustrative candidate video frame',
+    },
+  ];
+
+  useEffect(() => {
+    if (reduceMotion || !inView) return;
+    const speakerTimer = window.setInterval(() => {
+      setActiveSpeaker((current) => (current === 0 ? 1 : 0));
+    }, 4200);
+    const captionTimer = window.setInterval(() => {
+      setCaptionIndex((current) => (current + 1) % captions.length);
+    }, 4600);
+    return () => {
+      window.clearInterval(speakerTimer);
+      window.clearInterval(captionTimer);
+    };
+  }, [captions.length, inView, reduceMotion]);
+
   return (
-    <div className="journey-env grid h-full grid-cols-2 gap-1.5 p-2">
-      {[
-        { initials: 'R', label: 'Interviewer' },
-        { initials: 'You', label: 'Candidate' },
-      ].map((tile) => (
-        <div
-          key={tile.label}
-          className="relative grid place-items-center overflow-hidden rounded-lg bg-[#1A2140]"
-        >
-          <span className="grid h-12 w-12 place-items-center rounded-full bg-white/10 text-sm font-semibold text-white/80">
-            {tile.initials}
-          </span>
-          <span className="absolute bottom-2 left-2 text-[10px] font-medium text-white/55">
-            {tile.label}
+    <div ref={previewRef} className="journey-env relative flex h-full flex-col bg-[#080E22] p-2.5 sm:p-3">
+      <div className="mb-2.5 flex items-center justify-between px-1">
+        <div className="flex items-center gap-2">
+          <span className="flex h-6 w-6 items-center justify-center rounded-md bg-white/10 text-[9px] font-bold text-white">V</span>
+          <span>
+            <span className="block text-[9px] font-semibold uppercase tracking-[0.14em] text-white/45">Interview room</span>
+            <span className="block text-[10px] font-semibold text-white/90">Product walkthrough · illustrative</span>
           </span>
         </div>
-      ))}
+        <span className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-1 text-[8px] font-semibold tracking-wide text-white/75">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#7BE0B1]" />
+          SESSION PREVIEW
+        </span>
+      </div>
+
+      <div className="relative grid min-h-0 flex-1 grid-cols-2 gap-2">
+        {tiles.map((tile, index) => {
+          const speaking = activeSpeaker === index;
+          return (
+            <div
+              key={tile.role}
+              className={`journey-video-tile journey-video-tile--${index === 0 ? 'interviewer' : 'candidate'} relative min-h-[190px] overflow-hidden rounded-[12px] border bg-[#1A2140] transition-all duration-500 ${speaking ? 'border-[#A99AFF] shadow-[0_0_0_1px_rgba(169,154,255,0.42),0_0_34px_rgba(122,99,240,0.18)]' : 'border-white/10'}`}
+            >
+              <Image
+                src={tile.image}
+                alt={tile.alt}
+                fill
+                unoptimized
+                sizes="(max-width: 700px) 45vw, 520px"
+                className="journey-video-image object-cover"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(5,9,22,0.12),transparent_35%,rgba(5,9,22,0.82))]" />
+              <div className="journey-video-scan pointer-events-none absolute inset-0 opacity-30" />
+              <div className="absolute left-2.5 top-2.5 flex items-center gap-1.5 rounded-md border border-white/15 bg-[#080E22]/55 px-2 py-1 backdrop-blur-md">
+                <span className={`h-1.5 w-1.5 rounded-full ${speaking ? 'bg-[#8BE2B7]' : 'bg-white/40'}`} />
+                <span className="text-[8px] font-semibold uppercase tracking-[0.12em] text-white/85">{speaking ? 'Speaking' : 'Listening'}</span>
+              </div>
+              <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-end justify-between gap-2">
+                <span className="min-w-0">
+                  <span className="block text-[8px] font-medium uppercase tracking-[0.13em] text-white/55">{tile.role}</span>
+                  <span className="mt-0.5 block truncate text-[11px] font-semibold text-white">{tile.label}</span>
+                </span>
+                <span className={`journey-speaking-indicator flex h-6 items-center gap-[2px] rounded-md px-2 backdrop-blur ${speaking ? 'bg-[#6B4FE0]/70' : 'bg-black/35'}`}>
+                  {[0, 1, 2, 3, 4, 5].map((bar) => <i key={bar} />)}
+                </span>
+              </div>
+              {speaking && <span className="journey-speaker-ring pointer-events-none absolute inset-0 rounded-[12px]" />}
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="journey-caption-shell relative z-10 mx-auto -mt-2 w-[88%] rounded-xl border border-white/15 bg-[#111A35]/95 px-4 py-3 text-center shadow-[0_14px_36px_rgba(0,0,0,0.3)] backdrop-blur-xl">
+        <span className="mb-1 block text-[8px] font-bold uppercase tracking-[0.16em] text-[#B9A9FF]">Live captions · illustrative</span>
+        <p key={captionIndex} className="journey-caption-line text-[10px] font-medium leading-4 text-white sm:text-[11px] sm:leading-5">
+          {captions[captionIndex]}
+        </p>
+      </div>
+
+      <div className="mt-3 flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.045] px-3 py-2">
+        <div className="flex items-center gap-2 text-[8px] font-semibold text-white/65">
+          <span className="flex h-5 w-5 items-center justify-center rounded-md bg-white/10"><MicOff className="h-3 w-3" /></span>
+          <span>Mic &amp; screen capture off</span>
+        </div>
+        <div className="flex items-center gap-1.5 text-[8px] font-semibold text-[#CFC6FF]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#9A85F5]" />
+          VEYRA demo layer
+        </div>
+      </div>
     </div>
   );
 }
@@ -126,7 +219,7 @@ function EvidenceStack() {
 
 function GuidanceCard() {
   return (
-    <div className="journey-guidance absolute bottom-4 right-4 w-[min(100%,280px)] rounded-xl border border-[#6B4FE0]/35 bg-[#16122C] p-3.5 shadow-[0_16px_40px_rgba(0,0,0,0.35)] min-[700px]:bottom-5 min-[700px]:right-5">
+    <div className="journey-guidance absolute right-4 top-[8.5rem] w-[min(100%,280px)] rounded-xl border border-[#6B4FE0]/35 bg-[#16122C] p-3.5 shadow-[0_16px_40px_rgba(0,0,0,0.35)] min-[700px]:right-5">
       <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#B9A9FF]">
         <Sparkles aria-hidden="true" className="h-3 w-3" />
         AI suggestion · labelled
@@ -140,21 +233,24 @@ function GuidanceCard() {
 
 function OverlayDock() {
   return (
-    <div className="journey-overlay absolute bottom-3 right-3 w-[46%] overflow-hidden rounded-[14px] border border-white/20 bg-white shadow-[0_20px_50px_rgba(0,0,0,0.4)] min-[700px]:bottom-6 min-[700px]:right-6 min-[700px]:w-[38%]">
-      <div className="flex items-center justify-between border-b border-[#E4E7F0] px-3 py-2">
-        <span className="text-[10px] font-semibold tracking-wide text-[#0F1B3D]">VEYRA · Live Copilot</span>
-        <span className="inline-flex items-center gap-1 text-[9px] font-medium text-[#6B7694]">
-          <MicOff className="h-3 w-3" /> Off
+    <div className="journey-overlay absolute bottom-3 right-3 w-[48%] overflow-hidden rounded-[14px] border border-white/25 bg-white shadow-[0_24px_60px_rgba(0,0,0,0.48)] min-[700px]:bottom-6 min-[700px]:right-6 min-[700px]:w-[40%]">
+      <div className="flex items-center justify-between border-b border-[#E4E7F0] bg-white px-3 py-2">
+        <span className="flex items-center gap-2 text-[10px] font-bold text-[#101936]">
+          <Image src="/brand/veyra-mark.svg" alt="" width={14} height={14} />
+          VEYRA · Live Copilot
+        </span>
+        <span className="inline-flex items-center gap-1 text-[8px] font-semibold uppercase tracking-wide text-[#6B7694]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#9A85F5]" /> Overlay preview
         </span>
       </div>
-      <div className="space-y-2 bg-[#FBFAFF] p-3">
-        <p className="text-[11px] font-medium leading-4 text-[#0F1B3D]">
-          Production incident — structure ready
-        </p>
-        <p className="text-[10px] leading-4 text-[#6B7694]">
-          Compact overlay. Capture remains off until you start it.
-        </p>
-      </div>
+      <Image
+        src="/images/desktop/live-copilot-overlay.png"
+        alt="Actual VEYRA Live Copilot desktop overlay interface"
+        width={900}
+        height={1000}
+        unoptimized
+        className="block h-auto w-full"
+      />
     </div>
   );
 }
@@ -274,7 +370,7 @@ export function InterviewJourneySection() {
         <div className="relative mx-auto grid min-h-[100svh] max-w-[1280px] items-center gap-10 px-5 py-16 min-[700px]:px-12 min-[900px]:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] min-[900px]:py-20">
           <div className="relative min-h-[220px]">
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#9A85F5]">
-              02 / A live session, in sequence
+              02 / See the Copilot in context
             </p>
             <h2 id="interview-journey-heading" className="sr-only">
               How VEYRA assists during a live interview
@@ -310,9 +406,9 @@ export function InterviewJourneySection() {
             <div className="relative aspect-[4/3] overflow-hidden rounded-[22px] border border-white/10 bg-[#10172F] shadow-[0_40px_80px_rgba(0,0,0,0.45)]">
               <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
                 <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9AA1B8]">
-                  Illustrative desktop · no capture
+                  INTERVIEW PREVIEW · illustrative
                 </span>
-                <span className="text-[10px] text-[#6B7694]">Video interview</span>
+                <span className="text-[10px] text-[#6B7694]">Interview in progress</span>
               </div>
               <div className="relative h-[calc(100%-36px)]">
                 <VideoTiles />
@@ -324,7 +420,7 @@ export function InterviewJourneySection() {
               </div>
             </div>
             <p className="mt-3 text-[11px] leading-5 text-[#8B93A8]">
-              Recreated from verified Desktop behaviour. This website does not run a live interview session.
+              Illustrative product walkthrough. The people and conversation are staged; this page does not access your camera, microphone or meeting.
             </p>
           </div>
         </div>

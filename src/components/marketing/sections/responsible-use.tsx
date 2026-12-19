@@ -8,7 +8,7 @@ export function ResponsibleUseSection() {
   return (
     <section className="bg-white py-16 min-[900px]:py-24">
       <ScrollReveal className="mx-auto max-w-[1040px] px-5 min-[700px]:px-12">
-        <Eyebrow>10 / Responsible use</Eyebrow>
+        <Eyebrow>11 / Responsible use</Eyebrow>
         <p className="mt-5 text-[22px] font-medium leading-[1.45] tracking-tight text-[#9AA1B8] sm:text-[28px] min-[900px]:text-[32px]">
           VEYRA is built for preparation, practice, and conversations where AI assistance is{' '}
           <span className="text-[#0F1B3D]">permitted</span>. Mock interviews, STAR story coaching,
