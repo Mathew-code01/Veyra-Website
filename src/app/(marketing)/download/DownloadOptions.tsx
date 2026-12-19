@@ -200,11 +200,12 @@ export function DownloadOptions({
   const releaseDate = release?.publishedAt
     ? new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(release.publishedAt))
     : null;
+  const isTemporaryIssue = lookup.status === 'unavailable' || lookup.status === 'invalid';
   const releaseLabel = isBeta
     ? 'Early Access'
     : release
       ? 'Stable release'
-      : lookup.status === 'unavailable'
+      : isTemporaryIssue
         ? 'Temporary issue'
         : 'Coming soon';
   const showDownloadStatus = Boolean(
@@ -249,14 +250,16 @@ export function DownloadOptions({
                 {release && <span className="text-xs font-medium text-[#6B7694]">Version {release.version}{releaseDate ? ` · Published ${releaseDate}` : ''}</span>}
               </div>
               <h2 className="mt-4 text-2xl font-semibold tracking-[-0.03em] text-[#0B1330] sm:text-3xl">
-                {release ? 'Download VEYRA for your computer' : 'Get ready for VEYRA Desktop'}
+                {release ? 'Download VEYRA for your computer' : isTemporaryIssue ? 'Download details are temporarily unavailable' : 'Get ready for VEYRA Desktop'}
               </h2>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-[#596580]">
                 {release
                   ? isBeta
                     ? 'This is an Early Access version. It is ready to use, and it may change before the full release.'
                     : 'Pick your computer, then pick a package. Your browser takes care of the download.'
-                  : 'The desktop installer is not available yet. Choose a computer type to see what VEYRA is being prepared for.'}
+                  : isTemporaryIssue
+                    ? 'We could not check the latest files just now. Please try again in a little while; no download has started.'
+                    : 'The desktop installer is not available yet. Choose a computer type to see what VEYRA is being prepared for.'}
               </p>
             </div>
             {lookup.betaRelease && lookup.release && (
@@ -519,7 +522,7 @@ export function DownloadOptions({
                             </a>
                           ) : (
                             <span className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg border border-[#E4E7F0] bg-[#F7F8FC] px-3 text-xs font-semibold text-[#77819A]">
-                              {release ? (needsArchitecture ? 'Choose your Mac type' : 'Not in this release') : 'Coming soon'}
+                              {release ? (needsArchitecture ? 'Choose your Mac type' : 'Not in this release') : isTemporaryIssue ? 'Unavailable' : 'Coming soon'}
                             </span>
                           )}
                         </div>
@@ -559,7 +562,7 @@ export function DownloadOptions({
                 <h3 className="text-sm font-semibold text-[#0B1330]">{getReleaseIssue(lookup.status, lookup.betaRelease).title}</h3>
                 <p className="mt-1 text-sm leading-6 text-[#596580]">{getReleaseIssue(lookup.status, lookup.betaRelease).description}</p>
               </div>
-              {lookup.status === 'unavailable' && (
+              {isTemporaryIssue && (
                 <button
                   type="button"
                   onClick={() => window.location.reload()}

@@ -111,6 +111,76 @@ describe('desktop release manifest', () => {
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
   });
 
+  it('never claims a download is coming soon when release verification is temporarily unavailable', async () => {
+    render(createElement(DownloadOptions, {
+      lookup: { status: 'invalid', release: null },
+    }));
+
+    expect(screen.getByText('Download details are temporarily unavailable')).toBeInTheDocument();
+    expect(screen.getByText('Temporary issue')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    expect(screen.queryByText('Coming soon')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Windows/ }));
+    expect(await screen.findAllByText('Unavailable')).toHaveLength(3);
+    expect(screen.queryByText('Coming soon')).not.toBeInTheDocument();
+  });
+
+  it('reports temporary unavailability instead of no release when the beta lookup fails', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    vi.stubGlobal('fetch', async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes('/releases/latest')) return jsonResponse({}, 404);
+      if (url.includes('/releases?per_page=10')) return jsonResponse({}, 503);
+      return jsonResponse({}, 404);
+    });
+
+    const lookup = await getDesktopReleaseLookup();
+
+    expect(lookup.status).toBe('unavailable');
+    expect(lookup.release).toBeNull();
+    expect(lookup.betaRelease).toBeUndefined();
+  });
+
+  it('reports invalid metadata instead of no release when the beta manifest cannot be verified', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const beta = betaReleaseFixture();
+    vi.stubGlobal('fetch', async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes('/releases/latest')) return jsonResponse({}, 404);
+      if (url.includes('/releases?per_page=10')) return jsonResponse([beta.release]);
+      return jsonResponse({ ...beta.manifest, assets: [] });
+    });
+
+    const lookup = await getDesktopReleaseLookup();
+
+    expect(lookup.status).toBe('invalid');
+    expect(lookup.release).toBeNull();
+    expect(lookup.betaRelease).toBeUndefined();
+  });
+
+  it('sends an optional server token only to the GitHub API host', async () => {
+    const originalToken = process.env.GITHUB_TOKEN;
+    process.env.GITHUB_TOKEN = 'server-test-token';
+    const release = stableRelease();
+    const seen: Array<{ host: string; authorization: string | null }> = [];
+    vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = new URL(String(input));
+      seen.push({ host: url.hostname, authorization: new Headers(init?.headers).get('authorization') });
+      return jsonResponse(String(input).includes('/releases/latest') ? release : manifest);
+    });
+
+    try {
+      const result = await getDesktopReleaseLookup();
+      expect(result.status).toBe('available');
+      expect(seen.filter((entry) => entry.host === 'api.github.com').every((entry) => entry.authorization === 'Bearer server-test-token')).toBe(true);
+      expect(seen.filter((entry) => entry.host === 'github.com').every((entry) => entry.authorization === null)).toBe(true);
+    } finally {
+      if (originalToken === undefined) delete process.env.GITHUB_TOKEN;
+      else process.env.GITHUB_TOKEN = originalToken;
+    }
+  });
+
   it('offers the validated beta download by default when no stable release exists', async () => {
     const beta = betaReleaseFixture();
     vi.stubGlobal('fetch', async (input: RequestInfo | URL) => {
@@ -303,8 +373,12 @@ describe('desktop release manifest', () => {
       expect(result.release?.version).toBe('0.5.7');
       expect(result.release?.publishedAt).toBe(release.published_at);
 
-      vi.stubGlobal('fetch', async (input: RequestInfo | URL) =>
-        jsonResponse(String(input).includes('/releases/latest') ? { ...release, prerelease: true } : manifest));
+      vi.stubGlobal('fetch', async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes('/releases/latest')) return jsonResponse({ ...release, prerelease: true });
+        if (url.includes('/releases?per_page=10')) return jsonResponse([]);
+        return jsonResponse(manifest);
+      });
       expect((await getDesktopReleaseLookup()).status).toBe('not-found');
 
       vi.stubGlobal('fetch', async (input: RequestInfo | URL) =>

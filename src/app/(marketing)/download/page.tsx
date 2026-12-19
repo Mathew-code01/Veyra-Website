@@ -197,7 +197,7 @@ export default async function DownloadPage({
                     ? `Version ${release.version}`
                     : lookup.betaRelease
                       ? `Early Access ${lookup.betaRelease.version} is ready`
-                      : lookup.status === 'unavailable'
+                      : lookup.status !== 'not-found'
                         ? 'Download details temporarily unavailable'
                         : 'Desktop installer coming soon'}
                 </span>
@@ -453,11 +453,17 @@ export default async function DownloadPage({
                   <h3 className="mt-4 text-2xl font-semibold tracking-tight text-[#0B1330]">VEYRA Desktop {lookup.betaRelease.version}</h3>
                   <p className="mt-2 text-sm leading-6 text-[#596580]">This early version is separate from the recommended stable release and may change before launch.</p>
                 </article>
-              ) : (
+              ) : lookup.status === 'not-found' ? (
                 <div className="rounded-2xl border border-[#E4E7F0] bg-white p-6 sm:p-8">
                   <span className="grid h-10 w-10 place-items-center rounded-lg bg-[#F0ECFF] text-[#6B4FE0]"><Sparkles aria-hidden="true" className="h-5 w-5" /></span>
                   <h3 className="mt-4 text-lg font-semibold text-[#0B1330]">The first desktop version is on its way.</h3>
                   <p className="mt-2 text-sm leading-6 text-[#596580]">We will show its version and downloads here as soon as they are ready.</p>
+                </div>
+              ) : (
+                <div className="rounded-2xl border border-[#E4E7F0] bg-white p-6 sm:p-8">
+                  <span className="grid h-10 w-10 place-items-center rounded-lg bg-[#F0ECFF] text-[#6B4FE0]"><Sparkles aria-hidden="true" className="h-5 w-5" /></span>
+                  <h3 className="mt-4 text-lg font-semibold text-[#0B1330]">We could not check the latest version just now.</h3>
+                  <p className="mt-2 text-sm leading-6 text-[#596580]">No download has started. Please try again in a little while.</p>
                 </div>
               )}
             </ScrollReveal>
