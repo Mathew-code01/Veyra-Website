@@ -9,7 +9,7 @@ import { SectionHeading } from '@/components/marketing/section-heading';
 
 export function MidConversationSection() {
   return (
-    <section id="features" className="bg-white py-16 min-[900px]:py-24">
+    <section id="features" className="bg-[linear-gradient(180deg,#F7F8FC_0%,#FFFFFF_14%)] py-16 min-[900px]:py-24">
       <div className="mx-auto max-w-[1280px] px-5 min-[700px]:px-12">
         <ScrollReveal>
           <SectionHeading

@@ -10,15 +10,17 @@ import {
   Eye,
   FileCheck2,
   KeyRound,
-  Laptop,
   Mic,
   MicOff,
-  Monitor,
   Plus,
   ShieldCheck,
-  Terminal,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import {
+  AppleBrandMark,
+  LinuxBrandMark,
+  WindowsBrandMark,
+} from '@/components/marketing/brand-marks';
 import { ScrollReveal, StaggerCard, StaggerGrid } from '@/components/marketing/motion-primitives';
 import { SectionHeading } from '@/components/marketing/section-heading';
 
@@ -61,9 +63,9 @@ const PRIVACY_PILLARS = [
 ];
 
 const PLATFORM_TILES = [
-  { icon: Monitor, name: 'Windows 10 / 11', status: 'NSIS & Portable' },
-  { icon: Laptop, name: 'macOS', status: 'Intel & Apple Silicon' },
-  { icon: Terminal, name: 'Linux', status: 'AppImage, DEB & RPM' },
+  { icon: WindowsBrandMark, name: 'Windows 10 / 11', status: 'NSIS & Portable' },
+  { icon: AppleBrandMark, name: 'macOS', status: 'Intel & Apple Silicon' },
+  { icon: LinuxBrandMark, name: 'Linux', status: 'AppImage, DEB & RPM' },
   { icon: Mic, name: 'Whisper STT', status: 'Local Transcription' },
   { icon: FileCheck2, name: 'CV & PDF Context', status: 'Local Library' },
   { icon: ShieldCheck, name: 'Desktop Overlay', status: 'User Controlled' },
