@@ -36,9 +36,23 @@ export default function DevicesPage() {
     return () => { cancelled = true; };
   }, [client, session?.accessToken]);
 
+  const authorize = async (deviceId: string) => {
+    if (!client) return;
+    setError(null);
+    try {
+      const result = await client.authorizeDevice(deviceId);
+      setDevices((current) =>
+        current.map((d) => (d.id === deviceId ? result.device : d)),
+      );
+    } catch (err: any) {
+      setError(userFriendlyMessage(err));
+    }
+  };
+
   const revoke = async (deviceId: string) => {
     if (!window.confirm('Are you sure you want to revoke this device?')) return;
     if (!client) return;
+    setError(null);
     try {
       await client.revokeDevice(deviceId);
       setDevices(devices.filter((d) => d.id !== deviceId));
@@ -54,7 +68,7 @@ export default function DevicesPage() {
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-veyra-navy mb-2">Devices</h1>
         <p className="text-muted-foreground">
-          Registered and authorised devices. Revoke access only through the Platform.
+          Devices are registered through the Veyra Desktop application. Approve new devices here before they can be used. Revocation here is handled by the Platform.
         </p>
       </div>
 
@@ -114,11 +128,18 @@ export default function DevicesPage() {
                     {d.lastSeenAt ? new Date(d.lastSeenAt).toLocaleDateString() : '—'}
                   </td>
                   <td className="pb-4 text-right">
-                    {!d.isRevoked && (
-                      <Button variant="destructive" size="sm" onClick={() => revoke(d.id)}>
-                        Revoke
-                      </Button>
-                    )}
+                    <div className="flex justify-end gap-2">
+                      {!d.isRevoked && !d.isAuthorized && (
+                        <Button size="sm" onClick={() => authorize(d.id)}>
+                          Authorise
+                        </Button>
+                      )}
+                      {!d.isRevoked && (
+                        <Button variant="destructive" size="sm" onClick={() => revoke(d.id)}>
+                          Revoke
+                        </Button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -139,7 +160,7 @@ export default function DevicesPage() {
           <div>
             <h3 className="font-semibold text-veyra-navy mb-1">Device registration</h3>
             <p className="text-sm text-muted-foreground">
-              Devices are registered and authorised through the Veyra Desktop application. Revocation here
+              Devices are registered by the Veyra Desktop application and must be approved here before use. Revocation here
               is handled by the Platform (DELETE /api/v1/devices/:id).
             </p>
           </div>
