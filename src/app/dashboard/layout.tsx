@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { ArrowUpRight, ShieldCheck } from 'lucide-react';
 import { VeyraLogo } from '@/components/marketing/logo';
 import { CustomerPortalNavigation } from '@/components/layout/portal-navigation';
+import { SignOutButton } from '@/components/auth/sign-out-button';
 import { getSessionFromCookie } from '@/services/platform/auth';
 
 export const metadata = {
@@ -42,10 +43,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <div className="flex items-center gap-4">
             <span className="max-w-64 truncate text-xs text-slate-500">{session.user?.email}</span>
             <Link href="/dashboard/settings" className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700 hover:text-indigo-900">Account settings <ArrowUpRight className="h-3.5 w-3.5" /></Link>
+            <SignOutButton />
           </div>
         </header>
-        <div className="border-b border-slate-200 bg-white px-4 py-3 lg:hidden">
+        <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3 lg:hidden">
           <Link href="/" className="flex items-center gap-2" aria-label="VEYRA home"><VeyraLogo size="sm" /><span className="text-sm font-bold">VEYRA <span className="font-medium text-slate-500">Account</span></span></Link>
+          <SignOutButton />
         </div>
         <div className="border-b border-slate-200 bg-white lg:hidden"><CustomerPortalNavigation /></div>
         <main className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">{children}</main>
