@@ -65,11 +65,17 @@ export class VeyraPlatformClient {
     } = opts;
 
     const url = `${this.baseUrl}${path}`;
+    const hasBody = body !== undefined && body !== null;
     const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
       'X-Request-Id': crypto.randomUUID?.() ?? String(Date.now()),
       ...additionalHeaders,
     };
+    // Only declare a JSON content type when a body is actually sent. Sending
+    // `Content-Type: application/json` with an empty payload makes Fastify's
+    // JSON parser reject the request.
+    if (hasBody) {
+      headers['Content-Type'] = 'application/json';
+    }
 
     // Attach Supabase JWT for authenticated calls. Token is never logged or exposed.
     if (auth) {
@@ -85,7 +91,7 @@ export class VeyraPlatformClient {
         res = await fetch(url, {
           method,
           headers: { ...headers },
-          body: body ? JSON.stringify(body) : undefined,
+          body: hasBody ? JSON.stringify(body) : undefined,
           signal,
         });
       } catch (err) {
@@ -171,7 +177,9 @@ export class VeyraPlatformClient {
   }
 
   async logout() {
-    return this.request<{ ok: boolean; requestId: string }>('POST', API_PATHS.authLogout);
+    // Send an explicit JSON object so the Platform's JSON parser always has a
+    // body to consume; an empty body with a JSON content type returns 500.
+    return this.request<{ ok: boolean; requestId: string }>('POST', API_PATHS.authLogout, {});
   }
 
   async refresh(refreshToken: string) {
