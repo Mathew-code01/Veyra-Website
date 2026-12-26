@@ -10,6 +10,7 @@ import {
   CircleAlert,
   Copy,
   Cpu,
+  ExternalLink,
   Info,
   PartyPopper,
   ShieldCheck,
@@ -149,12 +150,30 @@ function SecurityNote({ children }: { children: ReactNode }) {
   );
 }
 
+const DEFAULT_RELEASES_URL = 'https://github.com/Mathew-code01/Veyra/releases';
+
+function GitHubReleasesFallback({ href, tone = 'light' }: { href: string; tone?: 'light' | 'amber' }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg border bg-white px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${tone === 'amber' ? 'border-amber-300 text-amber-950 hover:bg-amber-100 focus-visible:ring-amber-700' : 'border-[#D8DCE8] text-[#202B48] hover:bg-[#F1F2F7] focus-visible:ring-[#6B4FE0]'}`}
+    >
+      View releases on GitHub
+      <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
+    </a>
+  );
+}
+
 export function DownloadOptions({
   lookup,
   downloadStatus,
+  releasesUrl = DEFAULT_RELEASES_URL,
 }: {
   lookup: DesktopReleaseLookup;
   downloadStatus?: string;
+  releasesUrl?: string;
 }) {
   const hasStableRelease = Boolean(lookup.release);
   const betaOnly = !hasStableRelease && Boolean(lookup.betaRelease);
@@ -292,13 +311,16 @@ export function DownloadOptions({
                 <p className="mt-1 text-sm leading-6 text-amber-900">{downloadStatusCopy[downloadStatus].description}</p>
               </div>
               {(downloadStatus === 'service-unavailable' || downloadStatus === 'release-unverified') && (
-                <button
-                  type="button"
-                  onClick={() => window.location.reload()}
-                  className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg border border-amber-300 bg-white px-4 text-sm font-semibold text-amber-950 transition-colors hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
-                >
-                  Try again
-                </button>
+                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => window.location.reload()}
+                    className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg border border-amber-300 bg-white px-4 text-sm font-semibold text-amber-950 transition-colors hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
+                  >
+                    Try again
+                  </button>
+                  <GitHubReleasesFallback href={releasesUrl} tone="amber" />
+                </div>
               )}
             </div>
           )}
@@ -563,13 +585,16 @@ export function DownloadOptions({
                 <p className="mt-1 text-sm leading-6 text-[#596580]">{getReleaseIssue(lookup.status, lookup.betaRelease).description}</p>
               </div>
               {isTemporaryIssue && (
-                <button
-                  type="button"
-                  onClick={() => window.location.reload()}
-                  className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg border border-[#D8DCE8] bg-white px-4 text-sm font-semibold text-[#202B48] transition-colors hover:bg-[#F1F2F7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B4FE0] focus-visible:ring-offset-2"
-                >
-                  Try again
-                </button>
+                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => window.location.reload()}
+                    className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg border border-[#D8DCE8] bg-white px-4 text-sm font-semibold text-[#202B48] transition-colors hover:bg-[#F1F2F7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B4FE0] focus-visible:ring-offset-2"
+                  >
+                    Try again
+                  </button>
+                  <GitHubReleasesFallback href={releasesUrl} />
+                </div>
               )}
             </div>
           )}

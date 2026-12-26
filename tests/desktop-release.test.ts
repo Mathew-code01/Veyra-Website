@@ -120,13 +120,17 @@ describe('desktop release manifest', () => {
     expect(document.querySelector('a[href^="https://github.com/"]')).toBeNull();
   });
 
-  it('shows a service-unavailable message and a retry action', () => {
+  it('shows a service-unavailable message, a retry action and a GitHub Releases fallback', () => {
     render(createElement(DownloadOptions, {
       lookup: { status: 'unavailable', release: null },
     }));
 
     expect(screen.getByText('Downloads are taking a moment')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    const fallback = screen.getByRole('link', { name: /View releases on GitHub/ });
+    expect(fallback).toHaveAttribute('href', 'https://github.com/Mathew-code01/Veyra/releases');
+    expect(fallback).toHaveAttribute('target', '_blank');
+    expect(fallback).toHaveAttribute('rel', 'noopener noreferrer');
   });
 
   it('never claims a download is coming soon when release verification is temporarily unavailable', async () => {
@@ -137,11 +141,36 @@ describe('desktop release manifest', () => {
     expect(screen.getByText('Download details are temporarily unavailable')).toBeInTheDocument();
     expect(screen.getByText('Temporary issue')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /View releases on GitHub/ })).toBeInTheDocument();
     expect(screen.queryByText('Coming soon')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Windows/ }));
     expect(await screen.findAllByText('Unavailable')).toHaveLength(3);
     expect(screen.queryByText('Coming soon')).not.toBeInTheDocument();
+  });
+
+  it('offers the GitHub Releases fallback when a selected download fails verification', () => {
+    render(createElement(DownloadOptions, {
+      lookup: { status: 'available', release: parseDesktopReleaseManifest(manifest) },
+      downloadStatus: 'release-unverified',
+    }));
+
+    const fallback = screen.getAllByRole('link', { name: /View releases on GitHub/ });
+    expect(fallback).toHaveLength(1);
+    expect(fallback[0]).toHaveAttribute('href', 'https://github.com/Mathew-code01/Veyra/releases');
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+  });
+
+  it('uses a caller-provided validated releases URL for the fallback', () => {
+    render(createElement(DownloadOptions, {
+      lookup: { status: 'unavailable', release: null },
+      releasesUrl: 'https://github.com/example/veyra-releases/releases',
+    }));
+
+    expect(screen.getByRole('link', { name: /View releases on GitHub/ })).toHaveAttribute(
+      'href',
+      'https://github.com/example/veyra-releases/releases',
+    );
   });
 
   it('reports temporary unavailability instead of no release when the beta lookup fails', async () => {

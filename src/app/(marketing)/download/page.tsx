@@ -7,6 +7,7 @@ import {
   CircleHelp,
   Cpu,
   Download,
+  ExternalLink,
   Laptop,
   LockKeyhole,
   Mic,
@@ -23,7 +24,7 @@ import { DownloadOptions } from './DownloadOptions';
 import { HeroScene } from './HeroScene';
 import { InstallGuide, SafetyGuide } from './SafetyGuide';
 import { Aurora, Marquee, SpotlightCard } from './download-motion';
-import { getDesktopReleaseLookup } from '@/lib/releases/desktop-release';
+import { getDesktopReleaseLookup, getDesktopReleasesUrl } from '@/lib/releases/desktop-release';
 
 export const metadata: Metadata = {
   title: 'Download VEYRA Desktop',
@@ -133,6 +134,7 @@ export default async function DownloadPage({
   searchParams?: Promise<{ downloadStatus?: string }>;
 }) {
   const lookup = await getDesktopReleaseLookup();
+  const releasesUrl = getDesktopReleasesUrl();
   const release = lookup.release;
   const params = await searchParams;
   const downloadStatus = params?.downloadStatus && downloadStatuses.has(params.downloadStatus)
@@ -259,7 +261,7 @@ export default async function DownloadPage({
               <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-[#0B1330] sm:text-4xl">Pick your computer, then download.</h2>
               <p className="mt-3 text-sm leading-6 text-[#596580]">We try to spot your computer for you. If we guess wrong, just choose a different one below.</p>
             </ScrollReveal>
-            <DownloadOptions lookup={lookup} downloadStatus={downloadStatus} />
+            <DownloadOptions lookup={lookup} downloadStatus={downloadStatus} releasesUrl={releasesUrl} />
           </div>
         </section>
 
@@ -399,9 +401,22 @@ export default async function DownloadPage({
                     );
                   })
                 ) : (
-                  <p className="py-4 text-sm leading-6 text-[#596580]">
-                    No verified release packages are available right now. Check back later rather than installing a package from another source.
-                  </p>
+                  <div className="py-4 text-sm leading-6 text-[#596580]">
+                    <p>
+                      No verified release packages are available right now. Check back later rather than installing a package from another source.
+                    </p>
+                    {lookup.status !== 'not-found' && (
+                      <a
+                        href={releasesUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[#D8DCE8] bg-white px-4 text-sm font-semibold text-[#202B48] transition-colors hover:bg-[#F1F2F7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B4FE0] focus-visible:ring-offset-2"
+                      >
+                        View releases on GitHub
+                        <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
+                      </a>
+                    )}
+                  </div>
                 )}
               </div>
             </ScrollReveal>
@@ -463,7 +478,16 @@ export default async function DownloadPage({
                 <div className="rounded-2xl border border-[#E4E7F0] bg-white p-6 sm:p-8">
                   <span className="grid h-10 w-10 place-items-center rounded-lg bg-[#F0ECFF] text-[#6B4FE0]"><Sparkles aria-hidden="true" className="h-5 w-5" /></span>
                   <h3 className="mt-4 text-lg font-semibold text-[#0B1330]">We could not check the latest version just now.</h3>
-                  <p className="mt-2 text-sm leading-6 text-[#596580]">No download has started. Please try again in a little while.</p>
+                  <p className="mt-2 text-sm leading-6 text-[#596580]">No download has started. Please try again in a little while, or view published files directly on GitHub Releases.</p>
+                  <a
+                    href={releasesUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-4 inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[#D8DCE8] bg-white px-4 text-sm font-semibold text-[#202B48] transition-colors hover:bg-[#F1F2F7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B4FE0] focus-visible:ring-offset-2"
+                  >
+                    View releases on GitHub
+                    <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
+                  </a>
                 </div>
               )}
             </ScrollReveal>
