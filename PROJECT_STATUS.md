@@ -1,9 +1,8 @@
-# VEYRA Website — Project Status
+# VEYRA Website - Project Status
 
-Last updated: 2026-12-11
+Last updated: 2026-12-26
 Repository: `C:\Users\MATTHEW\Desktop\veyra-website`
-Branch of record for this milestone: `feat/website-premium-experience`
-(merged into `main`; see `git log` for the merge commit)
+Default branch: `main` (`04ca7a4`, Website PR #4 merged)
 
 This document separates what is implemented, what has been verified in a browser or
 build, what is only partially implemented, and what remains blocked by external
@@ -23,7 +22,7 @@ configuration. It should be read alongside `IMPLEMENTATION_LOG.md` and
   device permissions and AI provider configuration. The website owns marketing,
   account access, release information and download routing.
 - Release distribution remains **GitHub Releases only**. No Cloudflare R2, paid CDN or
-  paid storage was introduced.
+  paid storage is used or required.
 
 ## 2. Routes present in the application
 
@@ -48,90 +47,84 @@ Platform routes: `/api/csrf-token`, `/manifest.webmanifest`, `/robots.txt`,
 
 ## 3. Status by area
 
-### Implemented and verified
+### Implemented and verified live
 
 | Area | Status | Evidence |
 | --- | --- | --- |
-| Design tokens | Implemented | One shared 12px radius scale, brand/ink/line/canvas tokens, consistent button variants. |
-| Floating pill navbar | Implemented and browser-verified | Light/dark `HeaderTheme`, scroll transition, Product/Resources dropdowns, account menu, mobile panel with Escape/outside-click close and scroll lock. |
-| Homepage | Implemented and browser-verified | Editorial hero with pointer-tracked CSS 3D stage, real desktop captures, staged motion, responsive recomposition. |
-| Features page | Implemented and browser-verified | Rebuilt around real desktop capability sections and fresh screenshots; legacy card grid removed. |
-| How It Works | Implemented and browser-verified | Rebuilt journey from install → onboarding → context → pipeline → session → controls. |
-| Use cases | Implemented and browser-verified | Full editorial redesign across eight interview formats with honest availability copy. |
-| Contact | Implemented and browser-verified | Honest support-status page; no fake form or invented email destination. |
-| Privacy / Terms | Implemented and browser-verified | Redesigned legal layout, contents navigation, data table; wording preserved and gaps stated. |
-| About | Implemented and browser-verified | New editorial product-principles page. |
-| Pricing hero | Implemented and browser-verified | Left-aligned editorial hero with segmented billing control; live data still comes from the Platform. |
-| AI configuration hero | Implemented and browser-verified | Grid-backed hero with "Before you choose" aside; remaining sections accurate. |
-| Auth pages | Implemented and browser-verified | Shared `AuthLayout`, OAuth above email forms, real Supabase actions, accessible labels/errors, route metadata. |
-| Download centre | Implemented and browser-verified (honest pre-launch) | Verified GitHub release manifest, OS detection, `/download/{platform}` routes, platform logos, checksum copy, no fake assets. |
-| Desktop imagery | Implemented and verified visually | Real captures from `feat/desktop-premium-experience` @ `5bb1cdf` replace outdated mockups. |
-| Metadata | Implemented and build-verified | Marketing title template restored; per-route titles for features/how-it-works/pricing/auth/etc. |
+| Password auth (login, logout, session revocation) | Verified live | Exercised against the deployed website and Platform API on 2026-12-22 with temporary test users; cookies/protected redirects and revocation behaved correctly; temporary users removed. |
+| Public auth and download routes | Verified live | `/login`, `/register`, `/forgot-password`, `/reset-password`, `/download`, `/download/latest/[platform]` respond publicly; unauthenticated `/download` remains accessible. |
+| OAuth initiation | Verified live | Google and GitHub providers are enabled in Supabase and the initiation flow starts from the deployed site. Full interactive callback completion requires provider accounts. |
+| Download centre | Implemented and live-verified for current release state | Reads the public GitHub Release `release-manifest.json`, validates it against GitHub release assets, offers OS/arch/package recommendations, SHA-256 copy, signing warnings and honest unavailable/error states. |
+| Homepage and marketing pages | Implemented and browser-verified | Editorial layouts and real desktop captures; see prior browser verification notes. |
+| Metadata | Implemented and build-verified | Marketing title template and per-route titles are in place. |
 
-### Browser verification performed
+### Release and download distribution (GitHub-only)
 
-- 1440×960: `/`, `/features`, `/how-it-works`, `/use-cases`, `/download`, `/contact`,
-  `/privacy`, `/terms`, `/login`, `/register`, `/pricing`, `/faq`, `/about`,
-  `/live-copilot`, `/ai-configuration`.
-- 390×844: `/`, `/use-cases`, `/contact`, `/download`, `/login`, `/terms`.
-- Every captured route reported `scrollWidth === clientWidth` (no horizontal overflow).
-- No broken images on marketing routes; auth console `ERR_CONNECTION_REFUSED` comes
-  from the local Platform API not running, not a page defect.
-- Dark navbar theme verified at the top of `/download` and `/faq`.
-- Automated suite: 12 test files / 51 tests passed with
-  `vitest --pool=forks --maxWorkers=1`. The auth tests were aligned with the existing
-  CSRF flow (they predated it), so the suite is green again.
+- Current published GitHub releases (verified via GitHub API on 2026-12-22):
+  `v0.5.8-beta.2` and `v0.5.8-beta.1`, both prereleases. **No stable release is
+  published.** The stable download channel therefore reports no stable release, and the
+  download page labels the published beta as an Early Access preview instead of
+  presenting it as stable.
+- `v0.5.8-beta.1` remains published for reference, but its Windows package is broken
+  (no renderer and startup failures). Do not direct Windows users to beta.1.
+- `v0.5.8-beta.2` carries 24 assets: Windows NSIS x64 and portable ZIP/exe, macOS DMG
+  and ZIP for x64 and arm64, Linux AppImage/DEB/RPM/tar.gz x64, blockmaps, checksums,
+  `beta*.yml` updater metadata and `release-manifest.json`. Packages are unsigned
+  previews.
+- Website download CTAs/buttons route to `/download`. No CTA points to `#` or a
+  fabricated asset. `/download/{platform}` and `/download/latest/{platform}` redirect
+  only to exact validated asset URLs.
+- Website branch `fix/download-github-fallback` (PR #5, open, not merged at time of
+  writing) adds an external GitHub Releases fallback link to temporary failure and
+  verification-error states. It intentionally does **not** add that fallback to the
+  no-stable-release (`not-found`) state. Tests: `tests/desktop-release.test.ts` 21/21
+  passing; `tsc --noEmit` passing.
 
-### Partially implemented
+### Partially implemented / environment-limited
 
 - **Pricing content**: layout is final, but plan and credit data require the Platform
-  API. Without it the page correctly shows an unavailable/regional-pricing state and a
-  credit-package loading state; this is an environment limitation, not mocked data.
-- **Live Copilot and AI Configuration body sections**: both now use the rebuilt
-  interactive compositions (overlay workbench, execution-path explorer) with explicit
-  "illustrative preview" labelling. Remaining work is live-data verification against a
-  running Platform, not the visual layer.
-- **Dashboard/account/admin visual pass**: authentication, routing and role boundaries
-  were preserved and inspected, but these authenticated routes were not exhaustively
-  restyled in this milestone. They remain functional existing surfaces.
-- **Contact form**: intentionally not implemented. There is no configured email or
-  support destination in the repository, so the page states support availability
-  honestly instead of simulating submission.
+  API. Without it the page shows honest unavailable/loading states.
+- **Authenticated dashboard/admin surfaces**: functional and preserved; not
+  exhaustively redesigned or live-verified without owner credentials.
+- **Email confirmation/recovery delivery**: Supabase `mailer_autoconfirm=false`, no
+  custom SMTP configured, email rate limit 2/hour, Platform `EMAIL_PROVIDER=mock`.
+  Real email delivery is not verified.
+- **Full desktop OAuth/device approval round trip**: requires interactive provider
+  accounts and an installed desktop build.
+- **Vercel project/env/log inspection**: CLI is logged out and no scoped token is
+  available locally; live behavior was observed instead.
 
-### Blocked by external configuration
+### Blocked on owner action
 
-- **Full browser → desktop authentication round trip.** Requires configured Supabase
-  redirect URLs, desktop deep-link/allow-list registration and a packaged desktop build.
-  The website-side flow is implemented; the end-to-end exchange cannot be proven in
-  this environment.
-- **Published installers.** No stable release asset is currently published, so the
-  download centre renders the pre-launch state. It will surface real assets once the
-  release manifest contains them.
-- **Pricing and credits.** The Platform API is not running locally.
-- **Email confirmation delivery.** Depends on Supabase project email configuration.
+- Publish a verified stable release (requires new stable version, signed Windows plus
+  signed/notarized macOS packages, and founder approval).
+- Configure Vercel access/token if direct deployment/env inspection is required.
+- Configure SMTP or accept limited email delivery.
+- Configure production cloud AI credentials/BYOK and explicit cloud policy if cloud
+  inference is desired.
+- Approve interactive signed-installer and automatic-update end-to-end testing on
+  target operating systems.
 
 ### Not implemented (by design)
 
 - No fabricated testimonials, customer counts, awards, partnerships or compliance
   certifications.
-- No Three.js/React Three Fiber scene; the hero uses a deliberately lighter CSS 3D
-  perspective treatment for performance and clarity.
 - No paid CDN, R2 bucket, subscription infrastructure or new hosted service.
 - No fake contact submission, fake download button or mock authenticated state.
 
-## 4. Design system state
+## 4. Current limitations to keep visible in copy
 
-- Radii: shared `--radius: 12px` scale; pill (`rounded-full`) reserved for navigation,
-  chips and compact controls.
-- Colour: indigo brand (`#6B4FE0`), navy ink (`#0F1B3D`), muted ink (`#3B4766`),
-  line `#E4E7F0`, canvas `#F7F8FC`; dark surfaces use `#0B1330`.
-- Buttons: primary, outline, secondary, ghost, destructive and link variants; sizes
-  `xs`–`lg`; consistent focus-visible ring, disabled and active states.
-- Motion: framer-motion for menus/account panel, CSS transitions for header state,
-  pointer-tracked hero perspective, all respecting `prefers-reduced-motion`.
+- Unsigned macOS builds are not production-ready distribution and are not notarized.
+- Portable Windows builds lack the same automatic update install path as NSIS.
+- Linux DEB/RPM packages update manually or through distro tooling; AppImage is the
+  intended in-app update format but the mechanism has not been verified end-to-end.
+- No real automatic-update install/restart test has been performed.
+- SHA-256 checksums provide integrity data, not publisher identity.
 
-## 5. Known limitations
+## 5. Known verification boundaries
 
-- Authenticated dashboard/admin pages were preserved rather than fully redesigned.
-- Local screenshots were captured against a production build with no Platform API.
-- Supabase OAuth and desktop deep-link configuration must be validated in deployment.
+- Build, typecheck, unit tests and live HTTP checks are evidence for those layers only;
+  they do not prove installer launch, installation, or update E2E behavior.
+- Website tests can time out starting Vitest workers on a heavily loaded machine
+  (for example during local Electron packaging). Re-run on an idle machine before
+  treating it as a failure.
